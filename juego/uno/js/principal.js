@@ -2,12 +2,12 @@
 import { h, $, $$ } from './dom.js';
 import { A, D, aplicar, guardar, guardarYa as guardarAjustes, panelAjustes, suscribir as alCambiarAjustes, PRESETS, nombreTecla } from './ajustes.js';
 import { Sonido } from './sonido.js';
-import { Progreso, LOGROS } from './progreso.js';
+import { Progreso, LOGROS, retoDiario, fechaHoy, diaNum, NOMBRE_NIVEL } from './progreso.js';
 import { Sesion, guardarYa as guardarMesa } from './sesion.js';
 import * as UI from './ui.js';
 import { E as EntradaE, iniciarTeclado, cuadroMando, capaActiva } from './entrada.js';
 import { NIVELES } from './bots.js';
-import { REGLAS_BASE } from './reglas.js';
+import { REGLAS_BASE, limpiarReglas } from './reglas.js';
 import { CLAVES, leer, escribir } from './almacen.js';
 import * as Cu from './cuenta-uno.js';
 
@@ -51,6 +51,7 @@ function pintarMenu() {
   const g = Sesion.hayGuardada();
   if (g) m.appendChild(btn(`Continuar partida${g.multi ? ' multijugador' : ''} · ronda ${g.ronda}`, continuar, 'grande'));
   m.appendChild(btn('Jugar contra bots', () => preparar(false), g ? '' : 'grande'));
+  m.appendChild(btn(Progreso.diarioHecho() ? '✓ Reto del día superado · racha ' + Progreso.datos.diario.racha : 'Reto del día', verDiario, 'sec'));
   m.appendChild(btn('Multijugador (2-4 personas + bots)', menuMulti));
   m.appendChild(btn('Logros', verLogros, 'sec'));
   m.appendChild(btn('Rankings', () => verRanking(), 'sec'));
@@ -124,18 +125,38 @@ function preparar(multi) {
 function menuMulti() {
   abrirCapa('Multijugador', (c, api) => {
     c.appendChild(h('p', { cls: 'nota', txt: 'Hasta 4 personas por enlace (conexión directa entre dispositivos) y bots para completar la mesa de hasta 6.' }));
-    c.appendChild(btn('Crear mesa (configurar reglas)', () => { api.cerrar(); preparar(true); }, 'grande'));
+    c.appendChild(btn('Crear mesa (configurar reglas)', () => { api.cerrar(); Progreso.diarioActivo = ''; preparar(true); }, 'grande'));
     c.appendChild(btn('Unirme con un enlace', () => { api.cerrar(); Lobby.abrir(OPTS); }));
     c.appendChild(btn('Atrás', () => api.cerrar(), 'sec'));
   });
 }
 
+function verDiario() {
+  abrirCapa('Reto del día', (c, api) => {
+    const r = retoDiario(), hecho = Progreso.diarioHecho(), d = Progreso.datos.diario, g = r.reglas;
+    const act = hecho || (d.ultimo && diaNum(fechaHoy()) - diaNum(d.ultimo) === 1) ? d.racha : 0;
+    const extras = [g.apilar && 'apilar +2/+4', g.multiples && 'varias cartas iguales', g.cero7 && '0 y 7 intercambian manos', g.robarHasta && 'robar hasta tener jugada'].filter(Boolean);
+    c.appendChild(h('p', { cls: 'nota', txt: 'La misma mesa para todos, nueva cada día: mismas reglas, rivales y cartas barajadas. Gana la partida para cobrar los puntos de bono; encadenar días los hace crecer.' }));
+    c.appendChild(h('h3', { txt: r.n + ' jugadores · ' + (g.puntuacion === 'ronda' ? 'primero a ' + g.meta + ' puntos' : 'una sola ronda') }));
+    c.appendChild(h('p', { txt: 'Reglas: ' + (extras.length ? extras.join(', ') : 'clásicas') + ' · Bots: ' + r.niveles.map((v) => NOMBRE_NIVEL[v]).join(', ') }));
+    c.appendChild(h('p', { txt: hecho ? '✓ Superado hoy' : 'Bono: ' + r.bono + ' puntos + racha' }));
+    c.appendChild(h('p', { cls: 'nota', txt: 'Racha: ' + act + ' día(s) · Mejor racha: ' + d.mejor + ' · Retos ganados: ' + d.total }));
+    c.appendChild(btn(hecho ? 'Jugar otra vez (sin bono)' : 'Jugar el reto de hoy', () => { api.cerrar(); empezarDiario(r); }, 'grande'));
+    c.appendChild(btn('Atrás', () => api.cerrar(), 'sec'));
+  });
+}
+function empezarDiario(r) {
+  Sesion.setupMulti = null;
+  Sesion.nuevaLocal({ n: r.n, reglas: limpiarReglas(r.reglas), niveles: r.niveles.slice() }, r.semilla); Progreso.diarioActivo = r.fecha; primeraVez();
+}
 function empezarLocal(setup) {
+  Progreso.diarioActivo = '';
   Sesion.setupMulti = null;
   Sesion.nuevaLocal(setup);
   primeraVez();
 }
 function continuar() {
+  Progreso.diarioActivo = '';
   const r = Sesion.restaurar();
   if (r === 'local') { activarMesa(); return; }
   if (r === 'multi') {
@@ -257,6 +278,7 @@ Sesion.alEstado = (e, extra) => {
   } else if (e === 'ausente') UI.aviso(`${UI.T.meta.nombres[extra] || 'Un jugador'} se desconectó: un bot juega por él`, '#ffd23d');
   else if (e === 'reanudada') pintarMenu();
 };
+Progreso.alDiario = (r) => { UI.aviso('★ Reto del día superado: +' + r.bono + ' puntos · racha ' + r.racha, '#7cffb0'); };
 Progreso.alLogro = (l) => { UI.aviso('★ Logro: ' + l.nombre, '#ffd23d'); Sonido.fx('gana'); Cu.logro(l.id); };
 function mostrarBanner(txt, boton) {
   hideBanner();

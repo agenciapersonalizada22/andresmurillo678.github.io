@@ -25,7 +25,11 @@ export const LOGROS = [
   { id: 'mesa_amigos', nombre: 'Mesa de amigos', desc: 'Gana una partida multijugador con humanos.' },
   { id: 'remontada', nombre: 'Remontada', desc: 'Gana una ronda tras llegar a tener 12 cartas o más.' },
   { id: 'veterano', nombre: 'Veterano', desc: 'Juega 25 partidas.' },
-  { id: 'mil_puntos', nombre: 'Coleccionista', desc: 'Acumula 1000 puntos en total.' }
+  { id: 'mil_puntos', nombre: 'Coleccionista', desc: 'Acumula 1000 puntos en total.' },
+  { id: 'diario_primero', nombre: 'Reto del día', desc: 'Gana tu primer reto del día.' },
+  { id: 'diario_racha_3', nombre: 'Tres días seguidos', desc: 'Gana el reto del día 3 días seguidos.' },
+  { id: 'diario_racha_7', nombre: 'Semana perfecta', desc: 'Gana el reto del día 7 días seguidos.' },
+  { id: 'diario_20', nombre: 'Constante', desc: 'Gana 20 retos del día.' }
 ];
 // Modos de puntaje para la plataforma
 export const PUNTAJES = [
@@ -36,9 +40,22 @@ export const PUNTAJES = [
 
 const BASE = {
   partidas: 0, victorias: 0, rondas: 0, rondasGanadas: 0, racha: 0, mejorRacha: 0, puntos: 0, mejorPartida: 0,
-  uno: 0, cazados: 0, desafiosOk: 0, desafiosMal: 0, jugadas: 0, robos: 0, mpVictorias: 0, logros: {}
+  uno: 0, cazados: 0, desafiosOk: 0, desafiosMal: 0, jugadas: 0, robos: 0, mpVictorias: 0, diario: { ultimo: '', racha: 0, mejor: 0, total: 0 }, logros: {}
 };
-export const Progreso = { datos: { ...BASE, logros: {} }, alLogro: null };
+/* ---------- reto del dia: misma mesa (reglas, rivales y mazo barajado) para todos cada dia (semilla = fecha local) ---------- */
+export const fechaHoy = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+export const diaNum = (f) => { const [a, m, d] = f.split('-').map(Number); return Math.round(Date.UTC(a, m - 1, d) / 864e5); };
+const hashF = (f) => { let h = 2166136261; for (let i = 0; i < f.length; i++) { h ^= f.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+export function retoDiario(f = fechaHoy()) {
+  let a = hashF(f); const r = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const n = 2 + Math.floor(r() * 4), reglas = { apilar: r() < 0.4, multiples: r() < 0.3, cero7: r() < 0.25, atrapado: true, penaUno: true, robarHasta: r() < 0.25, comodinFinal: true, puntuacion: r() < 0.6 ? 'ronda' : 'unica', meta: [200, 300, 500][Math.floor(r() * 3)], tiempo: 0 };
+  const x = r(), niveles = []; for (let i = 0; i < n - 1; i++) niveles.push(x < 0.3 ? 1 : x < 0.75 ? (i === 0 ? 2 : 1) : 2);
+  const exigentes = [reglas.apilar, reglas.multiples, reglas.cero7, reglas.robarHasta].filter(Boolean).length;
+  return { fecha: f, n, reglas, niveles, semilla: (hashF(f + 'b') % 2000000000) + 1, bono: 20 + 8 * niveles.filter((v) => v === 2).length + 4 * exigentes };
+}
+export const NOMBRE_NIVEL = ['Novato', 'Normal', 'Estratega'];
+export const Progreso = { datos: { ...BASE, logros: {} }, alLogro: null, alDiario: null, diarioActivo: '' };
+Progreso.diarioHecho = () => Progreso.datos.diario.ultimo === fechaHoy();
 let ronda = { t0: 0, robos: 0, maxMano: 0 };
 let guardarId = 0;
 
@@ -111,6 +128,15 @@ function finRonda(ev, ctx) {
         if ((ctx.tipos || []).includes('bot2')) dar('vs_estratega');
       }
       if (ctx.multi) { d.mpVictorias++; dar('mesa_amigos'); }
+      if (Progreso.diarioActivo && !ctx.multi) {
+        const f = Progreso.diarioActivo, dd = d.diario; Progreso.diarioActivo = '';
+        if (f === fechaHoy() && dd.ultimo !== f) {
+          dd.racha = dd.ultimo && diaNum(f) - diaNum(dd.ultimo) === 1 ? dd.racha + 1 : 1; dd.ultimo = f; dd.total++; dd.mejor = Math.max(dd.mejor, dd.racha);
+          const bono = retoDiario(f).bono + Math.min(10, dd.racha - 1) * 3; d.puntos += bono;
+          dar('diario_primero'); if (dd.racha >= 3) dar('diario_racha_3'); if (dd.racha >= 7) dar('diario_racha_7'); if (dd.total >= 20) dar('diario_20');
+          if (Progreso.alDiario) Progreso.alDiario({ bono, racha: dd.racha });
+        }
+      }
     }
   }
   Progreso.guardar();

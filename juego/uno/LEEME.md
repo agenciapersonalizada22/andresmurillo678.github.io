@@ -25,3 +25,7 @@ El anfitrion reparte y arbitra. Cada cliente recibe solo su mano y el conteo de 
 - `js/arranque.js` exige sesion (`Cuenta.requerir()`) antes de importar `principal.js`; `js/cuenta-uno.js` concentra perfil, nube, puntajes, logros/XP y ranking (todo tolerante a falta de sesion/red).
 - Nube: solo `uno_progreso` (`autoSincronizar`); los ajustes quedan por dispositivo. Puntajes (`puntos`, `racha`, `victorias`) se envian al terminar cada ronda; logros con ids de `juegos.js`; XP 10 por ronda ganada, +40 por partida ganada (+10 por partida perdida).
 - UI: chip de cuenta en el menu, panel Cuenta, Rankings (Global/Amigos), bloque «Cuenta y nube» en Ajustes > Datos, boton Ranking al fin de partida.
+
+## Reto del día
+
+Partida local con las mismas reglas, rivales y mazo barajado para todos cada día (semilla = fecha local): de 2 a 5 jugadores, reglas opcionales (apilar, múltiples, 0 y 7, robar hasta tener jugada), puntuación por rondas o ronda única, meta y nivel de cada bot (`retoDiario` en `js/progreso.js`; `Sesion.nuevaLocal(setup, semilla)` fija el mazo). Al ganar la partida se cobra un bono de puntos una vez al día y sube la racha (+3 por día, hasta +30). Estado en `datos.diario` (`uno_progreso`, sincronizable). No cuenta en mesas multijugador ni al reanudar una partida guardada. Logros: `diario_primero`, `diario_racha_3`, `diario_racha_7`, `diario_20`. Prueba: `node pruebas/diario.test.mjs`.

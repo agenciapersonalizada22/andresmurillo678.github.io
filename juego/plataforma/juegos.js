@@ -350,7 +350,11 @@
         { id: 'mesa_amigos', nombre: 'Mesa de amigos', desc: 'Gana una partida multijugador con humanos.' },
         { id: 'remontada', nombre: 'Remontada', desc: 'Gana una ronda tras llegar a tener 12 cartas o más.' },
         { id: 'veterano', nombre: 'Veterano', desc: 'Juega 25 partidas.' },
-        { id: 'mil_puntos', nombre: 'Coleccionista', desc: 'Acumula 1000 puntos en total.' }
+        { id: 'mil_puntos', nombre: 'Coleccionista', desc: 'Acumula 1000 puntos en total.' },
+        { id: 'diario_primero', nombre: 'Reto del día', desc: 'Gana tu primer reto del día.' },
+        { id: 'diario_racha_3', nombre: 'Tres días seguidos', desc: 'Gana el reto del día 3 días seguidos.' },
+        { id: 'diario_racha_7', nombre: 'Semana perfecta', desc: 'Gana el reto del día 7 días seguidos.' },
+        { id: 'diario_20', nombre: 'Constante', desc: 'Gana 20 retos del día.' }
       ] },
     { id: 'magnate', nombre: 'Magnate', ruta: 'magnate/', color: '#ffb13d', categoria: 'Mesa y cartas', descripcion: 'Compra calles, construye hoteles y arruina a tus rivales',
       modos: [
