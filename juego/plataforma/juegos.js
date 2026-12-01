@@ -641,7 +641,11 @@
         { id: 'cuatro_jugadores', nombre: 'Mesa llena', desc: 'Gana una bola 9 de 4 jugadores.' },
         { id: 'tienda_primera', nombre: 'Estrenando mesa', desc: 'Compra tu primer artículo de la tienda.' },
         { id: 'veterano', nombre: 'Veterano', desc: 'Juega 25 partidas.' },
-        { id: 'cien_bolas', nombre: 'Cien bolas', desc: 'Embolsa 100 bolas en total.' }
+        { id: 'cien_bolas', nombre: 'Cien bolas', desc: 'Embolsa 100 bolas en total.' },
+        { id: 'diario_primero', nombre: 'Reto del día', desc: 'Gana tu primer reto del día.' },
+        { id: 'diario_racha_3', nombre: 'Tres días seguidos', desc: 'Gana el reto del día 3 días seguidos.' },
+        { id: 'diario_racha_7', nombre: 'Semana perfecta', desc: 'Gana el reto del día 7 días seguidos.' },
+        { id: 'diario_20', nombre: 'Constante', desc: 'Gana 20 retos del día.' }
       ] },
     { id: 'bolos', nombre: 'Rey de los Bolos', ruta: 'bolos/', color: '#ff9a2e', categoria: 'Acción', descripcion: 'Boliche 3D con ligas, desafíos, reto diario y online.',
       modos: [{ id: 'puntos', nombre: 'Mejor puntuación', mayorEsMejor: true, tope: 300, unidad: '' }, { id: 'strikes', nombre: 'Strikes', mayorEsMejor: true, tope: 50000, unidad: '' }, { id: 'estrellas', nombre: 'Estrellas', mayorEsMejor: true, tope: 60, unidad: '' }, { id: 'diario', nombre: 'Reto diario', mayorEsMejor: true, tope: 700, unidad: 'puntos' }],
