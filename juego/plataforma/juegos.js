@@ -617,7 +617,11 @@
         { id: 'online_victoria', nombre: 'Campeón online', desc: 'Gana una partida online.' },
         { id: 'comprador', nombre: 'Primera compra', desc: 'Desbloquea un objeto en la tienda.' },
         { id: 'coleccionista', nombre: 'Coleccionista', desc: 'Desbloquea 5 objetos.' },
-        { id: 'ahorrador', nombre: 'Ahorrador', desc: 'Gana 1.000 monedas en total.' }
+        { id: 'ahorrador', nombre: 'Ahorrador', desc: 'Gana 1.000 monedas en total.' },
+        { id: 'diario_primero', nombre: 'Reto del día', desc: 'Gana tu primer reto del día.' },
+        { id: 'diario_racha_3', nombre: 'Tres días seguidos', desc: 'Gana el reto del día 3 días seguidos.' },
+        { id: 'diario_racha_7', nombre: 'Semana perfecta', desc: 'Gana el reto del día 7 días seguidos.' },
+        { id: 'diario_20', nombre: 'Constante', desc: 'Gana 20 retos del día.' }
       ] },
     { id: 'billar', nombre: 'Billar', ruta: 'billar/', color: '#2fd68a', categoria: 'Mesa y cartas', descripcion: 'Bola 8, bola 9 y carambola con física propia, bots y online.',
       modos: [{ id: 'victorias', nombre: 'Victorias', mayorEsMejor: true, tope: 100000, unidad: '' }, { id: 'racha', nombre: 'Mejor racha de victorias', mayorEsMejor: true, tope: 500, unidad: 'seguidas' }],

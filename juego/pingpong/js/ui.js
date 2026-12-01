@@ -2,7 +2,8 @@
 import { h, $ } from './dom.js';
 import { seg, panelAjustes, panelTienda, panelLogros, panelStats, panelAyuda } from './paneles.js';
 import { DIFICULTADES, ESTILOS } from './bots.js';
-import { rivalDe, rondaActual } from './torneo.js';
+import { rivalDe, rondaActual, RIVALES } from './torneo.js';
+import { retoDiario, diarioHecho, fechaHoy, diaNum } from './progreso.js';
 import * as CuentaPP from './cuenta-pp.js';
 
 export class UI {
@@ -108,6 +109,7 @@ export class UI {
     const guardada = A.partidaGuardada();
     if (guardada) b('Continuar partida', guardada.online ? 'Partida online guardada: reabre la sala' : `${guardada.modo === 'torneo' ? 'Torneo' : 'Partido libre'} · ${guardada.partido.puntos.join('-')} (juegos ${guardada.partido.juegos.join('-')})`, () => A.continuar(), 'dest');
     b('Partido libre', 'Contra un bot, individuales o dobles', () => this.panelLibre());
+    { const hecho = diarioHecho(A.prog); b('Reto del día', hecho ? '✓ Superado hoy · racha ' + A.prog.diario.racha : 'Mismo rival para todos · bono y racha', () => this.panelDiario(), hecho ? '' : 'dest'); }
     b('Torneo', 'Cuartos, semifinal y final', () => this.panelTorneo());
     b('Entrenamiento', 'Máquina lanzapelotas', () => this.panelEntreno());
     b('Reto de rallies', 'Aguanta el rally más largo', () => this.panelReto());
@@ -174,6 +176,18 @@ export class UI {
       cu.appendChild(h('button', { type: 'button', cls: 'btn grande', 'data-f': 1, txt: 'Empezar', on: { click: () => { api.cerrar(); A.iniciarEntreno(Object.assign({}, c)); } } }));
     });
   }
+  panelDiario() {
+    const A = this.App, r = retoDiario(), d = A.prog.diario, hecho = diarioHecho(A.prog), rv = RIVALES.find((x) => x.id === r.rival) || RIVALES[0];
+    const NOM = { normal: 'Normal', dificil: 'Difícil', experto: 'Experto' }, EST = { equilibrado: 'equilibrado', atacante: 'atacante', defensor: 'defensor', efectos: 'efectos', bloqueador: 'bloqueador' };
+    this.modal('Reto del día', (cu, api) => {
+      cu.appendChild(h('p', { txt: 'El mismo partido para todos, nuevo cada día. Gana para cobrar el bono; si encadenas días, el bono crece.' }));
+      cu.appendChild(h('p', { cls: 'gran-sub', txt: rv.nombre + ' (' + (EST[rv.estilo] || rv.estilo) + ') · ' + NOM[r.dif] }));
+      cu.appendChild(h('p', { txt: 'A ' + r.puntos + ' puntos · ' + (r.mejorDe === 1 ? 'un solo juego' : 'al mejor de ' + r.mejorDe) + ' · ' + (hecho ? '✓ Superado hoy' : 'Bono: ' + r.bono + ' monedas + racha') }));
+      const act = hecho || (d.ultimo && diaNum(fechaHoy()) - diaNum(d.ultimo) === 1) ? d.racha : 0;
+      cu.appendChild(h('p', { cls: 'nota', txt: 'Racha: ' + act + ' día(s) · Mejor racha: ' + d.mejor + ' · Retos ganados: ' + d.total }));
+      cu.appendChild(h('button', { type: 'button', cls: 'btn grande', 'data-f': 1, txt: hecho ? 'Jugar otra vez (sin bono)' : 'Jugar el reto de hoy', on: { click: () => { api.cerrar(); A.iniciarDiario(r); } } }));
+    });
+  }
   panelReto() {
     const A = this.App, s = A.prog.stats;
     this.modal('Reto de rallies', (cu, api) => {
@@ -201,6 +215,7 @@ export class UI {
       if (r.sub) cu.appendChild(h('p', { cls: 'gran-sub', txt: r.sub }));
       const t = h('table', { cls: 'tabla' }); (r.filas || []).forEach(([a, b]) => t.appendChild(h('tr', {}, [h('td', { txt: a }), h('td', { txt: String(b) })]))); cu.appendChild(t);
       if (r.monedas) cu.appendChild(h('p', { cls: 'monedas-ganadas', txt: '+' + r.monedas + ' monedas' }));
+      if (r.extra) cu.appendChild(h('p', { cls: 'monedas-ganadas', txt: r.extra }));
       if (r.logros && r.logros.length) cu.appendChild(h('p', { cls: 'nota', txt: 'Logros: ' + r.logros.join(', ') }));
       (r.botones || []).forEach(([txt, fn, cls]) => cu.appendChild(h('button', { type: 'button', cls: 'btn ' + (cls || ''), 'data-f': 1, txt, on: { click: () => { api.cerrar(); fn(); } } })));
       cu.appendChild(h('button', { type: 'button', cls: 'btn sec', 'data-f': 1, 'data-atras': 1, txt: 'Menú', on: { click: () => { api.cerrar(); A.salirAlMenu(); } } }));
