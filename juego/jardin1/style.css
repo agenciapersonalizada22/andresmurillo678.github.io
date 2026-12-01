@@ -43,7 +43,7 @@ h1, h2, h3 { margin: 0; }
 .menu .titulo p { margin: 0; color: var(--sol); font-weight: 800; }
 .userline { display: flex; gap: 10px; align-items: center; }
 .grid-menu { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; width: min(760px, 100%); }
-.link-portal { color: var(--suave); font-size: .85em; }
+.link-portal { color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.6); font-size: .85em; }
 @media (orientation: landscape) and (max-height: 480px) { .menu { gap: 6px; padding-top: 4px; } .menu .titulo h1 { font-size: 2rem; } .grid-menu { grid-template-columns: repeat(5, 1fr); gap: 6px; } .grid-menu .btn { padding: 6px 8px; min-height: 40px; font-size: .85em; } }
 /* niveles */
 .mapa { --col: #7cd35a; }

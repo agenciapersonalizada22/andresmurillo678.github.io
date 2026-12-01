@@ -49,7 +49,8 @@ b { font-weight: 800; }
 .enfocado {
   outline: 3px solid var(--amar) !important; outline-offset: 2px; box-shadow: 0 0 18px rgba(255,213,74,.7) !important; z-index: 2;
 }
-.foco:focus { outline: none; }
+.foco:focus:not(:focus-visible) { outline: none; }
+.foco:focus-visible { outline: 3px solid var(--amar); outline-offset: 2px; }
 .pista { animation: pulso 1s ease-in-out infinite; border-color: var(--amar) !important; color: var(--amar) !important; }
 @keyframes pulso { 0%,100% { box-shadow: 0 0 6px rgba(255,213,74,.4); } 50% { box-shadow: 0 0 22px rgba(255,213,74,.95); transform: translateY(-2px); } }
 

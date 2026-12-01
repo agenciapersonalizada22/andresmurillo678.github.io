@@ -685,3 +685,5 @@ body.mesa #estado { top: auto; bottom: 6px; }
 #pestanasInicio button { min-height: 40px; }
 .chico { min-height: 36px; }
 #navJug button, body.mesa #navJug button { min-width: 36px; min-height: 36px; }
+/* Accesibilidad: foco de teclado bien visible (antes solo cambiaba el color del borde). */
+.volver:focus-visible, .icono:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid #ffd23d; outline-offset: 2px; }
