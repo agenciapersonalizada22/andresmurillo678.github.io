@@ -26,3 +26,7 @@ Apuesta opcional (10/50/100) con fichas del juego (empiezas con 1000; si bajas d
 
 ## Pruebas
 `node juego/domino/pruebas/pruebas.mjs [rapido]`
+
+## Reto del día
+
+Partida local con la misma mesa y las mismas fichas repartidas para todos cada día (semilla = fecha local): modo (parejas, todos contra todos o duelo), variante (doble 6, 9 o 12), meta, capicúa, puntuación, nivel de cada bot y sin apuesta (`retoDiario` en `js/progreso.js`; `Sesion.nuevaLocal(setup, semilla)` fija el reparto). Al ganar la partida se cobran fichas virtuales de bono una vez al día (nunca dinero real) y sube la racha (+10 por día, hasta +100). Estado en `datos.diario` (`domino_progreso`, sincronizable). No cuenta en mesas multijugador ni al reanudar una partida guardada. Logros: `diario_primero`, `diario_racha_3`, `diario_racha_7`, `diario_20`. Prueba: `node pruebas/diario.test.mjs`.

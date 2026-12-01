@@ -559,7 +559,11 @@
         { id: 'apostador', nombre: 'Buen apostador', desc: 'Gana una partida apostando 50 fichas virtuales o más.' },
         { id: 'banca', nombre: 'Banca virtual', desc: 'Llega a 3000 fichas virtuales.' },
         { id: 'tutorial', nombre: 'Aprendiz', desc: 'Completa el tutorial.' },
-        { id: 'sin_robar', nombre: 'Mano limpia', desc: 'Gana un duelo sin robar del pozo.' }
+        { id: 'sin_robar', nombre: 'Mano limpia', desc: 'Gana un duelo sin robar del pozo.' },
+        { id: 'diario_primero', nombre: 'Reto del día', desc: 'Gana tu primer reto del día.' },
+        { id: 'diario_racha_3', nombre: 'Tres días seguidos', desc: 'Gana el reto del día 3 días seguidos.' },
+        { id: 'diario_racha_7', nombre: 'Semana perfecta', desc: 'Gana el reto del día 7 días seguidos.' },
+        { id: 'diario_20', nombre: 'Constante', desc: 'Gana 20 retos del día.' }
       ] },
     { id: 'isla', nombre: 'Isla Final', ruta: 'isla/', color: '#ff5a7a', categoria: 'Acción', descripcion: 'Battle royale 3D en tercera persona: solitario, dúos y multijugador.',
       modos: [{ id: 'victorias', nombre: 'Victorias', mayorEsMejor: true, tope: 5000, unidad: '' }, { id: 'eliminaciones', nombre: 'Eliminaciones', mayorEsMejor: true, tope: 50000, unidad: 'bajas' }, { id: 'mejor_partida', nombre: 'Más bajas en una partida', mayorEsMejor: true, tope: 30, unidad: 'bajas' }],

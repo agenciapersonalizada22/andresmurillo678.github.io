@@ -24,7 +24,11 @@ export const LOGROS = [
   { id: 'apostador', nombre: 'Buen apostador', desc: 'Gana una partida apostando 50 fichas virtuales o más.' },
   { id: 'banca', nombre: 'Banca virtual', desc: 'Llega a 3000 fichas virtuales.' },
   { id: 'tutorial', nombre: 'Aprendiz', desc: 'Completa el tutorial.' },
-  { id: 'sin_robar', nombre: 'Mano limpia', desc: 'Gana un duelo sin robar del pozo.' }
+  { id: 'sin_robar', nombre: 'Mano limpia', desc: 'Gana un duelo sin robar del pozo.' },
+  { id: 'diario_primero', nombre: 'Reto del día', desc: 'Gana tu primer reto del día.' },
+  { id: 'diario_racha_3', nombre: 'Tres días seguidos', desc: 'Gana el reto del día 3 días seguidos.' },
+  { id: 'diario_racha_7', nombre: 'Semana perfecta', desc: 'Gana el reto del día 7 días seguidos.' },
+  { id: 'diario_20', nombre: 'Constante', desc: 'Gana 20 retos del día.' }
 ];
 // Modos de puntaje para la plataforma (las fichas virtuales NO entran al ranking).
 export const PUNTAJES = [
@@ -34,12 +38,26 @@ export const PUNTAJES = [
 ];
 export const FICHAS_INICIO = 1000;
 
+/* ---------- reto del dia: misma mesa (modo, variante, reglas, rivales y fichas repartidas) para todos cada dia ---------- */
+export const fechaHoy = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+export const diaNum = (f) => { const [a, m, d] = f.split('-').map(Number); return Math.round(Date.UTC(a, m - 1, d) / 864e5); };
+const hashF = (f) => { let h = 2166136261; for (let i = 0; i < f.length; i++) { h ^= f.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+export function retoDiario(f = fechaHoy()) {
+  let a = hashF(f); const r = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const modos = ['parejas', 'todos', 'duelo'], modo = modos[Math.floor(r() * 3)], variante = [6, 6, 9, 12][Math.floor(r() * 4)];
+  const n = modo === 'parejas' ? 4 : modo === 'duelo' ? 2 : 3 + Math.floor(r() * 2), meta = modo === 'duelo' ? 50 : [50, 100][Math.floor(r() * 2)], capicua = [0, 25, 50][Math.floor(r() * 3)], puntuacion = r() < 0.7 ? 'todas' : 'rivales';
+  const x = r(), niveles = []; for (let i = 0; i < n - 1; i++) niveles.push(x < 0.3 ? 1 : x < 0.75 ? (i === 0 ? 2 : 1) : 2);
+  return { fecha: f, reglas: { modo, variante, n, meta, capicua, puntuacion, tiempo: 0, apuesta: 0, robo: true }, niveles, semilla: (hashF(f + 'b') % 2000000000) + 1, bono: 60 + 25 * niveles.filter((v) => v === 2).length + (variante - 6) * 5 };
+}
+export const NOMBRE_NIVEL = ['Novato', 'Normal', 'Experto'];
+
 const BASE = {
   partidas: 0, victorias: 0, manos: 0, manosGanadas: 0, racha: 0, mejorRacha: 0, puntos: 0, mejorPartida: 0,
   capicuas: 0, tranques: 0, pases: 0, robos: 0, jugadas: 0, mpVictorias: 0, fichas: FICHAS_INICIO, mejorFichas: FICHAS_INICIO, ganadoApuestas: 0,
-  v6: 0, v9: 0, v12: 0, logros: {}
+  v6: 0, v9: 0, v12: 0, diario: { ultimo: '', racha: 0, mejor: 0, total: 0 }, logros: {}
 };
-export const Progreso = { datos: { ...BASE, logros: {} }, alLogro: null };
+export const Progreso = { datos: { ...BASE, logros: {} }, alLogro: null, alDiario: null, diarioActivo: '' };
+Progreso.diarioHecho = () => Progreso.datos.diario.ultimo === fechaHoy();
 let mano = { pases: 0, robos: 0 }, partida = { pases: 0, robos: 0 };
 let guardarId = 0;
 
@@ -114,6 +132,15 @@ function finMano(ev, ctx) {
       if (cfg.modo === 'duelo' && partida.robos === 0) dar('sin_robar');
       if (ctx.multi) { d.mpVictorias++; dar('mesa_amigos'); }
       if ((ctx.apostado | 0) >= 50) dar('apostador');
+      if (Progreso.diarioActivo && !ctx.multi) {
+        const f = Progreso.diarioActivo, dd = d.diario; Progreso.diarioActivo = '';
+        if (f === fechaHoy() && dd.ultimo !== f) {
+          dd.racha = dd.ultimo && diaNum(f) - diaNum(dd.ultimo) === 1 ? dd.racha + 1 : 1; dd.ultimo = f; dd.total++; dd.mejor = Math.max(dd.mejor, dd.racha);
+          const bono = retoDiario(f).bono + Math.min(10, dd.racha - 1) * 10; d.fichas += bono; d.mejorFichas = Math.max(d.mejorFichas, d.fichas);
+          dar('diario_primero'); if (dd.racha >= 3) dar('diario_racha_3'); if (dd.racha >= 7) dar('diario_racha_7'); if (dd.total >= 20) dar('diario_20');
+          if (Progreso.alDiario) Progreso.alDiario({ bono, racha: dd.racha });
+        }
+      }
     }
   }
   Progreso.guardar();

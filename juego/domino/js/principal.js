@@ -2,7 +2,7 @@
 import { h, $ } from './dom.js';
 import { A, D, aplicar, guardar, guardarYa as guardarAjustes, panelAjustes, suscribir as alCambiarAjustes, PRESETS } from './ajustes.js';
 import { Sonido } from './sonido.js';
-import { Progreso, LOGROS } from './progreso.js';
+import { Progreso, LOGROS, retoDiario, fechaHoy, diaNum, NOMBRE_NIVEL } from './progreso.js';
 import { Sesion, guardarYa as guardarMesa } from './sesion.js';
 import * as UI from './ui.js';
 import * as Esc from './escena.js';
@@ -57,6 +57,7 @@ function pintarMenu() {
   m.appendChild(btn('Tutorial', () => verTutorial(), 'sec'));
   m.appendChild(btn('Logros', verLogros, 'sec'));
   m.appendChild(btn('Rankings', () => verRanking(), 'sec'));
+  m.appendChild(btn(Progreso.diarioHecho() ? '✓ Reto del día superado · racha ' + Progreso.datos.diario.racha : 'Reto del día', verDiario, 'sec'));
   m.appendChild(btn('Estadísticas', verStats, 'sec'));
   m.appendChild(btn('Ajustes', () => abrirAjustes(), 'sec'));
   m.appendChild(btn('Reglas y controles', () => verAyuda(), 'sec'));
@@ -144,12 +145,13 @@ function preparar(multi) {
 function menuMulti() {
   abrirCapa('Multijugador', (c, api) => {
     c.appendChild(h('p', { cls: 'nota', txt: 'Hasta 4 personas por enlace (conexión directa entre dispositivos) y bots para completar la mesa.' }));
-    c.appendChild(btn('Crear mesa (configurar reglas)', () => { api.cerrar(); preparar(true); }, 'grande'));
+    c.appendChild(btn('Crear mesa (configurar reglas)', () => { api.cerrar(); Progreso.diarioActivo = ''; preparar(true); }, 'grande'));
     c.appendChild(btn('Unirme con un enlace', () => { api.cerrar(); Lobby.abrir(OPTS); }));
     c.appendChild(btn('Atrás', () => api.cerrar(), 'sec'));
   });
 }
 function empezarLocal(setup) {
+  Progreso.diarioActivo = '';
   Sesion.setupMulti = null;
   const s = JSON.parse(JSON.stringify(setup));
   s.reglas = limpiarReglas(s.reglas);
@@ -161,6 +163,7 @@ function empezarLocal(setup) {
   primeraVez();
 }
 function continuar() {
+  Progreso.diarioActivo = '';
   const r = Sesion.restaurar();
   if (r === 'local') { activarMesa(); return; }
   if (r === 'multi') {
@@ -278,6 +281,23 @@ function verTutorial(practica) {
   }, { alCerrar: () => { if (!leer(CLAVES.tutorial)) escribir(CLAVES.tutorial, { ts: Date.now(), visto: 1 }); } });
 }
 function terminarTutorial() { escribir(CLAVES.tutorial, { ts: Date.now(), completo: 1 }); Progreso.dar('tutorial'); }
+function verDiario() {
+  abrirCapa('Reto del día', (c, api) => {
+    const r = retoDiario(), hecho = Progreso.diarioHecho(), d = Progreso.datos.diario, g = r.reglas;
+    const act = hecho || (d.ultimo && diaNum(fechaHoy()) - diaNum(d.ultimo) === 1) ? d.racha : 0;
+    c.appendChild(h('p', { cls: 'nota', txt: 'La misma mesa para todos, nueva cada día: mismo modo, reglas, rivales y fichas repartidas. Gana la partida para cobrar las fichas virtuales de bono; encadenar días las hace crecer.' }));
+    c.appendChild(h('h3', { txt: MODOS[g.modo].nombre + ' · doble ' + g.variante + ' · a ' + g.meta + ' puntos' }));
+    c.appendChild(h('p', { txt: 'Capicúa ' + (g.capicua ? '+' + g.capicua : 'sin bono') + ' · puntúas con ' + (g.puntuacion === 'rivales' ? 'las fichas de los rivales' : 'todas las fichas') + ' · Bots: ' + r.niveles.map((v) => NOMBRE_NIVEL[v]).join(', ') }));
+    c.appendChild(h('p', { txt: hecho ? '✓ Superado hoy' : 'Bono: ' + r.bono + ' fichas virtuales + racha' }));
+    c.appendChild(h('p', { cls: 'nota', txt: 'Racha: ' + act + ' día(s) · Mejor racha: ' + d.mejor + ' · Retos ganados: ' + d.total }));
+    c.appendChild(btn(hecho ? 'Jugar otra vez (sin bono)' : 'Jugar el reto de hoy', () => { api.cerrar(); empezarDiario(r); }, 'grande'));
+    c.appendChild(btn('Atrás', () => api.cerrar(), 'sec'));
+  });
+}
+function empezarDiario(r) {
+  Sesion.setupMulti = null;
+  Sesion.nuevaLocal({ reglas: limpiarReglas(r.reglas), niveles: r.niveles.slice(), juntos: true }, r.semilla); Progreso.diarioActivo = r.fecha; primeraVez();
+}
 function empezarPractica() {
   const setup = { reglas: { modo: 'duelo', variante: 6, meta: 50, capicua: 25, apuesta: 0 }, niveles: [0], juntos: true };
   empezarLocal(setup);
@@ -353,6 +373,7 @@ Sesion.alEstado = (e, extra) => {
   } else if (e === 'ausente') UI.aviso(`${UI.T.meta.nombres[extra] || 'Un jugador'} se desconectó: un bot juega por él`, '#ffd23d');
   else if (e === 'reanudada') pintarMenu();
 };
+Progreso.alDiario = (r) => { UI.aviso('★ Reto del día superado: +' + r.bono + ' fichas virtuales · racha ' + r.racha, '#7cffb0'); };
 Progreso.alLogro = (l) => { UI.aviso('★ Logro: ' + l.nombre, '#ffd23d'); Sonido.fx('gana'); Cu.logro(l.id); };
 function mostrarBanner(txt, boton) {
   hideBanner();
