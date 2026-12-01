@@ -21,3 +21,7 @@ Bola 8, bola 9 (2-4 jugadores por turnos) y carambola (libre / 3 bandas). Vista 
 ## Modos de puntaje y logros (para `plataforma/juegos.js` y `firestore.rules`)
 Modos: `victorias` (tope 100000, «victorias») y `racha` (tope 500, «seguidas»), ambos mayor es mejor. Solo cuentan victorias online o contra bots Aficionado/Profesional; las del bot Principiante dan monedas pero no ranking.
 Logros: ver `LOGROS` en `js/progreso.js` (20 ids `[a-z0-9_]`).
+
+## Reto del día
+
+Partida contra bot con la misma configuración para todos cada día (semilla = fecha local): modo, nivel del bot (Avanzado o Profesional), objetivo de carambolas y colocación de las bolas (`retoDiario` en `js/progreso.js`). Bono una vez al día y racha de días seguidos (+5 por día, hasta +50). Estado en `datos.diario` (`billar_progreso`, sincronizable); la partida guarda `cfg.diario` con la fecha. Logros: `diario_primero`, `diario_racha_3`, `diario_racha_7`, `diario_20`. Prueba: `node pruebas/diario.test.mjs`.

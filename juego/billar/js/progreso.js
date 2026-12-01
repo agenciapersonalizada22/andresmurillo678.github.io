@@ -1,6 +1,17 @@
 // Progreso local: monedas virtuales, tienda (mesas y tacos), estadisticas, racha y logros. Ids estables para registrarlos en la plataforma.
 import { CLAVES, leer, escribir, mezclar } from './almacen.js';
 
+/* ---------- reto del dia: misma partida (modo, rival, objetivo y colocacion de bolas) para todos cada dia ---------- */
+export const fechaHoy = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+export const diaNum = (f) => { const [a, m, d] = f.split('-').map(Number); return Math.round(Date.UTC(a, m - 1, d) / 864e5); };
+const hash = (f) => { let h = 2166136261; for (let i = 0; i < f.length; i++) { h ^= f.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+export function retoDiario(f = fechaHoy()) {
+  let a = hash(f); const r = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const modos = ['bola8', 'bola9', 'libre', 'tres_bandas'], modo = modos[Math.floor(r() * 4)], nivel = r() < 0.55 ? 2 : 3;
+  const objetivo = modo === 'tres_bandas' ? [3, 5, 7][Math.floor(r() * 3)] : modo === 'libre' ? [5, 8, 10][Math.floor(r() * 3)] : 0;
+  return { fecha: f, modo, nivel, objetivo, semilla: (hash(f + 'b') % 999999) + 1, bono: 40 + (nivel - 2) * 25 };
+}
+
 export const LOGROS = [
   { id: 'primera_victoria', nombre: 'Primera victoria', desc: 'Gana una partida.' },
   { id: 'bola8_ganada', nombre: 'Maestro de la 8', desc: 'Gana una partida de bola 8.' },
@@ -21,7 +32,11 @@ export const LOGROS = [
   { id: 'cuatro_jugadores', nombre: 'Mesa llena', desc: 'Gana una bola 9 de 4 jugadores.' },
   { id: 'tienda_primera', nombre: 'Estrenando mesa', desc: 'Compra tu primer artículo de la tienda.' },
   { id: 'veterano', nombre: 'Veterano', desc: 'Juega 25 partidas.' },
-  { id: 'cien_bolas', nombre: 'Cien bolas', desc: 'Embolsa 100 bolas en total.' }
+  { id: 'cien_bolas', nombre: 'Cien bolas', desc: 'Embolsa 100 bolas en total.' },
+  { id: 'diario_primero', nombre: 'Reto del día', desc: 'Gana tu primer reto del día.' },
+  { id: 'diario_racha_3', nombre: 'Tres días seguidos', desc: 'Gana el reto del día 3 días seguidos.' },
+  { id: 'diario_racha_7', nombre: 'Semana perfecta', desc: 'Gana el reto del día 7 días seguidos.' },
+  { id: 'diario_20', nombre: 'Constante', desc: 'Gana 20 retos del día.' }
 ];
 export const PUNTAJES = [
   { id: 'victorias', nombre: 'Partidas ganadas', mayorEsMejor: true, tope: 100000, unidad: 'victorias' },
@@ -47,7 +62,7 @@ export const TACOS = [
 
 const BASE = {
   partidas: 0, victorias: 0, derrotas: 0, racha: 0, mejorRacha: 0, victoriasRank: 0, embolsadas: 0, carambolas: 0, faltas: 0, tiros: 0,
-  monedas: 150, ganadasPorModo: {}, mejorSerieCarom: 0, mpVictorias: 0, logros: {},
+  monedas: 150, diario: { ultimo: '', racha: 0, mejor: 0, total: 0 }, ganadasPorModo: {}, mejorSerieCarom: 0, mpVictorias: 0, logros: {},
   poseidos: { mesas: ['clasica'], tacos: ['arce'] }, equipo: { mesa: 'clasica', taco: 'arce' }
 };
 let datos = mezclar(BASE, leer(CLAVES.progreso, {}));
@@ -66,6 +81,16 @@ export const Progreso = {
     datos.logros[id] = Date.now(); nuevos.push(id); Progreso.guardar(); avisar(); return true;
   },
   tomarNuevos() { return nuevos.splice(0); },
+  diarioHecho() { return datos.diario.ultimo === fechaHoy(); },
+  diarioGanado() {
+    const hoy = fechaHoy(), d = datos.diario;
+    if (d.ultimo === hoy) return { bono: 0, racha: d.racha, nuevo: false };
+    d.racha = d.ultimo && diaNum(hoy) - diaNum(d.ultimo) === 1 ? d.racha + 1 : 1;
+    d.ultimo = hoy; d.total++; d.mejor = Math.max(d.mejor, d.racha);
+    const bono = retoDiario(hoy).bono + Math.min(10, d.racha - 1) * 5; datos.monedas += bono;
+    Progreso.logro('diario_primero'); if (d.racha >= 3) Progreso.logro('diario_racha_3'); if (d.racha >= 7) Progreso.logro('diario_racha_7'); if (d.total >= 20) Progreso.logro('diario_20');
+    Progreso.guardar(); avisar(); return { bono, racha: d.racha, nuevo: true };
+  },
   comprar(tipo, id) {
     const lista = tipo === 'mesas' ? MESAS : TACOS, it = lista.find((x) => x.id === id);
     if (!it || datos.poseidos[tipo].includes(id)) return { ok: false, msg: 'Ya lo tienes.' };
