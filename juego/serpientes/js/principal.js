@@ -38,11 +38,14 @@
     if (!conservarRed && G.Red && G.Red.conectado) G.Red.salir();
     if (!conservarRed) O.limpiar(); P.W = null; P.yo = null; P.tipo = 'ninguno'; U.enPartida = false; U.hudMostrar(false); E.mostrarTactil(false); E.limpiar(); soltarWake(); mPausa = null;
   }
+  function abrirCampana() {
+    U.campana(S.Diario.CAMPANA, A.prog.campana.max, function (i) { var c = S.Diario.CAMPANA[i]; nuevoReto(Object.assign({ campana: i }, c)); });
+  }
   function nuevoReto(r) {
     var W = new S.Mundo({ modo: r.modo, dif: r.dif, total: r.total, semilla: r.semilla }), yo = W.humano({ nombre: perfilNombre(), skin: skinPropia() });
     yo.autoReaparecer = false; A.prog.stats.partidas++; Lg.partida(); A.guardarProg();
     empezar('solo', W, yo); P.reto = r; P.retoFin = false;
-    U.aviso('Reto del día: ' + S.Diario.texto(r), 6000);
+    U.aviso((r.campana != null ? 'Campaña ' + (r.campana + 1) + ' · ' + r.nombre + ': ' : 'Reto del día: ') + S.Diario.texto(r), 6000);
   }
   function retoDeHoy() { return S.Diario.reto(); }
   function abrirReto() {
@@ -52,11 +55,20 @@
   }
   function retoTexto() {
     var r = P.reto, W = P.W, yo = P.yo, v = Math.floor(S.Diario.progreso(r, yo.est, W.t));
-    return 'Reto: ' + Math.min(v, r.meta) + ' / ' + r.meta + (r.tipo === 'tiempo' ? ' s' : r.tipo === 'longitud' ? '' : '') + (r.limite ? ' · quedan ' + Math.max(0, Math.ceil(r.limite - W.t)) + ' s' : '');
+    return (r.campana != null ? 'Campaña ' + (r.campana + 1) : 'Reto') + ': ' + Math.min(v, r.meta) + ' / ' + r.meta + (r.tipo === 'tiempo' ? ' s' : r.tipo === 'longitud' ? '' : '') + (r.limite ? ' · quedan ' + Math.max(0, Math.ceil(r.limite - W.t)) + ' s' : '');
   }
   function retoFinal(exito) {
     if (!P.reto || P.retoFin) return; P.retoFin = true; finMostrado = true; P.pausado = true; Z.turbo(false);
     var r = P.reto, botones = [['Jugar otra vez' + (exito ? ' (sin bono)' : ''), function () { P.pausado = false; nuevoReto(r); }, exito ? 'sec' : 'prim'], ['Salir al menú', function () { P.pausado = false; irMenu(); }, 'sec']];
+    if (r.campana != null) {
+      var sig = r.campana + 1 < S.Diario.CAMPANA.length ? function () { P.pausado = false; var c = S.Diario.CAMPANA[r.campana + 1]; nuevoReto(Object.assign({ campana: r.campana + 1 }, c)); } : null;
+      botones = [exito && sig ? ['Siguiente desafío', sig, 'prim'] : ['Jugar otra vez', function () { P.pausado = false; nuevoReto(r); }, exito ? 'sec' : 'prim'], exito && sig ? ['Repetir', function () { P.pausado = false; nuevoReto(r); }, 'sec'] : null, ['Salir al menú', function () { P.pausado = false; irMenu(); }, 'sec']].filter(Boolean);
+      if (exito) {
+        var rc = S.Diario.campanaAplicar(A.prog, r.campana); A.guardarProg(); Z.efecto('fin'); if (rc.nuevo) { Lg.campana(rc.max); if (S.Cta) S.Cta.xp(rc.xp); }
+        U.info('¡Desafío superado!', r.nombre + ': ' + S.Diario.texto(r) + (rc.nuevo ? '. +' + rc.xp + ' de experiencia · ' + rc.max + '/' + S.Diario.CAMPANA.length + ' superados.' : '. Ya lo habías superado antes.'), botones);
+      } else U.info('Desafío fallido', r.nombre + ': ' + S.Diario.texto(r) + '. ¡Inténtalo otra vez!', botones);
+      return;
+    }
     if (exito) {
       var res = S.Diario.aplicar(A.prog, r.fecha); Lg.diario(A.prog.diario); A.guardarProg(); Z.efecto('fin');
       if (res.nuevo && S.Cta) S.Cta.xp(res.xp);
@@ -352,7 +364,7 @@
   function init() {
     render = new D.Render($('lienzo'), $('mini')); P.render = render;
     E.init($('lienzo')); S.Ajustes.alCambiar = function () { aplicar(); }; S.Ajustes.alImportar = function () { aplicar(); if (U.menuVisible()) U.menu(datosMenu()); };
-    U.init({ jugar: nuevaSolo, reto: abrirReto, continuar: continuarSolo, multi: abrirLobby, pausa: pausa, skinCambiada: function () { U.menu(datosMenu()); } });
+    U.init({ jugar: nuevaSolo, reto: abrirReto, campana: abrirCampana, continuar: continuarSolo, multi: abrirLobby, pausa: pausa, skinCambiada: function () { U.menu(datosMenu()); } });
     Lg.alDesbloquear(function (l) { Z.efecto('logro'); U.logroToast(l); });
     skinPropia(); aplicar();
     $('btnFs').addEventListener('click', pantallaCompleta);

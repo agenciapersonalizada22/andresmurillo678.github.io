@@ -3,7 +3,7 @@ import { h, $ } from './dom.js';
 import { seg, panelAjustes, panelTienda, panelLogros, panelStats, panelAyuda } from './paneles.js';
 import { DIFICULTADES, ESTILOS } from './bots.js';
 import { rivalDe, rondaActual, RIVALES } from './torneo.js';
-import { retoDiario, diarioHecho, fechaHoy, diaNum } from './progreso.js';
+import { retoDiario, diarioHecho, fechaHoy, diaNum, ESCALERA, premioEscalon } from './progreso.js';
 import * as CuentaPP from './cuenta-pp.js';
 
 export class UI {
@@ -109,6 +109,7 @@ export class UI {
     const guardada = A.partidaGuardada();
     if (guardada) b('Continuar partida', guardada.online ? 'Partida online guardada: reabre la sala' : `${guardada.modo === 'torneo' ? 'Torneo' : 'Partido libre'} · ${guardada.partido.puntos.join('-')} (juegos ${guardada.partido.juegos.join('-')})`, () => A.continuar(), 'dest');
     b('Partido libre', 'Contra un bot, individuales o dobles', () => this.panelLibre());
+    b('Escalera', 'Nueve rivales de dificultad creciente · ' + A.prog.escalera.max + '/' + ESCALERA.length, () => this.panelEscalera());
     { const hecho = diarioHecho(A.prog); b('Reto del día', hecho ? '✓ Superado hoy · racha ' + A.prog.diario.racha : 'Mismo rival para todos · bono y racha', () => this.panelDiario(), hecho ? '' : 'dest'); }
     b('Torneo', 'Cuartos, semifinal y final', () => this.panelTorneo());
     b('Entrenamiento', 'Máquina lanzapelotas', () => this.panelEntreno());
@@ -175,6 +176,18 @@ export class UI {
       cu.appendChild(h('p', { cls: 'nota', txt: 'La máquina lanza sin parar. Devuelve cada pelota a la mesa rival; se cuentan aciertos y racha. Pausa para terminar.' }));
       cu.appendChild(h('button', { type: 'button', cls: 'btn grande', 'data-f': 1, txt: 'Empezar', on: { click: () => { api.cerrar(); A.iniciarEntreno(Object.assign({}, c)); } } }));
     });
+  }
+  panelEscalera() {
+    const A = this.App, e = A.prog.escalera, NOM = { facil: 'Fácil', normal: 'Normal', dificil: 'Difícil', experto: 'Experto' };
+    this.modal('Escalera', (cu, api) => {
+      cu.appendChild(h('p', { txt: 'Gana a cada rival para abrir el siguiente. La primera vez que superas un escalón cobras monedas.' }));
+      const g = h('div', { cls: 'grid-retos' });
+      ESCALERA.forEach((s, i) => {
+        const rv = RIVALES.find((x) => x.id === s.rival) || RIVALES[0], abierto = i <= e.max, hecho = i < e.max;
+        g.appendChild(h('button', { type: 'button', cls: 'reto' + (hecho ? ' hecho' : ''), 'data-f': 1, disabled: abierto ? null : true, on: { click: () => { api.cerrar(); A.iniciarEscalera(i); } } }, [h('b', { txt: String(i + 1) }), h('span', { txt: rv.nombre }), h('small', { txt: abierto ? (hecho ? '✓ ' : '') + NOM[s.dif] + ' · ' + s.puntos + ' pts · ' + (s.mejorDe === 1 ? '1 juego' : 'mejor de ' + s.mejorDe) + (hecho ? '' : ' · +' + premioEscalon(i)) : 'Bloqueado' })]));
+      });
+      cu.appendChild(g);
+    }, { ancho: 1 });
   }
   panelDiario() {
     const A = this.App, r = retoDiario(), d = A.prog.diario, hecho = diarioHecho(A.prog), rv = RIVALES.find((x) => x.id === r.rival) || RIVALES[0];

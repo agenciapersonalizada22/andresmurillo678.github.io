@@ -22,3 +22,7 @@ Reconexion: el anfitrion guarda la partida en `pingpong_partida` (con `online:tr
 ## Reto del día
 
 Partido con la misma configuración para todos cada día (semilla = fecha local): rival (de `RIVALES`), dificultad (Normal/Difícil/Experto), puntos por juego, mejor de 1 o 3 y quién saca (`retoDiario` en `js/progreso.js`). Bono una vez al día y racha de días seguidos (+5 por día, hasta +50). Estado en `p.diario` (`pingpong_progreso`, sincronizable); la partida guardada conserva la fecha del reto. Logros: `diario_primero`, `diario_racha_3`, `diario_racha_7`, `diario_20`. Prueba: `node pruebas/diario.test.mjs`.
+
+## Escalera
+
+Campaña de 9 rivales de dificultad creciente (`ESCALERA` en `js/progreso.js`): se abren en orden y el premio en monedas (`premioEscalon`) se cobra solo la primera vez que superas cada escalón. Estado en `p.escalera.max` (`pingpong_progreso`, sincronizable). Logros: `escalera_3`, `escalera_6`, `escalera_completa`. Prueba: `node pruebas/escalera.test.mjs`.

@@ -63,6 +63,26 @@
       d.racha = d.ultimo && D.diaNum(fecha) - D.diaNum(d.ultimo) === 1 ? d.racha + 1 : 1; d.ultimo = fecha; d.total++; d.mejor = Math.max(d.mejor, d.racha);
       return { nuevo: true, racha: d.racha, xp: Math.min(50, D.reto(fecha).xp + Math.min(10, d.racha - 1) * 2) };
     };
+    /* Campana: 10 desafios fijos de dificultad creciente; se abren en orden y el premio (experiencia) se cobra la primera vez. */
+    D.CAMPANA = [
+      { nombre: 'Primeros bocados', modo: 'ffa', dif: 'facil', total: 14, semilla: 101, tipo: 'orbes', meta: 40, limite: 120 },
+      { nombre: 'Cazador novato', modo: 'ffa', dif: 'facil', total: 16, semilla: 102, tipo: 'kills', meta: 1, limite: 120 },
+      { nombre: 'A crecer', modo: 'ffa', dif: 'normal', total: 18, semilla: 103, tipo: 'longitud', meta: 50, limite: 150 },
+      { nombre: 'Resistencia', modo: 'superv', dif: 'facil', total: 16, semilla: 104, tipo: 'tiempo', meta: 45, limite: 0 },
+      { nombre: 'Doble amenaza', modo: 'ffa', dif: 'normal', total: 20, semilla: 105, tipo: 'kills', meta: 3, limite: 150 },
+      { nombre: 'Glotón', modo: 'ffa', dif: 'normal', total: 20, semilla: 106, tipo: 'orbes', meta: 100, limite: 120 },
+      { nombre: 'Gigante', modo: 'ffa', dif: 'dificil', total: 22, semilla: 107, tipo: 'longitud', meta: 120, limite: 180 },
+      { nombre: 'Superviviente', modo: 'superv', dif: 'normal', total: 22, semilla: 108, tipo: 'tiempo', meta: 90, limite: 0 },
+      { nombre: 'Depredador', modo: 'ffa', dif: 'dificil', total: 24, semilla: 109, tipo: 'kills', meta: 5, limite: 150 },
+      { nombre: 'Leyenda', modo: 'ffa', dif: 'experto', total: 25, semilla: 110, tipo: 'longitud', meta: 200, limite: 200 }
+    ];
+    D.campanaXp = function (i) { return Math.min(50, 10 + 4 * i); };
+    /* aplica una victoria del nivel i (solo avanza si es el siguiente pendiente). Devuelve {nuevo, xp, max} */
+    D.campanaAplicar = function (prog, i) {
+      var c = prog.campana = prog.campana || { max: 0 };
+      if (i !== c.max || i >= D.CAMPANA.length) return { nuevo: false, xp: 0, max: c.max };
+      c.max = i + 1; return { nuevo: true, xp: D.campanaXp(i), max: c.max };
+    };
     return D;
   })();
 })(typeof window !== 'undefined' ? window : globalThis);

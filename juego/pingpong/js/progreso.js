@@ -12,6 +12,13 @@ export function retoDiario(f = fechaHoy()) {
   const puntos = r() < 0.5 ? 7 : 11, mejorDe = r() < 0.5 ? 1 : 3, inicio = r() < 0.5 ? 0 : 1;
   return { fecha: f, rival: rival.id, dif, puntos, mejorDe, inicio, bono: 30 + ({ normal: 0, dificil: 15, experto: 30 }[dif]) };
 }
+/* ---------- escalera: 9 rivales de dificultad creciente; el premio se cobra la primera vez que superas cada escalon ---------- */
+export const ESCALERA = [
+  { rival: 'lalo', dif: 'facil', puntos: 7, mejorDe: 1 }, { rival: 'mei', dif: 'facil', puntos: 11, mejorDe: 1 }, { rival: 'kenji', dif: 'normal', puntos: 7, mejorDe: 1 },
+  { rival: 'ana', dif: 'normal', puntos: 11, mejorDe: 3 }, { rival: 'sofia', dif: 'dificil', puntos: 7, mejorDe: 1 }, { rival: 'bruno', dif: 'dificil', puntos: 11, mejorDe: 3 },
+  { rival: 'tomas', dif: 'experto', puntos: 7, mejorDe: 1 }, { rival: 'nadia', dif: 'experto', puntos: 11, mejorDe: 3 }, { rival: 'dante', dif: 'experto', puntos: 11, mejorDe: 5 }
+];
+export const premioEscalon = (i) => 20 + 10 * i;
 const DIARIO0 = () => ({ ultimo: '', racha: 0, mejor: 0, total: 0 });
 export const diarioHecho = (p) => !!p.diario && p.diario.ultimo === fechaHoy();
 /* Aplica una victoria del reto del dia a p: una sola vez por fecha. Devuelve {bono, racha, nuevo}. */
@@ -45,6 +52,9 @@ export const LOGROS = [
   { id: 'comprador', nombre: 'Primera compra', desc: 'Desbloquea un objeto en la tienda.' },
   { id: 'coleccionista', nombre: 'Coleccionista', desc: 'Desbloquea 5 objetos.' },
   { id: 'ahorrador', nombre: 'Ahorrador', desc: 'Gana 1.000 monedas en total.' },
+  { id: 'escalera_3', nombre: 'Escalando', desc: 'Supera 3 escalones de la Escalera.' },
+  { id: 'escalera_6', nombre: 'A medio camino', desc: 'Supera 6 escalones de la Escalera.' },
+  { id: 'escalera_completa', nombre: 'Cima de la Escalera', desc: 'Supera los 9 escalones de la Escalera.' },
   { id: 'diario_primero', nombre: 'Reto del día', desc: 'Gana tu primer reto del día.' },
   { id: 'diario_racha_3', nombre: 'Tres días seguidos', desc: 'Gana el reto del día 3 días seguidos.' },
   { id: 'diario_racha_7', nombre: 'Semana perfecta', desc: 'Gana el reto del día 7 días seguidos.' },
@@ -74,9 +84,14 @@ export function registrar(p, r) {
   s.golpes += r.golpes || 0;
   if (r.torneoCampeon) s.torneos++;
   if (r.diario && r.gano && r.modo === 'libre') dia = aplicarDiario(p, r.diario);
-  monedas = recompensa(r) + (r.torneoCampeon ? r.premioTorneo || 0 : 0) + (dia ? dia.bono : 0);
+  let bonoEsc = 0;
+  if (r.escalera >= 0 && r.gano && r.modo === 'libre') {
+    const e = p.escalera = Object.assign({ max: 0 }, p.escalera || {});
+    if (r.escalera === e.max && r.escalera < ESCALERA.length) { e.max = r.escalera + 1; bonoEsc = premioEscalon(r.escalera); }
+  }
+  monedas = recompensa(r) + (r.torneoCampeon ? r.premioTorneo || 0 : 0) + (dia ? dia.bono : 0) + bonoEsc;
   p.monedas += monedas; p.totalMonedas += monedas;
-  return { monedas, dia, logros: nuevosLogros(p, r) };
+  return { monedas, dia, escalon: bonoEsc ? r.escalera + 1 : 0, logros: nuevosLogros(p, r) };
 }
 export function nuevosLogros(p, r = {}) {
   const s = p.stats, ok = {
@@ -86,6 +101,7 @@ export function nuevosLogros(p, r = {}) {
     torneo_campeon: s.torneos >= 1, torneos_5: s.torneos >= 5, entrenador: s.aciertosEntreno >= 100, racha_5: s.mejorRacha >= 5,
     ace: s.aces >= 1, aces_25: s.aces >= 25, paliza: !!r.paliza, remontada: !!(r.gano && r.remontada), dobles_ganado: s.dobles >= 1,
     online_victoria: s.onlineVictorias >= 1, comprador: s.compras >= 1, coleccionista: s.compras >= 5, ahorrador: p.totalMonedas >= 1000,
+    escalera_3: !!(p.escalera && p.escalera.max >= 3), escalera_6: !!(p.escalera && p.escalera.max >= 6), escalera_completa: !!(p.escalera && p.escalera.max >= ESCALERA.length),
     diario_primero: !!(p.diario && p.diario.total >= 1), diario_racha_3: !!(p.diario && p.diario.mejor >= 3), diario_racha_7: !!(p.diario && p.diario.mejor >= 7), diario_20: !!(p.diario && p.diario.total >= 20)
   };
   const nuevos = LOGROS.filter((l) => ok[l.id] && !p.logros[l.id]).map((l) => l.id);
