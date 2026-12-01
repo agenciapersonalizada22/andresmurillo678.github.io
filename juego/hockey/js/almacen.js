@@ -35,7 +35,7 @@ export function progresoDef() {
   return {
     v: 1, monedas: 0, mesas: ['clasica'], discos: ['clasico'], sel: { mesa: 'clasica', disco: 'clasico', meta: 7, dif: 1 },
     stats: { partidas: 0, victorias: 0, derrotas: 0, goles: 0, contra: 0, mejorRacha: 0, onlineVic: 0, onlinePart: 0, poderes: 0, torneos: 0, segundos: 0 },
-    vic: [0, 0, 0, 0], reto: { max: 0 }, torneo: null, logros: {}, tuto: false
+    vic: [0, 0, 0, 0], reto: { max: 0 }, diario: { ultimo: '', racha: 0, mejor: 0, total: 0 }, torneo: null, logros: {}, tuto: false
   };
 }
 export const P = mezcla(progresoDef(), leer(KP));

@@ -35,7 +35,7 @@ export function registrar(res) {
   if (res.golesYo > 0) logro('primer_gol');
   st.mejorRacha = Math.max(st.mejorRacha, res.racha); if (res.racha >= 5) logro('racha_5');
   if (res.gane) {
-    st.victorias++; if (sp.modo === 'bot' || sp.modo === 'torneo' || sp.modo === 'reto') P.vic[sp.dif] = (P.vic[sp.dif] || 0) + 1;
+    st.victorias++; if (sp.modo === 'bot' || sp.modo === 'torneo' || sp.modo === 'reto' || sp.modo === 'diario') P.vic[sp.dif] = (P.vic[sp.dif] || 0) + 1;
     logro('primera_victoria');
     if (sp.dif === 3 && sp.modo === 'bot') logro('victoria_experto');
     if (res.golesRival === 0) logro('blanqueada');
@@ -59,6 +59,18 @@ export function retoGanado(i) {
   if (i + 1 > P.reto.max) { P.reto.max = i + 1; bono = 30 + i * 10; monedas(bono); }
   if (P.reto.max >= 4) logro('reto_4'); if (P.reto.max >= D.RETOS.length) logro('reto_completo');
   guardarProgreso(); return bono;
+}
+
+/* ---------- reto del dia ---------- */
+export function diarioHecho() { return P.diario.ultimo === D.fechaHoy(); }
+export function diarioGanado() {
+  const hoy = D.fechaHoy(), d = P.diario;
+  if (d.ultimo === hoy) return { bono: 0, racha: d.racha, nuevo: false };
+  d.racha = d.ultimo && D.diaNum(hoy) - D.diaNum(d.ultimo) === 1 ? d.racha + 1 : 1;
+  d.ultimo = hoy; d.total++; d.mejor = Math.max(d.mejor, d.racha);
+  const bono = D.retoDiario(hoy).bono + Math.min(10, d.racha - 1) * 5; monedas(bono);
+  logro('diario_primero'); if (d.racha >= 3) logro('diario_racha_3'); if (d.racha >= 7) logro('diario_racha_7'); if (d.total >= 20) logro('diario_20');
+  guardarProgreso(); return { bono, racha: d.racha, nuevo: true };
 }
 
 /* ---------- torneo ---------- */

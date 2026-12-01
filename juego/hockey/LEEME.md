@@ -4,3 +4,7 @@ Controles: tactil (arrastrar en tu mitad; multitouch en 2P), raton, WASD/flechas
 Estructura: `js/fisica.js` y `js/bot.js` (UMD, sin DOM, probados con `node pruebas/fisica.test.mjs`), `datos.js`, `almacen.js` (claves `hockey_ajustes_dispositivo`, `hockey_progreso`, `hockey_sala`, `hockey_partida`), `partida.js` (bucle y red), `render.js`, `entrada.js`, `ui.js`, `ajustes.js`, `cuenta-hockey.js`.
 En linea: el anfitrion simula todo y difunde instantaneas a ~30 Hz (`hk_s`, no fiable) y eventos fiables (`hk_ev`); el invitado predice su propio mazo y interpola disco y mazo rival (Red.Interpolador). La sala del anfitrion guarda el marcador (`hockey_sala`) y se reanuda desde el menu; el invitado vuelve con un enlace nuevo. Partidas contra bot se guardan en `hockey_partida` y se ofrece Continuar.
 Nube: solo `hockey_progreso` (ajustes por dispositivo nunca). Ranking: `victorias` y `goles` (acumulados, bot y en linea; 2P local no cuenta).
+
+## Reto del día
+
+Desafío distinto cada día, igual para todos (semilla = fecha local): bot, meta de goles, obstáculos y power-ups se generan en `js/datos.js` (`retoDiario`). Se cobra el bono una vez al día; la racha de días seguidos aumenta el bono (hasta +50). Estado en `P.diario` (`hockey_progreso`, sincronizable). Logros: `diario_primero`, `diario_racha_3`, `diario_racha_7`, `diario_20`. Prueba: `node pruebas/diario.test.mjs`.

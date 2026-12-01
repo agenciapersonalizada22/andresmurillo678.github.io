@@ -138,6 +138,17 @@ export function reto(iniciar) {
   }, { ancha: true });
 }
 
+/* ---------- reto del dia ---------- */
+export function diario(iniciar) {
+  modal('Reto del día', (c) => {
+    const r = D.retoDiario(), hecho = PR.diarioHecho(), d = P.diario;
+    c.appendChild(h('p', { cls: 'nota', txt: 'El mismo desafío para todos, nuevo cada día. Gana al bot para cobrar el bono; si encadenas días, el bono crece.' }));
+    c.appendChild(h('div', { cls: 'reto' + (hecho ? ' hecho' : ''), style: 'cursor:default' }, [h('b', { txt: r.nombre }), h('span', { txt: D.DIFS[r.bot] + ' · ' + r.meta + ' goles' + (r.items ? ' · con power-ups' : '') }), h('small', { txt: hecho ? '✓ Superado hoy' : 'Bono: ' + r.bono + ' monedas + racha' })]));
+    c.appendChild(h('p', { cls: 'nota', txt: 'Racha: ' + (hecho || (d.ultimo && D.diaNum(D.fechaHoy()) - D.diaNum(d.ultimo) === 1) ? d.racha : 0) + ' día(s) · Mejor racha: ' + d.mejor + ' · Retos superados: ' + d.total }));
+    c.appendChild(btn(hecho ? 'Jugar otra vez (sin bono)' : 'Jugar el reto de hoy', () => { S.clic(); cerrarTodos(); iniciar({ modo: 'diario', dif: r.bot, meta: r.meta, obst: r.obst, items: r.items, nombres: [CH.nombreJugador(), 'Bot ' + D.DIFS[r.bot]] }); }, 'grande'));
+  });
+}
+
 /* ---------- torneo ---------- */
 export function torneo(iniciar) {
   modal('Torneo', (c) => {

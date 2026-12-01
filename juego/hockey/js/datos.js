@@ -28,6 +28,27 @@
     { nombre: 'Laberinto', bot: 2, meta: 6, obst: [{ tipo: 'r', x: 100, y: 330, w: 130, h: 14 }, { tipo: 'r', x: 300, y: 470, w: 130, h: 14 }, { tipo: 'c', x: 200, y: 400, r: 26, ax: 0, ay: 60, per: 4 }] },
     { nombre: 'Caos', bot: 3, meta: 7, obst: [{ tipo: 'c', x: 200, y: 400, r: 28, ax: 90, per: 3 }, { tipo: 'r', x: 90, y: 340, w: 90, h: 14, ay: 30, per: 2.5 }, { tipo: 'r', x: 310, y: 460, w: 90, h: 14, ay: 30, per: 2.5, fase: 0.5 }] }
   ];
+
+  /* Reto del dia: mismo desafio para todos cada dia (semilla = fecha local). */
+  function fechaHoy(d) { d = d || new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function diaNum(f) { var p = f.split('-'); return Math.round(Date.UTC(+p[0], +p[1] - 1, +p[2]) / 864e5); }
+  function semilla(f) { var h = 2166136261; for (var i = 0; i < f.length; i++) { h ^= f.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function rng(a) { return function () { a = (a + 0x6D2B79F5) | 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  var ADJ = ['Relámpago', 'Gélido', 'Salvaje', 'Eléctrico', 'Fantasma', 'Turbo', 'Cósmico', 'Imparable'];
+  var SUS = ['de neón', 'del vacío', 'de cristal', 'del trueno', 'de acero', 'de hielo', 'del cometa', 'del abismo'];
+  function retoDiario(f) {
+    f = f || fechaHoy(); var r = rng(semilla(f)), ri = function (a, b) { return a + Math.floor(r() * (b - a + 1)); };
+    var n = ri(1, 3), obst = [], intentos = 0;
+    while (obst.length < n && intentos++ < 60) {
+      var circ = r() < 0.55, o = circ ? { tipo: 'c', x: ri(90, 310), y: ri(320, 480), r: ri(22, 32) } : { tipo: 'r', x: ri(100, 300), y: ri(330, 470), w: ri(80, 140), h: 14 + ri(0, 2) };
+      var rad = circ ? o.r : Math.max(o.w, o.h) / 2 + 6;
+      if (obst.some(function (q) { var qr = q.tipo === 'c' ? q.r : Math.max(q.w, q.h) / 2 + 6; return Math.hypot(q.x - o.x, q.y - o.y) < qr + rad + 55; })) continue;
+      if (r() < 0.45) { if (r() < 0.5) o.ax = ri(40, 90); else o.ay = ri(25, 55); o.per = Math.round((2.4 + r() * 2.2) * 10) / 10; }
+      obst.push(o);
+    }
+    var pesos = [0.2, 0.35, 0.3, 0.15], x = r(), bot = 0, ac = 0; for (var i = 0; i < 4; i++) { ac += pesos[i]; if (x < ac) { bot = i; break; } bot = i; }
+    return { fecha: f, nombre: ADJ[ri(0, 7)] + ' ' + SUS[ri(0, 7)], bot: bot, meta: ri(5, 7), obst: obst, items: r() < 0.7, bono: 25 + bot * 10 };
+  }
   var RIVALES = [
     { nombre: 'Nova', nivel: 0 }, { nombre: 'Rayo', nivel: 0 }, { nombre: 'Pixel', nivel: 1 }, { nombre: 'Turbo', nivel: 1 },
     { nombre: 'Titán', nivel: 2 }, { nombre: 'Ámbar', nivel: 2 }, { nombre: 'Zeta', nivel: 3 }
@@ -47,6 +68,10 @@
     { id: 'online_victoria', nombre: 'Duelo en línea', desc: 'Gana un partido 1 contra 1 en línea.' },
     { id: 'poderes_10', nombre: 'Coleccionista de poderes', desc: 'Recoge 10 power-ups.' },
     { id: 'tienda_completa', nombre: 'Coleccionista', desc: 'Desbloquea todas las mesas y discos.' },
+    { id: 'diario_primero', nombre: 'Reto del día', desc: 'Supera tu primer reto del día.' },
+    { id: 'diario_racha_3', nombre: 'Tres días seguidos', desc: 'Supera el reto del día 3 días seguidos.' },
+    { id: 'diario_racha_7', nombre: 'Semana perfecta', desc: 'Supera el reto del día 7 días seguidos.' },
+    { id: 'diario_20', nombre: 'Constante', desc: 'Supera 20 retos del día.' },
     { id: 'dos_jugadores', nombre: 'Mejor entre dos', desc: 'Juega un partido de 2 jugadores en el mismo teléfono.' }
   ];
   var PRESETS = {
@@ -55,5 +80,5 @@
     alta: { particulas: 3, estela: true, brillo: true, sombras: true, res: 1 },
     ultra: { particulas: 4, estela: true, brillo: true, sombras: true, res: 1.5 }
   };
-  G.HkDatos = { MESAS: MESAS, DISCOS: DISCOS, DIFS: DIFS, RETOS: RETOS, RIVALES: RIVALES, LOGROS: LOGROS, PRESETS: PRESETS };
+  G.HkDatos = { MESAS: MESAS, DISCOS: DISCOS, DIFS: DIFS, RETOS: RETOS, fechaHoy: fechaHoy, diaNum: diaNum, retoDiario: retoDiario, RIVALES: RIVALES, LOGROS: LOGROS, PRESETS: PRESETS };
 })(window);
