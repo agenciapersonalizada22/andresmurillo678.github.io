@@ -213,6 +213,7 @@ export class Controles {
       if (e.repeat) return;
       if (/^Digit[1-9]$/.test(c)) { this.alAccion('ranura', Number(c.slice(5)) - 1); return; }
       if (/^Numpad[1-9]$/.test(c)) { this.alAccion('ranura', Number(c.slice(6)) - 1); return; }
+      if (c === 'Tab' && !this.puedeJugar()) return; // en menus y paneles Tab navega los botones (no se secuestra)
       switch (c) {
         case 'KeyF': this.alAccion('volar'); break;
         case 'KeyE': this.alAccion('teclaE'); break;

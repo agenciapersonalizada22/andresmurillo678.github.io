@@ -24,7 +24,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0, 0, 0, .35); }
 .btn.sec { background: var(--panel); }
 .btn.peligro { background: linear-gradient(180deg, #b13a2a, #8b2a1d); }
-.btn.grande { background: linear-gradient(180deg, #1fae6a, #0f7a48); font-size: 1.1em; min-height: 54px; }
+.btn.grande { background: linear-gradient(180deg, #12804f, #0b5d38); font-size: 1.1em; min-height: 54px; }
 .btn.peq { min-height: 36px; padding: 6px 12px; font-size: .9em; }
 .btn:disabled { opacity: .4; cursor: default; }
 [data-f]:focus-visible, .carta.foco, body.usando-mando [data-f]:focus { outline: 3px solid var(--acc); outline-offset: 2px; }
