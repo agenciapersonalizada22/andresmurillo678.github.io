@@ -6,7 +6,7 @@ export const escribir = (k, v) => { try { localStorage.setItem(k, JSON.stringify
 export const borrar = (k) => { try { localStorage.removeItem(k); } catch (e) { /* sin almacenamiento */ } };
 
 export const progresoNuevo = () => ({
-  v: 1, monedas: 60, totalMonedas: 0, poseidos: gratis(), equipo: equipoInicial(), logros: {}, torneo: null,
+  v: 1, monedas: 60, totalMonedas: 0, poseidos: gratis(), equipo: equipoInicial(), logros: {}, torneo: null, diario: { ultimo: '', racha: 0, mejor: 0, total: 0 },
   stats: { partidos: 0, victorias: 0, derrotas: 0, puntosGanados: 0, puntosPerdidos: 0, aces: 0, rallyMax: 0, retoMax: 0, racha: 0, mejorRacha: 0, torneos: 0, golpes: 0, aciertosEntreno: 0, rachaEntreno: 0, onlineVictorias: 0, onlinePartidos: 0, dobles: 0, compras: 0, victoriasDif: 0, tiempo: 0 }
 });
 export function normalizarProgreso(o) {
@@ -19,6 +19,7 @@ export function normalizarProgreso(o) {
   if (!p.poseidos.mesas.includes(p.equipo.mesa)) p.equipo.mesa = 'azul';
   if (!p.poseidos.paletas.includes(p.equipo.paleta)) p.equipo.paleta = 'clasica';
   if (!p.poseidos.salas.includes(p.equipo.sala)) p.equipo.sala = 'gimnasio';
+  p.diario = Object.assign({ ultimo: '', racha: 0, mejor: 0, total: 0 }, o.diario && typeof o.diario === 'object' ? o.diario : {});
   p.logros = o.logros && typeof o.logros === 'object' ? o.logros : {};
   p.monedas = Math.max(0, Math.floor(+p.monedas || 0));
   return p;

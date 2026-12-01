@@ -11,7 +11,7 @@ import { C, aterrizaje } from './fisica.js';
 import { statsPaleta } from './economia.js';
 import { ESTILOS } from './bots.js';
 import { RIVALES, crearTorneo, rondaActual, registrar as registrarTorneo, premioTorneo, rivalDe } from './torneo.js';
-import { registrar, LOGROS } from './progreso.js';
+import { registrar, LOGROS, retoDiario } from './progreso.js';
 import { motivoTexto } from './reglas.js';
 import * as CuentaPP from './cuenta-pp.js';
 import { crearOnline } from './red-pp.js';
@@ -73,6 +73,11 @@ App.iniciarLibre = (c) => {
   empezar({ modo: 'libre', dif: c.dif, estilo, rivalInfo: rival, dobles, nombres: dobles ? ['Tú y compañero', rival.nombre + ' y ' + otro.nombre] : [nombreCorto(App.perfil().nombre), rival.nombre], cols: colores(rival, dobles, otro.color),
     motor: { modo: 'libre', cfg: { puntosJuego: c.puntos, mejorDe: c.mejorDe, dobles, inicio: Math.random() < 0.5 ? 0 : 1 }, rival: { dif: c.dif, estilo }, rivales: dobles ? { 2: { dif: 'normal', estilo: 'equilibrado' }, 3: { dif: c.dif, estilo: eligeRival('azar').estilo } } : undefined } });
 };
+App.iniciarDiario = (r) => {
+  const rival = RIVALES.find((x) => x.id === r.rival) || RIVALES[0];
+  empezar({ modo: 'libre', dif: r.dif, estilo: rival.estilo, rivalInfo: rival, dobles: false, diario: r.fecha, nombres: [nombreCorto(App.perfil().nombre), rival.nombre], cols: colores(rival, false),
+    motor: { modo: 'libre', cfg: { puntosJuego: r.puntos, mejorDe: r.mejorDe, dobles: false, inicio: r.inicio }, rival: { dif: r.dif, estilo: rival.estilo } } });
+};
 App.nuevoTorneo = (tam, nivel) => { App.prog.torneo = crearTorneo(tam, nivel, Date.now()); App.guardarProg(); App.jugarRondaTorneo(); };
 App.jugarRondaTorneo = () => {
   const t = App.prog.torneo, r = rondaActual(t); if (!r) return; const rival = rivalDe(r.rival);
@@ -87,14 +92,14 @@ App.iniciarReto = () => empezar({ modo: 'reto', rivalInfo: { color: '#ff6b4a' },
 App.partidaGuardada = () => { const g = Alm.leer(Alm.K.partida); return g && g.partido && g.meta ? g : null; };
 function guardarPartida() {
   const m = App.motor, op = App.modoAct; if (!m || !m.partido || m.fase === 'fin' || m.partido.fin || !op) return;
-  Alm.escribir(Alm.K.partida, { modo: m.modo, online: m.modo === 'online', partido: m.partido.guardar(), t: Date.now(), meta: { dif: op.dif, estilo: op.estilo, rivalInfo: op.rivalInfo, dobles: op.dobles, torneo: !!op.torneo, nombres: op.nombres, cols: op.cols } });
+  Alm.escribir(Alm.K.partida, { modo: m.modo, online: m.modo === 'online', partido: m.partido.guardar(), t: Date.now(), meta: { dif: op.dif, estilo: op.estilo, rivalInfo: op.rivalInfo, dobles: op.dobles, torneo: !!op.torneo, diario: op.diario || '', nombres: op.nombres, cols: op.cols } });
 }
 App.estadoOnline = () => (App.motor && App.motor.partido ? App.motor.partido.guardar() : App.partidoPend);
 App.continuar = () => {
   const g = App.partidaGuardada(); if (!g) return;
   if (g.online) { App.partidoPend = g.partido; App.ui.cerrarTodo(); App.abrirLobby(); App.toast('Invita a tu rival para continuar la partida online'); return; }
   const meta = g.meta, rv = meta.rivalInfo || RIVALES[0];
-  empezar({ modo: g.modo, dif: meta.dif, estilo: meta.estilo, rivalInfo: rv, dobles: meta.dobles, torneo: meta.torneo, nombres: meta.nombres, cols: meta.cols,
+  empezar({ modo: g.modo, dif: meta.dif, estilo: meta.estilo, rivalInfo: rv, dobles: meta.dobles, torneo: meta.torneo, diario: meta.diario || '', nombres: meta.nombres, cols: meta.cols,
     motor: { modo: g.modo, cfg: g.partido.cfg, partido: g.partido, rival: { dif: meta.dif, estilo: meta.estilo }, rivales: meta.dobles ? { 2: { dif: 'normal', estilo: 'equilibrado' }, 3: { dif: meta.dif, estilo: 'equilibrado' } } : undefined } });
   App.ui.mensaje('Partida reanudada', '', 1800);
 };
@@ -161,7 +166,7 @@ function cerrarResultados(r) {
 }
 function finPartido(d) {
   const m = App.motor, p = m.partido, op = App.modoAct, gano = d.ganador === 0, online = m.modo === 'online';
-  const mc = p.marcadores, r = { modo: m.modo, gano, dif: op.dif, dobles: !!op.dobles, mejorDe: p.cfg.mejorDe, puntosGanados: p.puntosTotales[0], puntosPerdidos: p.puntosTotales[1], aces: m.est.aces, rally: m.est.rallyMax, golpes: m.est.golpesHum,
+  const mc = p.marcadores, r = { modo: m.modo, gano, dif: op.dif, dobles: !!op.dobles, diario: op.diario || '', mejorDe: p.cfg.mejorDe, puntosGanados: p.puntosTotales[0], puntosPerdidos: p.puntosTotales[1], aces: m.est.aces, rally: m.est.rallyMax, golpes: m.est.golpesHum,
     paliza: p.cfg.puntosJuego >= 11 && mc.some(([a, b]) => a >= 11 && b === 0), remontada: gano && mc.length > 1 && mc[0][0] < mc[0][1] };
   const marc = mc.map((x) => x.join('-')).join('  ');
   if (op.torneo) {
@@ -176,9 +181,9 @@ function finPartido(d) {
   if (online && App.online.host) botones.push(['Revancha', () => { App.ui.cerrarTodo(); App.online.revancha(); }]);
   const filas = [['Marcador de juegos', `${p.juegos[0]} - ${p.juegos[1]}`], ['Parciales', marc || '-'], ['Puntos', `${r.puntosGanados} - ${r.puntosPerdidos}`], ['Rally más largo', r.rally], ['Aces', r.aces]];
   if (op.torneo) filas.push(['Torneo', t.estado === 'campeon' ? '¡Campeón!' : t.estado === 'eliminado' ? 'Eliminado' : 'Avanzas a ' + rondaActual(t).nombre]);
-  setTimeout(() => App.ui.resultado({ titulo: gano ? '¡Victoria!' : 'Derrota', sub: gano ? MIN_TEXTO.ganar : MIN_TEXTO.perder, filas, monedas: res.monedas, logros: res.logros.map((id) => (LOGROS.find((l) => l.id === id) || {}).nombre), botones }), 300);
+  setTimeout(() => App.ui.resultado({ titulo: gano ? '¡Victoria!' : 'Derrota', sub: gano ? MIN_TEXTO.ganar : MIN_TEXTO.perder, filas, monedas: res.monedas, extra: res.dia && res.dia.nuevo ? 'Reto del día superado · racha ' + res.dia.racha : '', logros: res.logros.map((id) => (LOGROS.find((l) => l.id === id) || {}).nombre), botones }), 300);
 }
-const rep = (op) => { if (op.torneo) return; const c = App.ui.configs.libre; App.iniciarLibre(Object.assign({}, c, { dif: op.dif, estilo: op.estilo, dobles: !!op.dobles, mejorDe: op.motor.cfg.mejorDe, puntos: op.motor.cfg.puntosJuego })); };
+const rep = (op) => { if (op.torneo) return; if (op.diario) { App.iniciarDiario(retoDiario(op.diario)); return; } const c = App.ui.configs.libre; App.iniciarLibre(Object.assign({}, c, { dif: op.dif, estilo: op.estilo, dobles: !!op.dobles, mejorDe: op.motor.cfg.mejorDe, puntos: op.motor.cfg.puntosJuego })); };
 function finReto() {
   const m = App.motor, r = { modo: 'reto', rally: m.reto.rallyMax, golpes: m.est.golpesHum }, res = cerrarResultados(r);
   App.ui.resultado({ titulo: 'Reto terminado', sub: `Rally máximo: ${m.reto.rallyMax} golpes`, filas: [['Rallies jugados', m.reto.rallies], ['Golpes totales', m.reto.golpesTot], ['Tu récord', App.prog.stats.retoMax]], monedas: res.monedas, logros: res.logros.map((id) => (LOGROS.find((l) => l.id === id) || {}).nombre), botones: [['Reintentar', () => App.iniciarReto()]] });
