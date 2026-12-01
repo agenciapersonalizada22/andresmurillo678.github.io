@@ -9,7 +9,7 @@
 (function () {
   'use strict';
   if (window.__dialogosA11y) return; window.__dialogosA11y = true;
-  var SEL = '[role="dialog"],[role="alertdialog"],[aria-modal="true"],.modal,.capa,.dlg-fondo,#pantallaMundos,#pantallaAjustes,#pantallaLogros,#pantallaCuenta,#pantallaRanking,#pantallaPausa,#pantallaInventario,#pantallaMisiones,#pantallaHangar,#pantallaEquipos,#pantallaMuerte,#pantallaFin,#pantallaJugar';
+  var SEL = '[role="dialog"],[role="alertdialog"],[aria-modal="true"],.modal,.capa,.dlg-fondo,#pantallaMundos,#pantallaAjustes,#pantallaLogros,#pantallaCuenta,#pantallaRanking,#pantallaPausa,#pantallaInventario,#pantallaMisiones,#pantallaHangar,#pantallaEquipos,#pantallaMuerte,#pantallaFin,#pantallaJugar,#finPanel,#muerte';
   var FOC = 'button:not([disabled]),a[href],input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
   var abiertos = [], historial = [], timer = 0, base = true;
   function recordar(e) { if (!e) return; var i = historial.indexOf(e); if (i >= 0) historial.splice(i, 1); historial.push(e); if (historial.length > 10) historial.shift(); }
@@ -35,9 +35,12 @@
     var p = c.parentElement, i = 0;
     while (p && i++ < 3) {
       var t = '', k;
-      for (k = 0; k < p.childNodes.length; k++) { var n = p.childNodes[k]; if (n === c || (n.nodeType === 1 && n.contains(c))) continue; t += ' ' + (n.textContent || ''); }
-      t = t.replace(/\s+/g, ' ').trim();
-      if (t.length > 1 && t.length < 60) return t;
+      for (k = 0; k < p.childNodes.length && !t; k++) {
+        var n = p.childNodes[k]; if (n === c || (n.nodeType === 1 && n.contains(c))) continue;
+        var tx = n.nodeType === 1 ? (n.innerText || '') : (n.textContent || '');
+        t = tx.split('\n').map(function (l) { return l.replace(/\s+/g, ' ').trim(); }).filter(function (l) { return l.length > 1; })[0] || '';
+      }
+      if (t) return t.slice(0, 70);
       p = p.parentElement;
     }
     return '';
@@ -88,6 +91,7 @@
       if (ahora.indexOf(abiertos[i].el) < 0) { cerrar(abiertos[i]); abiertos.splice(i, 1); }
     }
     ahora.forEach(function (m) { if (!abiertos.some(function (a) { return a.el === m; })) abrir(m); });
+    abiertos.forEach(function (x) { if (!x.inicial && x.el.isConnected) completar(x.el); });
   }
   function programar() { if (!timer) timer = setTimeout(escanear, 120); }
 
