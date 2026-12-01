@@ -59,10 +59,10 @@ function salida(i, p) {
   if (rid != null && R() && R().conectado) R().enviar('gatos_p', p, { a: rid });
 }
 
-Sesion.nuevaLocal = (setup) => {
+Sesion.nuevaLocal = (setup, semillaFija) => {
   Sesion.cerrarMesa();
   const yo = R() ? R().perfil.obtener() : { nombre: 'Tú', color: '#3df5ff' };
-  const mesa = new Mesa({ cfg: limpiarCfg(setup), asientos: armarAsientos(setup, [yo]), semilla: (Date.now() ^ (Math.random() * 1e9)) & 0x7fffffff, reloj: relojReal, id: nuevoToken() });
+  const mesa = new Mesa({ cfg: limpiarCfg(setup), asientos: armarAsientos(setup, [yo]), semilla: semillaFija || (Date.now() ^ (Math.random() * 1e9)) & 0x7fffffff, reloj: relojReal, id: nuevoToken() });
   conectar(mesa, setup, false, 0);
   mesa.iniciar();
   guardarYa();

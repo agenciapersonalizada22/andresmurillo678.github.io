@@ -25,8 +25,23 @@ export const LOGROS = [
   { id: 'campeon_torneo', nombre: 'Campeón del torneo', desc: 'Gana un torneo a rondas.' },
   { id: 'mesa_amigos', nombre: 'Mesa de amigos', desc: 'Gana una partida multijugador con humanos.' },
   { id: 'veterano', nombre: 'Veterano', desc: 'Juega 25 partidas.' },
-  { id: 'mil_puntos', nombre: 'Coleccionista', desc: 'Acumula 1000 puntos en total.' }
+  { id: 'mil_puntos', nombre: 'Coleccionista', desc: 'Acumula 1000 puntos en total.' },
+  { id: 'diario_primero', nombre: 'Reto del día', desc: 'Gana tu primer reto del día.' },
+  { id: 'diario_racha_3', nombre: 'Tres días seguidos', desc: 'Gana el reto del día 3 días seguidos.' },
+  { id: 'diario_racha_7', nombre: 'Semana perfecta', desc: 'Gana el reto del día 7 días seguidos.' },
+  { id: 'diario_20', nombre: 'Constante', desc: 'Gana 20 retos del día.' }
 ];
+/* ---------- reto del dia: misma mesa (modo, rivales y mazo) para todos cada dia (semilla = fecha local) ---------- */
+export const fechaHoy = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+export const diaNum = (f) => { const [a, m, d] = f.split('-').map(Number); return Math.round(Date.UTC(a, m - 1, d) / 864e5); };
+const hashF = (f) => { let h = 2166136261; for (let i = 0; i < f.length; i++) { h ^= f.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+export function retoDiario(f = fechaHoy()) {
+  let a = hashF(f); const r = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const modo = r() < 0.65 ? 'clasico' : 'rapido', n = 2 + Math.floor(r() * 3), niveles = [], x = r();
+  for (let i = 0; i < n - 1; i++) niveles.push(x < 0.35 ? 1 : x < 0.75 ? (i === 0 ? 2 : 1) : 2);
+  return { fecha: f, modo, n, niveles, semilla: (hashF(f + 'b') % 2000000000) + 1, bono: 15 + 8 * niveles.filter((v) => v === 2).length };
+}
+export const NOMBRE_NIVEL = ['Novato', 'Normal', 'Maestro'];
 export const PUNTAJES = [
   { id: 'puntos', nombre: 'Puntos acumulados', mayorEsMejor: true, tope: 50000, unidad: 'pts' },
   { id: 'racha', nombre: 'Mejor racha de victorias', mayorEsMejor: true, tope: 200, unidad: 'victorias' },
@@ -35,9 +50,10 @@ export const PUNTAJES = [
 
 const BASE = {
   partidas: 0, victorias: 0, rondas: 0, rondasGanadas: 0, racha: 0, mejorRacha: 0, puntos: 0, mejorPartida: 0,
-  explosiones: 0, desactivadas: 0, nopes: 0, pares: 0, trios: 0, cincos: 0, futuros: 0, ataques: 0, mpVictorias: 0, logros: {}
+  explosiones: 0, desactivadas: 0, nopes: 0, pares: 0, trios: 0, cincos: 0, futuros: 0, ataques: 0, mpVictorias: 0, diario: { ultimo: '', racha: 0, mejor: 0, total: 0 }, logros: {}
 };
-export const Progreso = { datos: { ...BASE, logros: {} }, alLogro: null };
+export const Progreso = { datos: { ...BASE, logros: {} }, alLogro: null, alDiario: null, diarioActivo: '' };
+Progreso.diarioHecho = () => Progreso.datos.diario.ultimo === fechaHoy();
 let ronda = { ovillos: 0 }, guardarId = 0;
 const BASE_PTS = { clasico: 10, rapido: 8, equipos: 12, torneo: 30 };
 
@@ -103,6 +119,15 @@ function finRonda(ev, ctx) {
     if (modo === 'equipos') dar('equipo_ganador');
     if (modo === 'torneo') dar('campeon_torneo');
     if (ctx.multi) { d.mpVictorias++; dar('mesa_amigos'); }
+    if (Progreso.diarioActivo && !ctx.multi) {
+      const f = Progreso.diarioActivo, dd = d.diario; Progreso.diarioActivo = '';
+      if (f === fechaHoy() && dd.ultimo !== f) {
+        dd.racha = dd.ultimo && diaNum(f) - diaNum(dd.ultimo) === 1 ? dd.racha + 1 : 1; dd.ultimo = f; dd.total++; dd.mejor = Math.max(dd.mejor, dd.racha);
+        const bono = retoDiario(f).bono + Math.min(10, dd.racha - 1) * 3; d.puntos += bono;
+        dar('diario_primero'); if (dd.racha >= 3) dar('diario_racha_3'); if (dd.racha >= 7) dar('diario_racha_7'); if (dd.total >= 20) dar('diario_20');
+        if (Progreso.alDiario) Progreso.alDiario({ bono, racha: dd.racha });
+      }
+    }
   } else d.racha = 0;
   if (d.puntos >= 1000) dar('mil_puntos');
   Progreso.guardar();
