@@ -22,7 +22,11 @@
     { id: 'numero_uno', nombre: 'Número uno', desc: 'Llega al primer puesto de la tabla.' },
     { id: 'maraton', nombre: 'Maratón', desc: 'Juega 25 partidas.' },
     { id: 'sin_turbo', nombre: 'Puro y paciente', desc: 'Llega a longitud 150 sin usar turbo en esa vida.' },
-    { id: 'mando', nombre: 'Jugador de mando', desc: 'Juega con un mando.' }
+    { id: 'mando', nombre: 'Jugador de mando', desc: 'Juega con un mando.' },
+    { id: 'diario_primero', nombre: 'Reto del día', desc: 'Supera tu primer reto del día.' },
+    { id: 'diario_racha_3', nombre: 'Tres días seguidos', desc: 'Supera el reto del día 3 días seguidos.' },
+    { id: 'diario_racha_7', nombre: 'Semana perfecta', desc: 'Supera el reto del día 7 días seguidos.' },
+    { id: 'diario_20', nombre: 'Constante', desc: 'Supera 20 retos del día.' }
   ];
   /* Modos de puntaje para la plataforma (mayorEsMejor/tope/unidad) */
   L.PUNTAJES = [
@@ -56,6 +60,9 @@
   L.fin = function (modo, gano, mp) {
     if (gano) { var s = A.prog.stats; s.victorias++; if (modo === 'rey') L.dar('rey_colina'); if (modo === 'equipos') L.dar('campeon_equipos'); if (modo === 'superv') L.dar('ultimo_en_pie'); }
     if (mp) L.dar('multijugador');
+  };
+  L.diario = function (d) {
+    L.dar('diario_primero'); if (d.mejor >= 3) L.dar('diario_racha_3'); if (d.mejor >= 7) L.dar('diario_racha_7'); if (d.total >= 20) L.dar('diario_20');
   };
   L.partida = function () { if (A.prog.stats.partidas >= 25) L.dar('maraton'); };
   L.totales = function () { return L.LISTA.filter(function (l) { return A.prog.logros[l.id]; }).length; };
