@@ -34,16 +34,44 @@
     P.estado = 'menu'; U.cerrarTodo(); U.menu(datosMenu()); Z.turbo(false);
   }
   function cerrarPartida(conservarRed) {
+    P.reto = null;
     if (!conservarRed && G.Red && G.Red.conectado) G.Red.salir();
     if (!conservarRed) O.limpiar(); P.W = null; P.yo = null; P.tipo = 'ninguno'; U.enPartida = false; U.hudMostrar(false); E.mostrarTactil(false); E.limpiar(); soltarWake(); mPausa = null;
   }
+  function nuevoReto(r) {
+    var W = new S.Mundo({ modo: r.modo, dif: r.dif, total: r.total, semilla: r.semilla }), yo = W.humano({ nombre: perfilNombre(), skin: skinPropia() });
+    yo.autoReaparecer = false; A.prog.stats.partidas++; Lg.partida(); A.guardarProg();
+    empezar('solo', W, yo); P.reto = r; P.retoFin = false;
+    U.aviso('Reto del día: ' + S.Diario.texto(r), 6000);
+  }
+  function retoDeHoy() { return S.Diario.reto(); }
+  function abrirReto() {
+    var r = retoDeHoy(), hecho = A.prog.diario.ultimo === r.fecha, d = A.prog.diario;
+    var act = hecho || (d.ultimo && S.Diario.diaNum(r.fecha) - S.Diario.diaNum(d.ultimo) === 1) ? d.racha : 0;
+    U.reto(r, hecho, d, act, function () { nuevoReto(r); });
+  }
+  function retoTexto() {
+    var r = P.reto, W = P.W, yo = P.yo, v = Math.floor(S.Diario.progreso(r, yo.est, W.t));
+    return 'Reto: ' + Math.min(v, r.meta) + ' / ' + r.meta + (r.tipo === 'tiempo' ? ' s' : r.tipo === 'longitud' ? '' : '') + (r.limite ? ' · quedan ' + Math.max(0, Math.ceil(r.limite - W.t)) + ' s' : '');
+  }
+  function retoFinal(exito) {
+    if (!P.reto || P.retoFin) return; P.retoFin = true; finMostrado = true; P.pausado = true; Z.turbo(false);
+    var r = P.reto, botones = [['Jugar otra vez' + (exito ? ' (sin bono)' : ''), function () { P.pausado = false; nuevoReto(r); }, exito ? 'sec' : 'prim'], ['Salir al menú', function () { P.pausado = false; irMenu(); }, 'sec']];
+    if (exito) {
+      var res = S.Diario.aplicar(A.prog, r.fecha); Lg.diario(A.prog.diario); A.guardarProg(); Z.efecto('fin');
+      if (res.nuevo && S.Cta) S.Cta.xp(res.xp);
+      U.info('¡Reto superado!', S.Diario.texto(r) + (res.nuevo ? '. Racha: ' + res.racha + ' día(s) · +' + res.xp + ' de experiencia.' : '. Hoy ya habías cobrado el bono.'), botones);
+    } else U.info('Reto fallido', S.Diario.texto(r) + '. ¡Inténtalo otra vez, el desafío de hoy sigue disponible!', botones);
+  }
   function nuevaSolo() {
+    P.reto = null;
     var cfg = { modo: A.aj.modo, dif: A.aj.dif };
     var W = new S.Mundo(cfg), yo = W.humano({ nombre: perfilNombre(), skin: skinPropia() });
     yo.autoReaparecer = false; A.prog.stats.partidas++; Lg.partida(); A.guardarProg();
     empezar('solo', W, yo);
   }
   function continuarSolo() {
+    P.reto = null;
     var sv = A.leer(A.CL.partida, null);
     if (!sv || !sv.mundo) return nuevaSolo();
     try {
@@ -118,6 +146,7 @@
   /* ---------- fin de vida / ronda (solo y anfitrion) ---------- */
   function mostrarMuerteSolo(ev) {
     var W = P.W, yo = P.yo; if (!W || P.tipo !== 'solo') return;
+    if (P.reto) { retoFinal(false); return; }
     var nuevo = yo.est.maxMasa > A.prog.record;
     var botones = [];
     if (W.modo.respawn && !W.fin) botones.push(['Jugar de nuevo', function () { yo.est.maxMasa = 0; W.reaparecer(yo); E.sincronizar(yo.ang); }, 'prim']);
@@ -156,6 +185,7 @@
   function mostrarFin(fin, nombreGanador) {
     if (finMostrado) return; finMostrado = true; Z.efecto('fin');
     var W = P.W, txt = '', lista = null, gano = false, esHost = P.tipo === 'host', modo = fin.tipo;
+    if (P.reto && P.tipo === 'solo') { retoFinal(fin.ganador === P.yo.id); return; }
     if (P.tipo === 'cliente') { modo = fin.tipo; gano = O.c && fin.ganador === O.c.id; }
     else gano = fin.ganador === P.yo.id;
     if (fin.tipo === 'equipos') { txt = fin.ganador < 0 ? 'Empate.' : 'Gana el equipo ' + (fin.ganador === 0 ? 'azul' : 'rojo') + '.'; var mi = P.tipo === 'cliente' ? (O.c.yo.equipo) : P.yo.equipo; gano = fin.ganador >= 0 && fin.ganador === mi; if (fin.masa) txt += ' Masa: azul ' + fin.masa[0] + ' · rojo ' + fin.masa[1]; }
@@ -196,7 +226,7 @@
 
   /* ---------- guardado ---------- */
   function guardarSolo() {
-    if (P.tipo !== 'solo' || !P.W || P.W.fin) return;
+    if (P.tipo !== 'solo' || !P.W || P.W.fin || P.reto) return;
     A.escribir(A.CL.partida, { ts: Date.now(), yoId: P.yo.id, masa: Math.floor(P.yo.vivo ? P.yo.masa : P.yo.est.maxMasa), mundo: P.W.exportar() });
   }
   function guardarSala() {
@@ -233,6 +263,7 @@
     if (W.modo.id === 'equipos') mh = '<span class="eq0">Azul ' + S.fmt(W.eqMasa[0]) + '</span> · <span class="eq1">Rojo ' + S.fmt(W.eqMasa[1]) + '</span> · ' + S.tiempo(Math.max(0, W.modo.duracion - W.t));
     else if (W.modo.id === 'superv') mh = 'Vivas: ' + W.vivas.length + ' · Arena ' + Math.round(W.Rc / W.R * 100) + '%';
     else if (rey) mh = 'Tus puntos: ' + Math.floor(yo.pt) + ' / ' + W.modo.meta + (Math.hypot(yo.x - W.zona.x, yo.y - W.zona.y) < W.zona.r ? ' · ¡En la zona!' : ' · Ve a la zona dorada');
+    if (P.reto && !P.retoFin) mh = retoTexto();
     return { masa: yo.vivo ? yo.masa : 0, rank: yo.vivo ? rank : 0, n: tabla.length, top: top, modoHtml: mh, tituloTabla: rey ? 'Puntos' : 'Clasificación', fps: A.disp.graficos.fps ? Math.round(fps) + ' FPS · ' + render.nombreQ : '' };
   }
   function hudCliente() {
@@ -289,6 +320,7 @@
     var yo = P.yo; if (!yo) return;
     if (P.tipo === 'cliente') { var c = O.c; if (!c.vivo) return; Lg.vida({ masa: yo.masa, orbes: yo.est.orbes, vivoT: yo.est.vivo + 0, turboVida: yo.est.turbo, rank: c.estado ? c.estado.rk : 99, n: c.estado ? c.estado.n : 0 }); if (yo.masa > A.prog.record) A.prog.record = Math.floor(yo.masa); yo.est.vivo += 1; if (E.turbo) yo.est.turbo += 1; return; }
     if (!yo.vivo) return;
+    if (P.reto && P.tipo === 'solo' && !P.retoFin) { if (S.Diario.cumplido(P.reto, yo.est, P.W.t)) retoFinal(true); else if (S.Diario.vencido(P.reto, P.W.t)) retoFinal(false); }
     if (yo.masa > A.prog.record) A.prog.record = Math.floor(yo.masa);
     var tabla = P.W.tabla(), rank = tabla.indexOf(yo) + 1;
     Lg.vida({ masa: yo.masa, orbes: yo.est.orbes, vivoT: yo.est.vivo, turboVida: yo.est.turbo, rank: rank, n: tabla.length });
@@ -320,7 +352,7 @@
   function init() {
     render = new D.Render($('lienzo'), $('mini')); P.render = render;
     E.init($('lienzo')); S.Ajustes.alCambiar = function () { aplicar(); }; S.Ajustes.alImportar = function () { aplicar(); if (U.menuVisible()) U.menu(datosMenu()); };
-    U.init({ jugar: nuevaSolo, continuar: continuarSolo, multi: abrirLobby, pausa: pausa, skinCambiada: function () { U.menu(datosMenu()); } });
+    U.init({ jugar: nuevaSolo, reto: abrirReto, continuar: continuarSolo, multi: abrirLobby, pausa: pausa, skinCambiada: function () { U.menu(datosMenu()); } });
     Lg.alDesbloquear(function (l) { Z.efecto('logro'); U.logroToast(l); });
     skinPropia(); aplicar();
     $('btnFs').addEventListener('click', pantallaCompleta);

@@ -314,7 +314,11 @@
         { id: 'numero_uno', nombre: 'Número uno', desc: 'Llega al primer puesto de la tabla.' },
         { id: 'maraton', nombre: 'Maratón', desc: 'Juega 25 partidas.' },
         { id: 'sin_turbo', nombre: 'Puro y paciente', desc: 'Llega a longitud 150 sin usar turbo en esa vida.' },
-        { id: 'mando', nombre: 'Jugador de mando', desc: 'Juega con un mando.' }
+        { id: 'mando', nombre: 'Jugador de mando', desc: 'Juega con un mando.' },
+        { id: 'diario_primero', nombre: 'Reto del día', desc: 'Supera tu primer reto del día.' },
+        { id: 'diario_racha_3', nombre: 'Tres días seguidos', desc: 'Supera el reto del día 3 días seguidos.' },
+        { id: 'diario_racha_7', nombre: 'Semana perfecta', desc: 'Supera el reto del día 7 días seguidos.' },
+        { id: 'diario_20', nombre: 'Constante', desc: 'Supera 20 retos del día.' }
       ] },
     { id: 'uno', nombre: 'UNO', ruta: 'uno/', color: '#ff5a5a', categoria: 'Mesa y cartas', descripcion: 'El clásico de cartas de colores con bots y amigos',
       modos: [

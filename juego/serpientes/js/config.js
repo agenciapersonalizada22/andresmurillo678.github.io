@@ -33,4 +33,36 @@
     experto: { id: 'experto', nombre: 'Experto', ia: 0.07, vision: 850, agr: 1, turbo: 1, ruido: 0.02, mira: 1.3, circulo: true }
   };
   S.NOMBRES_BOT = ['Mamba', 'Naga', 'Cobrita', 'Áspid', 'Víbora', 'Reptil', 'Coralillo', 'Anaconda', 'Pitón', 'Basilisco', 'Ofidio', 'Serpentina', 'Escama', 'Sigilo', 'Colmillo', 'Dragón', 'Cascabel', 'Mocasín', 'Boa', 'Taipán', 'Sierpe', 'Hidra', 'Quetzal', 'Venenito', 'Zigzag', 'Lazo', 'Espiral', 'Culebra', 'Nagini', 'Jörmun'];
+
+  /* Reto del dia: misma arena, bots y objetivo para todos cada dia (semilla = fecha local). Sin DOM. */
+  S.Diario = (function () {
+    var D = {};
+    D.fechaHoy = function (d) { d = d || new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+    D.diaNum = function (f) { var p = f.split('-'); return Math.round(Date.UTC(+p[0], +p[1] - 1, +p[2]) / 864e5); };
+    function hash(f) { var h = 2166136261; for (var i = 0; i < f.length; i++) { h ^= f.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+    D.reto = function (f) {
+      f = f || D.fechaHoy(); var r = S.rng(hash(f)), t = r(), x = r(), dif = x < 0.4 ? 'normal' : x < 0.8 ? 'dificil' : 'experto', o = { fecha: f, dif: dif, semilla: (hash(f + 'b') % 999999) + 1, total: 14 + Math.floor(r() * 12) };
+      if (t < 0.3) { o.modo = 'ffa'; o.tipo = 'longitud'; o.meta = 70 + 10 * Math.floor(r() * 9); o.limite = 180; }
+      else if (t < 0.55) { o.modo = 'ffa'; o.tipo = 'kills'; o.meta = 2 + Math.floor(r() * 4); o.limite = 150; }
+      else if (t < 0.8) { o.modo = 'ffa'; o.tipo = 'orbes'; o.meta = 60 + 10 * Math.floor(r() * 9); o.limite = 120; }
+      else { o.modo = 'superv'; o.tipo = 'tiempo'; o.meta = 60 + 10 * Math.floor(r() * 7); o.limite = 0; }
+      o.xp = 20 + (dif === 'dificil' ? 8 : dif === 'experto' ? 16 : 0);
+      return o;
+    };
+    D.texto = function (r) {
+      return r.tipo === 'longitud' ? 'Alcanza longitud ' + r.meta + ' en ' + r.limite + ' s' : r.tipo === 'kills' ? 'Elimina a ' + r.meta + ' serpientes en ' + r.limite + ' s' : r.tipo === 'orbes' ? 'Come ' + r.meta + ' orbes en ' + r.limite + ' s' : 'Sobrevive ' + r.meta + ' s en la arena que se encoge';
+    };
+    /* valor actual y meta segun el tipo; est = estadisticas de la vida, t = segundos de partida */
+    D.progreso = function (r, est, t) { return r.tipo === 'longitud' ? est.maxMasa : r.tipo === 'kills' ? est.kills : r.tipo === 'orbes' ? est.orbes : t; };
+    D.cumplido = function (r, est, t) { return D.progreso(r, est, t) >= r.meta; };
+    D.vencido = function (r, t) { return r.limite > 0 && t > r.limite; };
+    /* aplica una victoria del reto a prog (una sola vez por fecha). Devuelve {nuevo, racha, xp} */
+    D.aplicar = function (prog, fecha) {
+      var d = prog.diario = prog.diario || { ultimo: '', racha: 0, mejor: 0, total: 0 };
+      if (fecha !== D.fechaHoy() || d.ultimo === fecha) return { nuevo: false, racha: d.racha, xp: 0 };
+      d.racha = d.ultimo && D.diaNum(fecha) - D.diaNum(d.ultimo) === 1 ? d.racha + 1 : 1; d.ultimo = fecha; d.total++; d.mejor = Math.max(d.mejor, d.racha);
+      return { nuevo: true, racha: d.racha, xp: Math.min(50, D.reto(fecha).xp + Math.min(10, d.racha - 1) * 2) };
+    };
+    return D;
+  })();
 })(typeof window !== 'undefined' ? window : globalThis);

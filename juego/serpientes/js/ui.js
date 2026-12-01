@@ -61,6 +61,7 @@
       h('div', { cls: 'perfil' }, [skinCv, h('div', { cls: 'perfil-d' }, [chip ? null : nombre, btn('Cambiar skin', function () { U.editorSkin(); }, 'sec peq'), h('div', { cls: 'record', txt: 'Récord de longitud: ' + fmt(A.prog.record) })])]),
       h('div', { cls: 'etq', txt: 'Modo' }), modos, desc, h('div', { cls: 'etq', txt: 'Dificultad de los bots' }), difs,
       btn('JUGAR', function () { cb.jugar(); }, 'prim grande'), cont,
+      btn(A.prog.diario.ultimo === S.Diario.fechaHoy() ? '✓ Reto del día superado · racha ' + A.prog.diario.racha : 'Reto del día', function () { cb.reto(); }, 'sec'),
       btn('Multijugador (hasta 4 + bots)', function () { cb.multi(false); }, 'sec'), salaBtn,
       h('div', { cls: 'fila-btns' }, [btn('Logros', U.logros, 'peq'), btn('Récords', U.records, 'peq'), btn('Estadísticas', U.stats, 'peq'), btn('Ajustes', U.ajustes, 'peq'), btn('Ayuda', U.ayuda, 'peq')]),
       h('a', { cls: 'volver', href: '../', 'data-f': 1, txt: '← Volver al menú de juegos' })
@@ -164,6 +165,17 @@
   function fila(a, b) { return h('div', { cls: 'sf' }, [h('span', { txt: a }), h('b', { txt: String(b) })]); }
   U.fin = function (r) {
     var m = U.modal(r.titulo, [h('div', { cls: 'fin-t', txt: r.texto }), r.lista ? h('ol', { cls: 'fin-l' }, r.lista.map(function (x) { return h('li', { txt: x }); })) : null].concat(r.extra || []).concat(r.botones.map(function (b) { return btn(b[0], function () { U.cerrar(m); b[1](); }, b[2] || 'sec'); })), { sinCerrar: true });
+    var p = m.querySelector('.prim'); if (p) p.setAttribute('data-fdef', 1); return m;
+  };
+  U.reto = function (r, hecho, d, racha, jugar) {
+    var NOM = { normal: 'Normal', dificil: 'Difícil', experto: 'Experto' }, m;
+    m = U.modal('Reto del día', [
+      h('p', { cls: 'nota', txt: 'La misma arena para todos, nueva cada día. Cumple el objetivo para sumar racha y experiencia.' }),
+      h('div', { cls: 'fin-t', txt: S.Diario.texto(r) }),
+      h('div', { cls: 'nota', txt: S.MODOS[r.modo].nombre + ' · bots ' + NOM[r.dif] + ' · ' + (hecho ? '✓ Superado hoy' : '+' + r.xp + ' de experiencia + racha') }),
+      h('div', { cls: 'nota', txt: 'Racha: ' + racha + ' día(s) · Mejor racha: ' + d.mejor + ' · Retos superados: ' + d.total }),
+      btn(hecho ? 'Jugar otra vez (sin bono)' : 'Jugar el reto de hoy', function () { U.cerrar(m); jugar(); }, 'prim grande')
+    ]);
     var p = m.querySelector('.prim'); if (p) p.setAttribute('data-fdef', 1); return m;
   };
   U.info = function (titulo, texto, botones) {
