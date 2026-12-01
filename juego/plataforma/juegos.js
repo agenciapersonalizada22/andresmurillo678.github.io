@@ -587,6 +587,10 @@
         { id: 'online_victoria', nombre: 'Duelo en línea', desc: 'Gana un partido 1 contra 1 en línea.' },
         { id: 'poderes_10', nombre: 'Coleccionista de poderes', desc: 'Recoge 10 power-ups.' },
         { id: 'tienda_completa', nombre: 'Coleccionista', desc: 'Desbloquea todas las mesas y discos.' },
+        { id: 'diario_primero', nombre: 'Reto del día', desc: 'Supera tu primer reto del día.' },
+        { id: 'diario_racha_3', nombre: 'Tres días seguidos', desc: 'Supera el reto del día 3 días seguidos.' },
+        { id: 'diario_racha_7', nombre: 'Semana perfecta', desc: 'Supera el reto del día 7 días seguidos.' },
+        { id: 'diario_20', nombre: 'Constante', desc: 'Supera 20 retos del día.' },
         { id: 'dos_jugadores', nombre: 'Mejor entre dos', desc: 'Juega un partido de 2 jugadores en el mismo teléfono.' }
       ] },
     { id: 'pingpong', nombre: 'Ping Pong 3D', ruta: 'pingpong/', color: '#ffd23d', categoria: 'Acción', descripcion: 'Tenis de mesa 3D con física, bots, torneos y online.',

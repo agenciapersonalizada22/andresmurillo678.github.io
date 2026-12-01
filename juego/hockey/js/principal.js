@@ -6,7 +6,7 @@ import { crearEntrada } from './entrada.js';
 import { crearPartida } from './partida.js';
 import { Nav } from './nav.js';
 import { S, musica, volumenes, desbloquear } from './sonido.js';
-import { UI, iniciarUI, modal, btn, toast, cerrarTodos, cerrarTope, capaTope, ayuda, tienda, logros, estadisticas, ranking, configBot, config2P, reto, torneo } from './ui.js';
+import { UI, iniciarUI, modal, btn, toast, cerrarTodos, cerrarTope, capaTope, ayuda, tienda, logros, estadisticas, ranking, configBot, config2P, reto, diario, torneo } from './ui.js';
 import { abrirAjustes, hooks as hooksAj } from './ajustes.js';
 import * as PR from './progreso.js';
 import * as CH from './cuenta-hockey.js';
@@ -47,6 +47,7 @@ function pintarMenu() {
   add('1 contra 1 en línea', 'Con un amigo, tiempo real', () => abrirLobby(null));
   add('2 jugadores', 'Pantalla dividida en un teléfono', () => config2P(empezar));
   add('Torneo', P.torneo ? 'Torneo en curso' : 'Cuartos, semifinal y final', () => torneo(empezar));
+  add('Reto del día', PR.diarioHecho() ? '✓ Superado hoy · racha ' + P.diario.racha : 'Nuevo desafío cada día · bono y racha', () => diario(empezar), PR.diarioHecho() ? '' : 'dest');
   add('Reto', 'Obstáculos y power-ups · ' + P.reto.max + '/' + D.RETOS.length, () => reto(empezar));
   const f = h('div', { cls: 'fila-doble' });
   [['Tienda', tienda], ['Ranking', ranking], ['Logros', logros], ['Estadísticas', estadisticas]].forEach(([t, fn]) => f.appendChild(h('button', { type: 'button', cls: 'entrada', 'data-f': 1, on: { click: () => { S.clic(); fn(); } } }, [h('b', { txt: t })])));
@@ -96,23 +97,26 @@ function abrirPausa() {
 pausaBtn.addEventListener('click', abrirPausa);
 
 function finPartida(res) {
-  const sp = res.spec; let r = { monedas: 0 }, bono = 0, extra = '';
+  const sp = res.spec; let r = { monedas: 0 }, bono = 0, extra = '', dia = null;
   if (res.razon === 'abandono') extra = 'Tu rival se desconectó.';
   else {
     const antes = Object.keys(P.logros).length;
     r = PR.registrar(res);
     if (sp.modo === 'torneo') PR.cerrarRonda(res.gane);
     if (sp.modo === 'reto' && res.gane) bono = PR.retoGanado(sp.retoIdx);
+    if (sp.modo === 'diario' && res.gane) { dia = PR.diarioGanado(); bono = dia.bono; }
     void antes;
   }
   const local = sp.modo === 'local', gan = res.gane;
   modal(local ? 'Fin del partido' : gan ? 'Victoria' : 'Derrota', (c, api) => {
     const t = local ? (res.ganador === 0 ? 'Gana ' + sp.nombres[0] : 'Gana ' + sp.nombres[1]) : gan ? '¡Ganaste!' : 'Perdiste';
     c.appendChild(h('div', { cls: 'fin-res' }, [h('h3', { cls: gan || local ? 'gana' : 'pierde', txt: t }), h('div', { cls: 'pts', txt: res.marcador[0] + ' - ' + res.marcador[1] }),
-      r.monedas || bono ? h('p', { cls: 'monedas', txt: '+' + (r.monedas + bono) + ' monedas' + (bono ? ' (incluye bono de nivel)' : '') }) : null, extra ? h('p', { cls: 'nota', txt: extra }) : null, r.nota ? h('p', { cls: 'nota', txt: r.nota }) : null]));
+      r.monedas || bono ? h('p', { cls: 'monedas', txt: '+' + (r.monedas + bono) + ' monedas' + (bono ? (dia ? ' (incluye bono del reto del día · racha ' + dia.racha + ')' : ' (incluye bono de nivel)') : '') }) : null, extra ? h('p', { cls: 'nota', txt: extra }) : null, r.nota ? h('p', { cls: 'nota', txt: r.nota }) : null]));
     const online = sp.rol !== 'local';
     if (sp.modo === 'torneo') c.appendChild(btn('Continuar torneo', () => { api.cerrar(); salirAlMenu(); torneo(empezar); }, 'grande'));
-    else if (sp.modo === 'reto') {
+    else if (sp.modo === 'diario') {
+      c.appendChild(btn(gan ? 'Jugar otra vez' : 'Reintentar', () => { api.cerrar(); empezar(Object.assign({}, sp, { marcador: null })); }, gan ? 'sec' : 'grande'));
+    } else if (sp.modo === 'reto') {
       if (gan && sp.retoIdx + 1 < D.RETOS.length) { const n = D.RETOS[sp.retoIdx + 1]; c.appendChild(btn('Siguiente nivel', () => { api.cerrar(); empezar({ modo: 'reto', dif: n.bot, meta: n.meta, obst: n.obst, items: true, retoIdx: sp.retoIdx + 1, nombres: [sp.nombres[0], 'Bot ' + D.DIFS[n.bot]] }); }, 'grande')); }
       c.appendChild(btn(gan ? 'Repetir nivel' : 'Reintentar', () => { api.cerrar(); empezar(Object.assign({}, sp, { marcador: null })); }, gan ? 'sec' : 'grande'));
     } else if (online) {
