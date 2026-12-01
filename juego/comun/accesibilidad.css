@@ -1,0 +1,10 @@
+/* Accesibilidad compartida por todos los juegos.
+   Objetivos tactiles minimos: WCAG 2.5.8 pide 24 px; aqui 40 px de alto para que los botones de cabecera
+   («← Menu», chip de cuenta, enlaces) se toquen bien con el pulgar. Va DESPUES de style.css de cada juego. */
+.volver, .volver-menu, .chipCuenta, #aMenu, #volverMenu, .link-portal, .chip-cuenta, .cuenta-chip, #chipCuenta, #btnCuenta, #btnCuentaTitulo, #cuentaLinea a, .enlace {
+  min-height: 40px; min-width: 40px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; text-decoration: none;
+}
+/* Si el usuario pide menos movimiento, quita transiciones y animaciones decorativas de los controles. */
+@media (prefers-reduced-motion: reduce) {
+  .volver, .btn, button { transition: none !important; }
+}

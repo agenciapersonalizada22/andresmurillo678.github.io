@@ -680,3 +680,8 @@ body.altoContraste .mr.turno { border-color: #ff0; box-shadow: 0 0 0 4px #ff0; }
 body.textoGrande .mrNom, body.textoGrande .mrEst { font-size: 15px; }
 body.mesa #estado:not(.jaque):not(.fin):not(.pensando) { display: none; }
 body.mesa #estado { top: auto; bottom: 6px; }
+
+/* Accesibilidad: objetivos tactiles minimos en pestanas de inicio, navegacion de jugadas y botones chicos. */
+#pestanasInicio button { min-height: 40px; }
+.chico { min-height: 36px; }
+#navJug button, body.mesa #navJug button { min-width: 36px; min-height: 36px; }
