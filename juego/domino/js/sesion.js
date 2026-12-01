@@ -50,11 +50,11 @@ function salida(i, p) {
   if (rid != null && R() && R().conectado) R().enviar('dom_p', p, { a: rid });
 }
 
-Sesion.nuevaLocal = (setup) => {
+Sesion.nuevaLocal = (setup, semillaFija) => {
   Sesion.cerrarMesa();
   const yo = R() ? R().perfil.obtener() : { nombre: 'Tú', color: '#3df5ff' };
   const arm = armarAsientos(setup, [yo]);
-  const mesa = new Mesa({ cfg: limpiarReglas(setup.reglas), asientos: arm.as, semilla: (Date.now() ^ (Math.random() * 1e9)) & 0x7fffffff, reloj: relojReal, id: nuevoToken() });
+  const mesa = new Mesa({ cfg: limpiarReglas(setup.reglas), asientos: arm.as, semilla: semillaFija || (Date.now() ^ (Math.random() * 1e9)) & 0x7fffffff, reloj: relojReal, id: nuevoToken() });
   conectar(mesa, setup, false, arm.orden[0]);
   mesa.iniciar();
   guardarYa();
