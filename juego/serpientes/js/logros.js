@@ -23,6 +23,9 @@
     { id: 'maraton', nombre: 'Maratón', desc: 'Juega 25 partidas.' },
     { id: 'sin_turbo', nombre: 'Puro y paciente', desc: 'Llega a longitud 150 sin usar turbo en esa vida.' },
     { id: 'mando', nombre: 'Jugador de mando', desc: 'Juega con un mando.' },
+    { id: 'campana_3', nombre: 'Primeros pasos', desc: 'Supera 3 desafíos de la Campaña.' },
+    { id: 'campana_6', nombre: 'En marcha', desc: 'Supera 6 desafíos de la Campaña.' },
+    { id: 'campana_completa', nombre: 'Leyenda de la arena', desc: 'Supera los 10 desafíos de la Campaña.' },
     { id: 'diario_primero', nombre: 'Reto del día', desc: 'Supera tu primer reto del día.' },
     { id: 'diario_racha_3', nombre: 'Tres días seguidos', desc: 'Supera el reto del día 3 días seguidos.' },
     { id: 'diario_racha_7', nombre: 'Semana perfecta', desc: 'Supera el reto del día 7 días seguidos.' },
@@ -64,6 +67,7 @@
   L.diario = function (d) {
     L.dar('diario_primero'); if (d.mejor >= 3) L.dar('diario_racha_3'); if (d.mejor >= 7) L.dar('diario_racha_7'); if (d.total >= 20) L.dar('diario_20');
   };
+  L.campana = function (max) { if (max >= 3) L.dar('campana_3'); if (max >= 6) L.dar('campana_6'); if (max >= 10) L.dar('campana_completa'); };
   L.partida = function () { if (A.prog.stats.partidas >= 25) L.dar('maraton'); };
   L.totales = function () { return L.LISTA.filter(function (l) { return A.prog.logros[l.id]; }).length; };
 })(typeof window !== 'undefined' ? window : globalThis);

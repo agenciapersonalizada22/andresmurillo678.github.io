@@ -61,6 +61,7 @@
       h('div', { cls: 'perfil' }, [skinCv, h('div', { cls: 'perfil-d' }, [chip ? null : nombre, btn('Cambiar skin', function () { U.editorSkin(); }, 'sec peq'), h('div', { cls: 'record', txt: 'Récord de longitud: ' + fmt(A.prog.record) })])]),
       h('div', { cls: 'etq', txt: 'Modo' }), modos, desc, h('div', { cls: 'etq', txt: 'Dificultad de los bots' }), difs,
       btn('JUGAR', function () { cb.jugar(); }, 'prim grande'), cont,
+      btn('Campaña · ' + A.prog.campana.max + '/' + S.Diario.CAMPANA.length, function () { cb.campana(); }, 'sec'),
       btn(A.prog.diario.ultimo === S.Diario.fechaHoy() ? '✓ Reto del día superado · racha ' + A.prog.diario.racha : 'Reto del día', function () { cb.reto(); }, 'sec'),
       btn('Multijugador (hasta 4 + bots)', function () { cb.multi(false); }, 'sec'), salaBtn,
       h('div', { cls: 'fila-btns' }, [btn('Logros', U.logros, 'peq'), btn('Récords', U.records, 'peq'), btn('Estadísticas', U.stats, 'peq'), btn('Ajustes', U.ajustes, 'peq'), btn('Ayuda', U.ayuda, 'peq')]),
@@ -177,6 +178,15 @@
       btn(hecho ? 'Jugar otra vez (sin bono)' : 'Jugar el reto de hoy', function () { U.cerrar(m); jugar(); }, 'prim grande')
     ]);
     var p = m.querySelector('.prim'); if (p) p.setAttribute('data-fdef', 1); return m;
+  };
+  U.campana = function (lista, max, jugar) {
+    var NOM = { facil: 'Fácil', normal: 'Normal', dificil: 'Difícil', experto: 'Experto' }, m, cuerpo = [h('p', { cls: 'nota', txt: 'Diez desafíos fijos de dificultad creciente. Supera cada uno para abrir el siguiente; la primera vez da experiencia.' })];
+    lista.forEach(function (c, i) {
+      var abierto = i <= max, hecho = i < max;
+      cuerpo.push(h('button', { type: 'button', cls: 'btn sec' + (hecho ? ' hecho' : ''), 'data-f': 1, disabled: abierto ? null : true, style: 'text-align:left;margin:4px 0', txt: (i + 1) + '. ' + c.nombre + (hecho ? ' ✓' : '') + ' — ' + (abierto ? S.Diario.texto(c) + ' · bots ' + NOM[c.dif] : 'Bloqueado'), on: { click: function () { U.cerrar(m); jugar(i); } } }));
+    });
+    m = U.modal('Campaña', cuerpo, { ancha: true });
+    var p = m.querySelector('button:not([disabled])'); if (p) p.setAttribute('data-fdef', 1); return m;
   };
   U.info = function (titulo, texto, botones) {
     var m = U.modal(titulo, [h('p', { cls: 'fin-t', txt: texto })].concat((botones || [['Aceptar', function () {}, 'prim']]).map(function (b) { return btn(b[0], function () { U.cerrar(m); b[1](); }, b[2] || 'sec'); })), { sinCerrar: true });

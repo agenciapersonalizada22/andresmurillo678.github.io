@@ -20,4 +20,14 @@ let a = D.aplicar(p, hoy); chk(a.nuevo && a.racha === 1 && a.xp >= 20, 'primer d
 p.diario = { ultimo: ayer, racha: 2, mejor: 2, total: 2 }; a = D.aplicar(p, hoy); chk(a.racha === 3 && p.diario.total === 3, 'consecutivo suma racha');
 p.diario = { ultimo: '2020-01-01', racha: 5, mejor: 5, total: 5 }; a = D.aplicar(p, hoy); chk(a.racha === 1 && p.diario.mejor === 5, 'racha reinicia');
 chk(D.diaNum('2027-01-01') - D.diaNum('2026-12-31') === 1, 'dias consecutivos entre anios');
+/* campana */
+const C = D.CAMPANA; chk(C.length === 10, '10 desafios');
+C.forEach((c, i) => { chk(S.MODOS[c.modo] && S.DIFS[c.dif], 'modo y dif ' + i); chk(c.tipo === 'tiempo' ? c.modo === 'superv' && c.limite === 0 : c.modo === 'ffa' && c.limite >= 120, 'coherencia ' + i); chk(c.meta > 0 && c.total >= 14 && c.total <= 25 && c.nombre && D.texto(c).length > 10, 'datos ' + i); });
+chk(new Set(C.map((c) => c.semilla)).size === 10, 'semillas distintas');
+const pc = { campana: { max: 0 } };
+let q = D.campanaAplicar(pc, 0); chk(q.nuevo && q.max === 1 && q.xp === D.campanaXp(0), 'primer desafio');
+q = D.campanaAplicar(pc, 0); chk(!q.nuevo && pc.campana.max === 1, 'repetir no cobra otra vez');
+q = D.campanaAplicar(pc, 4); chk(!q.nuevo && pc.campana.max === 1, 'no se puede saltar desafios');
+for (let i = 1; i < 10; i++) D.campanaAplicar(pc, i); chk(pc.campana.max === 10, 'completar la campana');
+q = D.campanaAplicar(pc, 10); chk(!q.nuevo && pc.campana.max === 10, 'no pasa del ultimo'); chk(D.campanaXp(9) <= 50 && D.campanaXp(9) > D.campanaXp(0), 'xp crece y respeta el tope');
 console.log(mal ? mal + ' FALLOS' : ok + ' pruebas OK'); process.exit(mal ? 1 : 0);

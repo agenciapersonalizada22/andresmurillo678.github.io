@@ -8,7 +8,7 @@
     controles: { sens: 1, teclas: { izq: 'KeyA', der: 'KeyD', izq2: 'ArrowLeft', der2: 'ArrowRight', turbo: 'Space', pausa: 'KeyP' }, zona: 0.18, vibracion: true, tactilTam: 1, tactilOp: 0.75, tactilPos: 0, zurdo: false }
   };
   var AJ = { audio: { maestro: 0.8, musica: 0.35, efectos: 0.9, pausaOculta: true }, acc: { textoGrande: false, dalton: 'ninguno', reducir: false }, modo: 'ffa', dif: 'normal', ayudaVista: false, tutorialVisto: false };
-  var PROG = { record: 0, skin: null, skins: [], stats: { partidas: 0, kills: 0, muertes: 0, orbes: 0, tiempo: 0, maxMasa: 0, turbo: 0, victorias: 0, mpPartidas: 0 }, logros: {}, mejores: {}, diario: { ultimo: '', racha: 0, mejor: 0, total: 0 } };
+  var PROG = { record: 0, skin: null, skins: [], stats: { partidas: 0, kills: 0, muertes: 0, orbes: 0, tiempo: 0, maxMasa: 0, turbo: 0, victorias: 0, mpPartidas: 0 }, logros: {}, mejores: {}, diario: { ultimo: '', racha: 0, mejor: 0, total: 0 }, campana: { max: 0 } };
   function clon(o) { return JSON.parse(JSON.stringify(o)); }
   function mezclar(def, v) {
     if (v == null || typeof v !== 'object' || Array.isArray(def)) return v === undefined ? clon(def) : v;
