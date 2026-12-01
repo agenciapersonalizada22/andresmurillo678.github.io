@@ -2,7 +2,7 @@
 import { h, $ } from './dom.js';
 import { A, D, aplicar, guardar, guardarYa as guardarAjustes, panelAjustes, suscribir as alCambiarAjustes, PRESETS } from './ajustes.js';
 import { Sonido } from './sonido.js';
-import { Progreso, LOGROS } from './progreso.js';
+import { Progreso, LOGROS, retoDiario, fechaHoy, diaNum, NOMBRE_NIVEL } from './progreso.js';
 import { Sesion, guardarYa as guardarMesa } from './sesion.js';
 import * as UI from './ui.js';
 import { E as EntradaE, iniciarTeclado, cuadroMando, capaActiva } from './entrada.js';
@@ -54,6 +54,7 @@ function pintarMenu() {
   const g = Sesion.hayGuardada();
   if (g) m.appendChild(btn(`Continuar partida${g.multi ? ' multijugador' : ''} · ${MODOS[g.modo] ? MODOS[g.modo].nombre : 'Clásico'} · ronda ${g.ronda}`, continuar, 'grande'));
   m.appendChild(btn('Jugar contra bots', () => preparar(false), g ? '' : 'grande'));
+  m.appendChild(btn(Progreso.diarioHecho() ? '✓ Reto del día superado · racha ' + Progreso.datos.diario.racha : 'Reto del día', verDiario, 'sec'));
   m.appendChild(btn('Multijugador (2-4 personas + bots)', menuMulti));
   m.appendChild(btn('Tutorial y reglas', () => verAyuda(), 'sec'));
   m.appendChild(btn('Logros', verLogros, 'sec'));
@@ -130,13 +131,31 @@ function preparar(multi) {
 function menuMulti() {
   abrirCapa('Multijugador', (c, api) => {
     c.appendChild(h('p', { cls: 'nota', txt: 'Hasta 4 personas por enlace (conexión directa entre dispositivos) y bots para completar la mesa de hasta 5. Si te desconectas, un bot juega por ti y recuperas tu asiento al volver.' }));
-    c.appendChild(btn('Crear mesa (elegir modo y reglas)', () => { api.cerrar(); preparar(true); }, 'grande'));
+    c.appendChild(btn('Crear mesa (elegir modo y reglas)', () => { api.cerrar(); Progreso.diarioActivo = ''; preparar(true); }, 'grande'));
     c.appendChild(btn('Unirme con un enlace', () => { api.cerrar(); Lobby.abrir(OPTS); }));
     c.appendChild(btn('Atrás', () => api.cerrar(), 'sec'));
   });
 }
-function empezarLocal(setup) { Sesion.setupMulti = null; Sesion.nuevaLocal(setup); primeraVez(); }
+function empezarLocal(setup) { Progreso.diarioActivo = ''; Sesion.setupMulti = null; Sesion.nuevaLocal(setup); primeraVez(); }
+function verDiario() {
+  abrirCapa('Reto del día', (c, api) => {
+    const r = retoDiario(), hecho = Progreso.diarioHecho(), d = Progreso.datos.diario;
+    const act = hecho || (d.ultimo && diaNum(fechaHoy()) - diaNum(d.ultimo) === 1) ? d.racha : 0;
+    c.appendChild(h('p', { cls: 'nota', txt: 'La misma mesa para todos, nueva cada día: mismo modo, rivales y mazo barajado igual. Gana la partida para cobrar los puntos de bono; encadenar días los hace crecer.' }));
+    c.appendChild(h('h3', { txt: MODOS[r.modo].nombre + ' · ' + r.n + ' jugadores' }));
+    c.appendChild(h('p', { txt: 'Bots: ' + r.niveles.map((v) => NOMBRE_NIVEL[v]).join(', ') + ' · ' + (hecho ? '✓ Superado hoy' : 'Bono: ' + r.bono + ' puntos + racha') }));
+    c.appendChild(h('p', { cls: 'nota', txt: 'Racha: ' + act + ' día(s) · Mejor racha: ' + d.mejor + ' · Retos ganados: ' + d.total }));
+    c.appendChild(btn(hecho ? 'Jugar otra vez (sin bono)' : 'Jugar el reto de hoy', () => { api.cerrar(); empezarDiario(r); }, 'grande'));
+    c.appendChild(btn('Atrás', () => api.cerrar(), 'sec'));
+  });
+}
+function empezarDiario(r) {
+  Sesion.setupMulti = null;
+  const setup = { ...A.setup, modo: r.modo, n: r.n, niveles: r.niveles.slice(), tiempo: -1, nopeMs: -1, combos: true };
+  Sesion.nuevaLocal(setup, r.semilla); Progreso.diarioActivo = r.fecha; primeraVez();
+}
 function continuar() {
+  Progreso.diarioActivo = '';
   const r = Sesion.restaurar();
   if (r === 'local') { activarMesa(); return; }
   if (r === 'multi') {
@@ -293,6 +312,7 @@ Sesion.alEstado = (e, extra) => {
   } else if (e === 'ausente') UI.aviso(`${UI.T.meta.nombres[extra] || 'Un jugador'} se desconectó: un bot juega por él`, '#ffd23d');
   else if (e === 'reanudada') pintarMenu();
 };
+Progreso.alDiario = (r) => { UI.aviso('★ Reto del día superado: +' + r.bono + ' puntos · racha ' + r.racha, '#7cffb0'); };
 Progreso.alLogro = (l) => { UI.aviso('★ Logro: ' + l.nombre, '#ffd23d'); Sonido.fx('gana'); Cu.logro(l.id); };
 function mostrarBanner(txt, boton) {
   hideBanner();

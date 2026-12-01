@@ -458,7 +458,11 @@
         { id: 'campeon_torneo', nombre: 'Campeón del torneo', desc: 'Gana un torneo a rondas.' },
         { id: 'mesa_amigos', nombre: 'Mesa de amigos', desc: 'Gana una partida multijugador con humanos.' },
         { id: 'veterano', nombre: 'Veterano', desc: 'Juega 25 partidas.' },
-        { id: 'mil_puntos', nombre: 'Coleccionista', desc: 'Acumula 1000 puntos en total.' }
+        { id: 'mil_puntos', nombre: 'Coleccionista', desc: 'Acumula 1000 puntos en total.' },
+        { id: 'diario_primero', nombre: 'Reto del día', desc: 'Gana tu primer reto del día.' },
+        { id: 'diario_racha_3', nombre: 'Tres días seguidos', desc: 'Gana el reto del día 3 días seguidos.' },
+        { id: 'diario_racha_7', nombre: 'Semana perfecta', desc: 'Gana el reto del día 7 días seguidos.' },
+        { id: 'diario_20', nombre: 'Constante', desc: 'Gana 20 retos del día.' }
       ] },
     { id: 'colonos', nombre: 'Colonos de Isla', ruta: 'colonos/', color: '#2ec4d6', categoria: 'Estrategia', descripcion: 'Colonización por turnos en un tablero hexagonal, con comercio y bots.',
       modos: [{ id: 'puntos', nombre: 'Puntos', mayorEsMejor: true, tope: 100000, unidad: 'pts' }, { id: 'victorias', nombre: 'Victorias', mayorEsMejor: true, tope: 5000, unidad: 'victorias' }, { id: 'racha', nombre: 'Mejor racha de victorias', mayorEsMejor: true, tope: 100, unidad: 'victorias' }],

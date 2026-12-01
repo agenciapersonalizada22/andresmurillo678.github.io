@@ -19,3 +19,7 @@ Juego de cartas original estilo «explosivos» (arte, nombres y textos propios, 
 
 ## Pruebas
 `node juego/gatos/pruebas/pruebas.mjs` (motor, partidas completas de los 4 modos con reloj virtual, filtrado de información, guardado/restauración).
+
+## Reto del día
+
+Partida local con la misma configuración y el mismo mazo barajado para todos cada día (semilla = fecha local): modo (Clásico o Rápido), de 2 a 4 jugadores y nivel de cada bot (`retoDiario` en `js/progreso.js`; `Sesion.nuevaLocal(setup, semilla)` fija el mazo). Al ganar se cobra un bono de puntos una vez al día y sube la racha (+3 por día, hasta +30). Estado en `datos.diario` (`gatos_progreso`, sincronizable). No cuenta en mesas multijugador ni al reanudar una partida guardada. Logros: `diario_primero`, `diario_racha_3`, `diario_racha_7`, `diario_20`. Prueba: `node pruebas/diario.test.mjs`.
