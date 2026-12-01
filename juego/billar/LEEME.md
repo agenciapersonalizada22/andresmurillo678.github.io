@@ -25,3 +25,7 @@ Logros: ver `LOGROS` en `js/progreso.js` (20 ids `[a-z0-9_]`).
 ## Reto del día
 
 Partida contra bot con la misma configuración para todos cada día (semilla = fecha local): modo, nivel del bot (Avanzado o Profesional), objetivo de carambolas y colocación de las bolas (`retoDiario` en `js/progreso.js`). Bono una vez al día y racha de días seguidos (+5 por día, hasta +50). Estado en `datos.diario` (`billar_progreso`, sincronizable); la partida guarda `cfg.diario` con la fecha. Logros: `diario_primero`, `diario_racha_3`, `diario_racha_7`, `diario_20`. Prueba: `node pruebas/diario.test.mjs`.
+
+## Torneo
+
+Tres rondas seguidas (cuartos, semifinal y final) contra bots Principiante, Aficionado y Profesional en el modo elegido (`RONDAS_TORNEO`, `Progreso.torneoNuevo` y `Progreso.torneoCerrar` en `js/progreso.js`). Premio por ronda más 150 monedas por el título; perder elimina. Estado en `datos.torneo`, `datos.torneos` y `datos.torneoModos` (`billar_progreso`, sincronizable). Logros: `torneo_campeon`, `torneos_3`, `torneo_todos`. Prueba: `node pruebas/torneo.test.mjs`.

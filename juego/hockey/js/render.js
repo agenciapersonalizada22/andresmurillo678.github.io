@@ -186,6 +186,7 @@ export function crearRender(canvas) {
       if (f.rotarArriba) { c.save(); c.translate(W / 2, 14); c.rotate(Math.PI); c.fillText(f.nombres[1 - abajo], 0, 0); c.restore(); } else c.fillText(f.nombres[1 - abajo], W / 2, 14);
       c.globalAlpha = 1;
     }
+    if (f.tiempo) { c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '800 ' + (A.acc.texto ? 30 : 24) + 'px ' + fam; c.globalAlpha = 0.85; c.fillStyle = f.tiempo === 'ORO' ? '#ffd23d' : '#fff'; c.strokeStyle = 'rgba(0,0,0,.45)'; c.lineWidth = 4; c.strokeText(f.tiempo, W - 46, mid); c.fillText(f.tiempo, W - 46, mid); c.restore(); }
     if (f.cuenta) {
       const k = f.cuentaK == null ? 1 : f.cuentaK;
       c.save(); c.translate(W / 2, mid); c.scale(1 + (1 - k) * 0.6, 1 + (1 - k) * 0.6); c.globalAlpha = 0.25 + 0.75 * k;

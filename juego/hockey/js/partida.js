@@ -7,6 +7,7 @@ const COL_DALTO = ['#3d9bff', '#ffa43d'];
 export function crearPartida(render, entrada, hooks) {
   const G = { spec: null, s: null, fase: 'nada', pausada: false };
   let bots = [], stats, colores, nombres, mesaT, discoT, cuentaN = 0, ya = 0, banner = '', bannerT = 0, tSnap = 0, tIn = 0, t = 0;
+  let tJuego = 0, oro = false;
   let interp = null, ultSnap = null, cola = [], local = null, esperaInicio = 0, marcadorRed = [0, 0];
 
   const esGuest = () => G.spec && G.spec.rol === 'guest';
@@ -39,6 +40,7 @@ export function crearPartida(render, entrada, hooks) {
     if (spec.modo !== 'local' && spec.rol !== 'guest' && spec.rol !== 'host') bots[1] = B.crear(spec.dif, 1, F.rng((Math.random() * 1e9) | 0));
     stats = { me: 0, contra: 0, racha: 0, mejorRacha: 0, deficit: 0, poderes: 0, seg: 0 };
     if (spec.marcador) { stats.me = 0; }
+    tJuego = spec.tJuego || 0; oro = !!spec.oro;
     G.fase = 'juego'; G.pausada = false; banner = ''; interp = null; ultSnap = null; cola = []; t = 0;
     if (esGuest()) { local = F.crear({ cfg, obst: spec.obst }); local.espera = 0; marcadorRed = spec.marcador ? spec.marcador.slice() : [0, 0]; interp = new Red.Interpolador({ retardo: 95, extrapolar: 100 }); }
     else local = null;
@@ -55,7 +57,7 @@ export function crearPartida(render, entrada, hooks) {
   function guardar() {
     if (!G.spec || G.fase !== 'juego' || G.spec.rol !== 'local') return;
     if (G.spec.modo === 'local') return;
-    partidaGuardada.guardar({ spec: Object.assign({}, G.spec, { marcador: G.s.marcador.slice() }) });
+    partidaGuardada.guardar({ spec: Object.assign({}, G.spec, { marcador: G.s.marcador.slice(), tJuego, oro }) });
   }
   G.guardar = guardar;
 
@@ -65,7 +67,7 @@ export function crearPartida(render, entrada, hooks) {
     const m = esGuest() ? marcadorRed : G.s.marcador, i = yo();
     if (G.s) G.s.espera = 999;
     partidaGuardada.borrar(); if (esHost()) salaGuardada.borrar();
-    const res = { ganador, razon: razon || '', marcador: m.slice(), yo: i, gane: ganador === i, golesYo: m[i], golesRival: m[1 - i], racha: stats.mejorRacha, deficit: stats.deficit, poderes: stats.poderes, seg: Math.round(stats.seg), spec: G.spec };
+    const res = { ganador, razon: razon || '', marcador: m.slice(), yo: i, gane: ganador === i, golesYo: m[i], golesRival: m[1 - i], racha: stats.mejorRacha, deficit: stats.deficit, poderes: stats.poderes, seg: Math.round(stats.seg), spec: G.spec, oro };
     (ganador === i ? S.victoria : S.derrota)();
     setTimeout(() => hooks.alFin && hooks.alFin(res), 900);
   }
@@ -129,6 +131,14 @@ export function crearPartida(render, entrada, hooks) {
     if (esGuest()) return tickGuest(dt);
     entrada.leer(s, dt);
     F.avanzar(s, dt, (pd) => { if (bots[1]) B.decidir(bots[1], s, pd); });
+    if (spec.limite && !oro && s.espera <= 0 && G.fase === 'juego') {
+      tJuego += dt;
+      if (tJuego >= spec.limite) {
+        const m = s.marcador;
+        if (m[0] !== m[1]) { s.espera = 999; fin(m[0] > m[1] ? 0 : 1, 'tiempo'); }
+        else { oro = true; spec.meta = m[0] + 1; banner = '¡GOL DE ORO!'; bannerT = 2.2; }
+      }
+    }
     if (s.ev.length) { const evs = s.ev.splice(0); evs.forEach((e) => manejar(e)); if (esHost()) enviarEventos(evs); }
     if (esHost() && t - tSnap > 0.033) { tSnap = t; const q = F.instantanea(s); q.t = Red.reloj(); Red.difundir('hk_s', q, { fiable: false }); }
     return frame();
@@ -163,7 +173,8 @@ export function crearPartida(render, entrada, hooks) {
     const n = cuenta ? cuenta : '';
     if (n !== '' && n !== String(cuentaN) && n !== '¡YA!') { cuentaN = n; S.cuenta(false); } else if (n === '¡YA!' && !ya) { ya = 1; S.cuenta(true); }
     if (bannerT > 0) { if (!cuenta) { cuenta = banner; k = Math.min(1, bannerT * 2); } }
-    return { mesa: mesaT, disco: discoT, obst, items, pucks, mallets, colores, marcador, nombres, girar: esGuest(), rotarArriba: spec.modo === 'local', cuenta, cuentaK: k, fondoPagina: '#04060d' };
+    const tiempo = spec.limite ? (oro ? 'ORO' : Math.floor(Math.max(0, spec.limite - tJuego) / 60) + ':' + ('0' + Math.ceil(Math.max(0, spec.limite - tJuego)) % 60).slice(-2)) : '';
+    return { tiempo, mesa: mesaT, disco: discoT, obst, items, pucks, mallets, colores, marcador, nombres, girar: esGuest(), rotarArriba: spec.modo === 'local', cuenta, cuentaK: k, fondoPagina: '#04060d' };
   }
 
   G.info = () => ({ colores, nombres, mesa: mesaT, stats });

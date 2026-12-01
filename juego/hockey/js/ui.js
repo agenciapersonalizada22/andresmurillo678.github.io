@@ -138,6 +138,20 @@ export function reto(iniciar) {
   }, { ancha: true });
 }
 
+/* ---------- contrarreloj ---------- */
+export function contrarreloj(iniciar) {
+  modal('Contrarreloj', (c) => {
+    let dif = P.sel.dif, limite = 90;
+    c.appendChild(h('p', { cls: 'nota', txt: 'Marca más goles que el bot antes de que se acabe el tiempo. Si hay empate, gana el siguiente gol (gol de oro).' }));
+    c.appendChild(h('div', { cls: 'sub', txt: 'Dificultad' }));
+    c.appendChild(seg(D.DIFS.map((n, i) => [i, n]), dif, (v) => { dif = v; }));
+    c.appendChild(h('div', { cls: 'sub', txt: 'Duración' }));
+    c.appendChild(seg([[60, '1 min'], [90, '1:30'], [120, '2 min']], limite, (v) => { limite = v; }));
+    c.appendChild(h('p', { cls: 'nota', txt: 'Récord de goles: 1 min ' + P.contra.t60 + ' · 1:30 ' + P.contra.t90 + ' · 2 min ' + P.contra.t120 }));
+    c.appendChild(btn('Jugar', () => { P.sel.dif = dif; guardarProgreso(); cerrarTodos(); iniciar({ modo: 'contrarreloj', dif, meta: 999, limite, items: true, nombres: [CH.nombreJugador(), 'Bot ' + D.DIFS[dif]] }); }, 'grande'));
+  });
+}
+
 /* ---------- reto del dia ---------- */
 export function diario(iniciar) {
   modal('Reto del día', (c) => {

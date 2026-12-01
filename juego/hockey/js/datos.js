@@ -72,6 +72,10 @@
     { id: 'diario_racha_3', nombre: 'Tres días seguidos', desc: 'Supera el reto del día 3 días seguidos.' },
     { id: 'diario_racha_7', nombre: 'Semana perfecta', desc: 'Supera el reto del día 7 días seguidos.' },
     { id: 'diario_20', nombre: 'Constante', desc: 'Supera 20 retos del día.' },
+    { id: 'contra_primero', nombre: 'Contrarreloj', desc: 'Gana una partida contrarreloj.' },
+    { id: 'contra_goles_8', nombre: 'Metralleta', desc: 'Marca 8 goles en una partida contrarreloj.' },
+    { id: 'contra_oro', nombre: 'Gol de oro', desc: 'Gana una contrarreloj con el gol de oro.' },
+    { id: 'contra_experto', nombre: 'Contra el reloj y el experto', desc: 'Gana una contrarreloj contra el bot Experto.' },
     { id: 'dos_jugadores', nombre: 'Mejor entre dos', desc: 'Juega un partido de 2 jugadores en el mismo teléfono.' }
   ];
   var PRESETS = {
