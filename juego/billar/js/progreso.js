@@ -33,11 +33,17 @@ export const LOGROS = [
   { id: 'tienda_primera', nombre: 'Estrenando mesa', desc: 'Compra tu primer artículo de la tienda.' },
   { id: 'veterano', nombre: 'Veterano', desc: 'Juega 25 partidas.' },
   { id: 'cien_bolas', nombre: 'Cien bolas', desc: 'Embolsa 100 bolas en total.' },
+  { id: 'torneo_campeon', nombre: 'Campeón del torneo', desc: 'Gana un torneo completo.' },
+  { id: 'torneos_3', nombre: 'Leyenda de la sala', desc: 'Gana 3 torneos.' },
+  { id: 'torneo_todos', nombre: 'Maestro de todas las mesas', desc: 'Gana un torneo en cada modo: bola 8, bola 9, carambola libre y 3 bandas.' },
   { id: 'diario_primero', nombre: 'Reto del día', desc: 'Gana tu primer reto del día.' },
   { id: 'diario_racha_3', nombre: 'Tres días seguidos', desc: 'Gana el reto del día 3 días seguidos.' },
   { id: 'diario_racha_7', nombre: 'Semana perfecta', desc: 'Gana el reto del día 7 días seguidos.' },
   { id: 'diario_20', nombre: 'Constante', desc: 'Gana 20 retos del día.' }
 ];
+/* ---------- torneo: 3 rondas (cuartos, semifinal, final) contra bots cada vez mas fuertes ---------- */
+export const RONDAS_TORNEO = [{ nombre: 'Cuartos de final', nivel: 1, premio: 30 }, { nombre: 'Semifinal', nivel: 2, premio: 50 }, { nombre: 'Final', nivel: 3, premio: 90 }];
+export const PREMIO_CAMPEON = 150;
 export const PUNTAJES = [
   { id: 'victorias', nombre: 'Partidas ganadas', mayorEsMejor: true, tope: 100000, unidad: 'victorias' },
   { id: 'racha', nombre: 'Mejor racha de victorias', mayorEsMejor: true, tope: 500, unidad: 'seguidas' }
@@ -62,7 +68,7 @@ export const TACOS = [
 
 const BASE = {
   partidas: 0, victorias: 0, derrotas: 0, racha: 0, mejorRacha: 0, victoriasRank: 0, embolsadas: 0, carambolas: 0, faltas: 0, tiros: 0,
-  monedas: 150, diario: { ultimo: '', racha: 0, mejor: 0, total: 0 }, ganadasPorModo: {}, mejorSerieCarom: 0, mpVictorias: 0, logros: {},
+  monedas: 150, torneo: null, torneos: 0, torneoModos: {}, diario: { ultimo: '', racha: 0, mejor: 0, total: 0 }, ganadasPorModo: {}, mejorSerieCarom: 0, mpVictorias: 0, logros: {},
   poseidos: { mesas: ['clasica'], tacos: ['arce'] }, equipo: { mesa: 'clasica', taco: 'arce' }
 };
 let datos = mezclar(BASE, leer(CLAVES.progreso, {}));
@@ -81,6 +87,20 @@ export const Progreso = {
     datos.logros[id] = Date.now(); nuevos.push(id); Progreso.guardar(); avisar(); return true;
   },
   tomarNuevos() { return nuevos.splice(0); },
+  torneoNuevo(modo) { datos.torneo = { modo, ronda: 0 }; Progreso.guardar(); avisar(); return datos.torneo; },
+  /* Cierra una partida de torneo. Devuelve {premio, fin: 'sigue'|'campeon'|'eliminado', siguiente} */
+  torneoCerrar(gano) {
+    const t = datos.torneo; if (!t) return null;
+    if (!gano) { datos.torneo = null; Progreso.guardar(); avisar(); return { premio: 0, fin: 'eliminado' }; }
+    let premio = RONDAS_TORNEO[t.ronda].premio; t.ronda++;
+    if (t.ronda >= RONDAS_TORNEO.length) {
+      premio += PREMIO_CAMPEON; datos.torneos++; datos.torneoModos[t.modo] = true; datos.torneo = null;
+      Progreso.logro('torneo_campeon'); if (datos.torneos >= 3) Progreso.logro('torneos_3');
+      if (['bola8', 'bola9', 'libre', 'tres_bandas'].every((m) => datos.torneoModos[m])) Progreso.logro('torneo_todos');
+      datos.monedas += premio; Progreso.guardar(); avisar(); return { premio, fin: 'campeon' };
+    }
+    datos.monedas += premio; Progreso.guardar(); avisar(); return { premio, fin: 'sigue', siguiente: RONDAS_TORNEO[t.ronda] };
+  },
   diarioHecho() { return datos.diario.ultimo === fechaHoy(); },
   diarioGanado() {
     const hoy = fechaHoy(), d = datos.diario;

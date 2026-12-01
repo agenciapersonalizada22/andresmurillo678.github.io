@@ -2,7 +2,7 @@
 import { h, $ } from './dom.js';
 import { A, D, aplicar, guardar, guardarYa as guardarAjustes, panelAjustes, suscribir as alCambiarAjustes, PRESETS } from './ajustes.js';
 import { Sonido } from './sonido.js';
-import { Progreso, LOGROS, MESAS, TACOS, registrarPartida, retoDiario, fechaHoy, diaNum } from './progreso.js';
+import { Progreso, LOGROS, MESAS, TACOS, registrarPartida, retoDiario, fechaHoy, diaNum, RONDAS_TORNEO } from './progreso.js';
 import { Partida } from './partida.js';
 import { Sesion } from './sesion.js';
 import { Vista } from './vista.js';
@@ -56,6 +56,7 @@ function pintarMenu() {
   const g = guardada();
   if (g) m.appendChild(btn(g.cfg.online ? `Continuar sala online · ${MODOS[g.cfg.modo].nombre}` : `Continuar partida · ${MODOS[g.cfg.modo].nombre}`, continuar, 'grande'));
   m.appendChild(btn('Jugar contra bots o en este dispositivo', () => prepararLocal(), g ? '' : 'grande'));
+  m.appendChild(btn(Progreso.datos.torneo ? 'Torneo en curso · ' + RONDAS_TORNEO[Progreso.datos.torneo.ronda].nombre : 'Torneo', verTorneo, 'sec'));
   m.appendChild(btn(Progreso.diarioHecho() ? '✓ Reto del día superado · racha ' + Progreso.datos.diario.racha : 'Reto del día', verDiario, Progreso.diarioHecho() ? 'sec' : ''));
   m.appendChild(btn('Multijugador online (2-4 personas)', menuMulti));
   m.appendChild(btn('Tienda de mesas y tacos', () => verTienda(), 'sec'));
@@ -118,6 +119,30 @@ function empezarLocal() {
   for (let i = 1; i < n; i++) asientos.push(setup.local2 ? { tipo: 'local', nombre: 'Jugador ' + (i + 1), color: colores[i - 1] } : { tipo: 'bot', nombre: 'Bot ' + (i), color: colores[i - 1], nivel: setup.nivel });
   borrar(CLAVES.partida);
   Partida.nueva({ modo: m.id, objetivo: setup.objetivo, online: false, anfitrion: true }, asientos);
+  mostrarJuego();
+}
+function verTorneo() {
+  abrirCapa('Torneo', (c, api) => {
+    const t = Progreso.datos.torneo, d = Progreso.datos;
+    c.appendChild(h('p', { cls: 'nota', txt: 'Tres rondas seguidas contra bots cada vez más fuertes: cuartos (Principiante), semifinal (Aficionado) y final (Profesional). Si pierdes, quedas eliminado. Cada ronda y el título dan monedas.' }));
+    if (t) {
+      c.appendChild(h('h3', { txt: MODOS[t.modo].nombre + ' · ' + RONDAS_TORNEO[t.ronda].nombre }));
+      c.appendChild(h('p', { txt: 'Rival: bot ' + NIVELES.find((n) => n.id === RONDAS_TORNEO[t.ronda].nivel).nombre + ' · Premio: ' + RONDAS_TORNEO[t.ronda].premio + ' monedas' }));
+      c.appendChild(btn('Jugar la ronda', () => { api.cerrar(); jugarRondaTorneo(); }, 'grande'));
+      c.appendChild(btn('Abandonar el torneo', () => { Progreso.datos.torneo = null; Progreso.guardar(); api.cerrar(); pintarMenu(); }, 'peligro'));
+    } else {
+      c.appendChild(h('h3', { txt: 'Elige el modo' }));
+      Object.values(MODOS).forEach((m) => c.appendChild(btn(m.nombre + (d.torneoModos[m.id] ? ' ✓' : ''), () => { Progreso.torneoNuevo(m.id); api.cerrar(); jugarRondaTorneo(); }, 'sec')));
+      c.appendChild(h('p', { cls: 'nota', txt: 'Torneos ganados: ' + d.torneos + ' · ✓ = ya ganaste un torneo en ese modo.' }));
+    }
+    c.appendChild(btn('Atrás', () => api.cerrar(), 'sec'));
+  });
+}
+function jugarRondaTorneo() {
+  const t = Progreso.datos.torneo; if (!t) return;
+  Sesion.salir(); borrar(CLAVES.partida);
+  const asientos = [{ tipo: 'local', nombre: nombreLocal(), color: colorLocal() }, { tipo: 'bot', nombre: 'Bot ' + RONDAS_TORNEO[t.ronda].nombre.split(' ')[0], color: '#ff9f43', nivel: RONDAS_TORNEO[t.ronda].nivel }];
+  Partida.nueva({ modo: t.modo, objetivo: setup.objetivo || 15, online: false, anfitrion: true, torneo: t.ronda + 1 }, asientos);
   mostrarJuego();
 }
 function verDiario() {
@@ -272,7 +297,7 @@ function finalizar() {
   const st = Partida.stats[yo] || {};
   const nivelMax = Math.max(0, ...Partida.asientos.filter((a) => a.tipo === 'bot').map((a) => a.nivel || 2));
   const otros = Partida.stats.filter((_, i) => i !== yo);
-  let monedas = 0, dia = null;
+  let monedas = 0, dia = null, torneo = null;
   const premia = yo >= 0 && !soloLocales && (online ? humanos > 1 : nivelMax > 0);
   if (premia) {
     monedas = registrarPartida({
@@ -282,19 +307,20 @@ function finalizar() {
       apertura9: E.modo === 'bola9' && E.ganador === yo && otros.every((o) => !o.tiros)
     });
     if (Partida.cfg.diario === fechaHoy() && E.ganador === yo) dia = Progreso.diarioGanado();
+    if (Partida.cfg.torneo && Progreso.datos.torneo) torneo = Progreso.torneoCerrar(E.ganador === yo);
     Cu.enviarPuntajes(Progreso.datos);
     Cu.recompensaFin({ ganador: E.ganador, online }, yo);
     Progreso.tomarNuevos().forEach((id) => { Cu.logro(id); const l = LOGROS.find((x) => x.id === id); if (l) UI.toast('Logro: ' + l.nombre, '#ffd23d'); });
   }
-  resultadoFinal = { monedas, dia };
+  resultadoFinal = { monedas, dia, torneo };
   borrar(CLAVES.partida);
   const gane = E.ganador === yo;
   Sonido.fx(gane ? 'gana' : 'pierde');
   if (monedas) Sonido.fx('moneda');
   vibrar(0.8, 0.6, 400);
-  setTimeout(() => panelFin(monedas, gane, premia, dia), 700);
+  setTimeout(() => panelFin(monedas, gane, premia, dia, torneo), 700);
 }
-function panelFin(monedas, gane, premia, dia) {
+function panelFin(monedas, gane, premia, dia, torneo) {
   const E = Partida.E, p = $('#finPanel'); p.textContent = ''; p.hidden = false;
   const g = Partida.asientos[E.ganador] || {};
   const yoSeat = Partida.asientos.findIndex((a) => a.tipo === 'local');
@@ -312,7 +338,10 @@ function panelFin(monedas, gane, premia, dia) {
   if (dia && dia.nuevo) p.appendChild(h('p', { cls: 'monedas-fin', txt: `Reto del día superado: +${dia.bono} monedas · racha ${dia.racha}` }));
   if (!premia) p.appendChild(h('p', { cls: 'nota', txt: yoSeat < 0 || hot ? 'Partida entre jugadores del mismo dispositivo: no da monedas ni puntos de ranking.' : '' }));
   const botones = h('div', { cls: 'botones' });
-  if (Sesion.rol !== 'cliente') botones.appendChild(btn('Revancha', revancha, 'grande'));
+  if (torneo) {
+    p.appendChild(h('p', { cls: 'monedas-fin', txt: torneo.fin === 'campeon' ? `¡CAMPEÓN DEL TORNEO! +${torneo.premio} monedas` : torneo.fin === 'sigue' ? `Ronda superada: +${torneo.premio} monedas · siguiente: ${torneo.siguiente.nombre}` : 'Eliminado del torneo' }));
+    if (torneo.fin === 'sigue') botones.appendChild(btn('Siguiente ronda', () => { $('#finPanel').hidden = true; resultadoFinal = null; jugarRondaTorneo(); }, 'grande'));
+  } else if (Sesion.rol !== 'cliente') botones.appendChild(btn('Revancha', revancha, 'grande'));
   else botones.appendChild(h('p', { cls: 'nota', txt: 'El anfitrión puede iniciar una revancha.' }));
   botones.appendChild(btn('Menú', () => volverAlMenu(false), 'sec'));
   p.appendChild(botones);

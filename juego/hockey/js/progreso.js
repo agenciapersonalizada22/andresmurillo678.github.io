@@ -35,13 +35,18 @@ export function registrar(res) {
   if (res.golesYo > 0) logro('primer_gol');
   st.mejorRacha = Math.max(st.mejorRacha, res.racha); if (res.racha >= 5) logro('racha_5');
   if (res.gane) {
-    st.victorias++; if (sp.modo === 'bot' || sp.modo === 'torneo' || sp.modo === 'reto' || sp.modo === 'diario') P.vic[sp.dif] = (P.vic[sp.dif] || 0) + 1;
+    st.victorias++; if (sp.modo === 'bot' || sp.modo === 'torneo' || sp.modo === 'reto' || sp.modo === 'diario' || sp.modo === 'contrarreloj') P.vic[sp.dif] = (P.vic[sp.dif] || 0) + 1;
     logro('primera_victoria');
     if (sp.dif === 3 && sp.modo === 'bot') logro('victoria_experto');
     if (res.golesRival === 0) logro('blanqueada');
     if (res.deficit >= 3) logro('remontada');
   } else st.derrotas++;
   if (sp.rol !== 'local') { st.onlinePart++; if (res.gane) { st.onlineVic++; logro('online_victoria'); } }
+  if (sp.modo === 'contrarreloj') {
+    const k = 't' + sp.limite, c = P.contra; c.jugadas++; if (res.golesYo > (c[k] || 0)) c[k] = res.golesYo;
+    if (res.golesYo >= 8) logro('contra_goles_8');
+    if (res.gane) { logro('contra_primero'); if (res.oro) logro('contra_oro'); if (sp.dif === 3) logro('contra_experto'); }
+  }
   st.poderes += res.poderes; if (st.poderes >= 10) logro('poderes_10');
   if (st.goles >= 100) logro('goles_100'); if (st.victorias >= 25) logro('victorias_25');
   // monedas: 1 por gol, premio por ganar segun dificultad (en linea = Difícil)

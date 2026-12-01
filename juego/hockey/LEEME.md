@@ -8,3 +8,7 @@ Nube: solo `hockey_progreso` (ajustes por dispositivo nunca). Ranking: `victoria
 ## Reto del día
 
 Desafío distinto cada día, igual para todos (semilla = fecha local): bot, meta de goles, obstáculos y power-ups se generan en `js/datos.js` (`retoDiario`). Se cobra el bono una vez al día; la racha de días seguidos aumenta el bono (hasta +50). Estado en `P.diario` (`hockey_progreso`, sincronizable). Logros: `diario_primero`, `diario_racha_3`, `diario_racha_7`, `diario_20`. Prueba: `node pruebas/diario.test.mjs`.
+
+## Contrarreloj
+
+Modo `contrarreloj` (1, 1:30 o 2 min): gana quien tenga más goles al acabar el tiempo (`spec.limite`, `tJuego` en `js/partida.js`); si hay empate se activa el gol de oro (`spec.meta = marcador + 1`). El reloj se dibuja en `render.js` (`f.tiempo`) y se guarda con la partida. Récord de goles por duración en `P.contra`. Logros: `contra_primero`, `contra_goles_8`, `contra_oro`, `contra_experto`.
