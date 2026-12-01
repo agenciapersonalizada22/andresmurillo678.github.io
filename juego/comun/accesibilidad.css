@@ -8,3 +8,10 @@
 @media (prefers-reduced-motion: reduce) {
   .volver, .btn, button { transition: none !important; }
 }
+
+/* Interruptores de ajustes (54x30): amplia el area tactil sin cambiar su aspecto. */
+.aj-sw { position: relative; }
+.aj-sw::after { content: ''; position: absolute; inset: -7px -4px; }
+/* Botones de punteria fina de Billar (20 px de ancho): area tactil mas ancha sin cambiar su aspecto. */
+#bFinoIzq, #bFinoDer { position: relative; }
+#bFinoIzq::after, #bFinoDer::after { content: ''; position: absolute; inset: 0 -9px; }
