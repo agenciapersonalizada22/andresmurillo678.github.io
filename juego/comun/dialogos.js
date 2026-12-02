@@ -9,7 +9,7 @@
 (function () {
   'use strict';
   if (window.__dialogosA11y) return; window.__dialogosA11y = true;
-  var SEL = '[role="dialog"],[role="alertdialog"],[aria-modal="true"],.modal,.capa,.dlg-fondo,#pantallaMundos,#pantallaAjustes,#pantallaLogros,#pantallaCuenta,#pantallaRanking,#pantallaPausa,#pantallaInventario,#pantallaMisiones,#pantallaHangar,#pantallaEquipos,#pantallaMuerte,#pantallaFin,#pantallaJugar,#finPanel,#muerte';
+  var SEL = '[role="dialog"],[role="alertdialog"],[aria-modal="true"],.modal,.capa,.dlg-fondo,#pantallaMundos,#pantallaAjustes,#pantallaLogros,#pantallaCuenta,#pantallaRanking,#pantallaPausa,#pantallaInventario,#pantallaMisiones,#pantallaHangar,#pantallaEquipos,#pantallaMuerte,#pantallaFin,#pantallaJugar,#finPanel,#muerte,#pantalla .pan';
   var FOC = 'button:not([disabled]),a[href],input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
   var abiertos = [], historial = [], timer = 0, base = true;
   function recordar(e) { if (!e) return; var i = historial.indexOf(e); if (i >= 0) historial.splice(i, 1); historial.push(e); if (historial.length > 10) historial.shift(); }
@@ -17,7 +17,7 @@
   function visible(e) {
     if (!e || !e.isConnected) return false;
     var r = e.getBoundingClientRect(), s = getComputedStyle(e);
-    return r.width > 100 && r.height > 100 && s.display !== 'none' && s.visibility !== 'hidden' && +s.opacity > 0.05 && !e.hidden && s.position !== 'static';
+    return r.width > 100 && r.height > 100 && s.display !== 'none' && s.visibility !== 'hidden' && +s.opacity > 0.05 && !e.hidden && (s.position !== 'static' || e.matches('#pantalla .pan'));
   }
   function candidatos() {
     var l = [], n = document.querySelectorAll(SEL), i;

@@ -80,6 +80,7 @@ export class Interfaz {
           else if (p === 'Confirmar') this._resolverConfirmar(false);
           else if (p === 'Pausa') al.alPausaSeguir();
           else this.ocultar(p);
+          e.stopImmediatePropagation(); // el control de teclado del juego tambien usa Esc (pausa/continuar): sin esto reabria la pausa al instante
           return;
         }
       }
