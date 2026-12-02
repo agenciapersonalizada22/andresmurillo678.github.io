@@ -20,8 +20,8 @@ a { color: var(--cian); }
 .btn:disabled { opacity: .45; cursor: default; }
 .btn.prim { background: linear-gradient(180deg, #3df5ff, #18b4d8); color: #02212b; border-color: #9ff; }
 .btn.sec { background: rgba(255, 255, 255, .06); }
-.btn.peligro { background: linear-gradient(180deg, #ff6b6b, #c93a3a); color: #fff; border-color: #ffb0b0; }
-.btn.allin { background: linear-gradient(180deg, #ff4fd8, #b01c93); border-color: #ffa0ee; }
+.btn.peligro { background: linear-gradient(180deg, #cf3a3a, #a82a2a); color: #fff; border-color: #ffb0b0; }
+.btn.allin { background: linear-gradient(180deg, #c026a5, #8a1472); border-color: #ffa0ee; }
 .btn.chico { min-height: 34px; padding: 4px 10px; font-size: .68rem; }
 .btn.grande { min-height: 54px; font-size: .95rem; flex: 1; }
 .btn.icono { min-width: 42px; min-height: 42px; padding: 4px; font-size: 1.1rem; position: relative; }
