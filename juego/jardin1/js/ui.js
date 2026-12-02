@@ -11,9 +11,19 @@ import * as CJ from './cuenta-jardin.js';
 /* ---------- gestor de pantallas ---------- */
 const pila = [];
 let cont = null;
-export function iniciarUI() { cont = $('#pantalla'); }
+let tAbre = 0; // hora de la ultima pantalla abierta: evita que el mismo Esc que abre la pausa la cierre
+export function iniciarUI() {
+  cont = $('#pantalla');
+  addEventListener('keydown', (e) => { // Esc cierra la pantalla/pausa abierta (igual que el boton B del mando)
+    if (e.key !== 'Escape' || !cont || !cont.classList.contains('on') || performance.now() - tAbre < 350) return;
+    e.stopImmediatePropagation(); e.preventDefault(); // el juego tambien escucha Esc (abre la pausa): si no, la reabriria al instante
+    const b = cont.querySelector('[data-atras]');
+    const r = cont.querySelector('[data-test="reanudar"]') || [...cont.querySelectorAll('button')].find((x) => /^(▶\s*)?reanudar\b/i.test((x.textContent || '').trim()));
+    if (b) b.click(); else if (r) r.click(); else if (cont.dataset.t !== 'menu') atras();
+  }, true);
+}
 export const hayPantalla = () => !!cont && cont.classList.contains('on');
-export function mostrar(construir, opc) {
+export function mostrar(construir, opc) { tAbre = performance.now();
   pila.push({ construir, opc: opc || {} }); pintarTop();
 }
 function pintarTop() {

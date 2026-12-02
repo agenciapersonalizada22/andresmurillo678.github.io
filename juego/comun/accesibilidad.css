@@ -15,3 +15,8 @@
 /* Botones de punteria fina de Billar (20 px de ancho): area tactil mas ancha sin cambiar su aspecto. */
 #bFinoIzq, #bFinoDer { position: relative; }
 #bFinoIzq::after, #bFinoDer::after { content: ''; position: absolute; inset: 0 -9px; }
+
+/* Botones pequenos dentro de la partida: area tactil ampliada sin cambiar su aspecto. */
+.mat, button[aria-label="Cerrar aviso"] { position: relative; }
+.mat::after { content: ''; position: absolute; inset: -6px -3px; }
+button[aria-label="Cerrar aviso"]::after { content: ''; position: absolute; inset: -10px; }
