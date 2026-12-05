@@ -45,7 +45,7 @@ export function iniciarPartida(canvas, cfg, hooks) {
   let sel = -1, palaOn = false, selZ = -1, drag = null, hover = null, cur = { r: 2, c: 2, vis: false }, ptr = { x: 0, y: 0, down: false, mov: 0 };
   const preset = () => PRESETS[AJ.graficos.calidad] || PRESETS.media;
   s.autoSol = AJ.accesibilidad.autoSol ? 3 : 0;
-  Ar.A.dalt = AJ.accesibilidad.dalt; Ar.A.reducir = AJ.accesibilidad.reducir; Ar.A.sombras = AJ.graficos.sombras && preset().sombras;
+  Ar.A.dalt = AJ.accesibilidad.dalt; Ar.A.reducir = AJ.accesibilidad.reducir; Ar.A.sombras = AJ.graficos.sombras && preset().sombras; Ar.A.calidad = AJ.graficos.calidad === 'baja' ? 0 : 2;
   const nCartas = () => (s.cinta || niv.mano ? Math.max(5, Math.min(8, s.cola.length || 0) || 0) : s.cartas.length);
   const cartasMostradas = () => (versus ? VS_PLANTAS.length : s.cinta || niv.mano ? s.cola.length : s.cartas.length);
 
@@ -234,7 +234,7 @@ export function iniciarPartida(canvas, cfg, hooks) {
     else if (p === 2 && tutorial.t > 9) { tutorial.paso = 3; tutorial.t = 0; }
     else if (p === 3 && tutorial.t > 9) tutorial = null;
   }
-  const TUT = ['Toca los soles que caen del cielo para recoger energía solar.', 'Toca la semilla Disparaina y luego una casilla del carril central (o arrástrala).', 'Tus plantas disparan solas a los zombis de su carril. ¡Plantea más!', 'Si un zombi llega a la casa, la cortadora de ese carril lo detiene (una vez).'];
+  const TUT = ['Toca los soles que caen del cielo para recoger energía solar.', 'Toca la semilla Disparaina y luego una casilla del carril central (o arrástrala).', 'Tus plantas disparan solas a los zombis de su carril. ¡Planta más!', 'Si un zombi llega a la casa, la cortadora de ese carril lo detiene (una vez).'];
 
   /* ---------- dibujo ---------- */
   function rr(x, y, w, h, r, f, st) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); if (f) { ctx.fillStyle = f; ctx.fill(); } if (st) { ctx.strokeStyle = st; ctx.lineWidth = 2; ctx.stroke(); } }
@@ -319,7 +319,7 @@ export function iniciarPartida(canvas, cfg, hooks) {
     for (let r = 0; r < FILAS; r++) { const m = s.cort[r]; if (m.estado === 'lista') Ar.dibujarCortadora(c, L.hor ? L.bx - 22 : L.bx + 14, py(r + 0.95), L.hor ? L.u * 0.7 : L.u * 0.5, t, m.tipo, false); else if (m.estado === 'activa') Ar.dibujarCortadora(c, px(m.x) - 10, py(r + 0.95), L.u * 0.8, t, m.tipo, true); }
     // sorted por fila
     for (let r = 0; r < FILAS; r++) {
-      for (let q = 0; q < COLS; q++) { const cel = s.celdas[M.idx(r, q)], p = cel.p; if (p) { const X = px(q + 0.5), Y = py(r + 0.92); Ar.dibujarPlanta(c, p.id, X, Y, L.u, t, { ataque: p.ataque, hp: p.hp / p.hpMax, fuse: P[p.id].fuse ? p.fuse : null, arma: p.arma, mastica: p.mastica, preso: p.preso, dorm: p.dorm, ph: p.pid * 0.37 }); } if (cel.esc) Ar.dibujarEscudo(c, px(q + 0.5), py(r + 0.92), L.u, t, cel.esc.hp / cel.esc.hpMax); }
+      for (let q = 0; q < COLS; q++) { const cel = s.celdas[M.idx(r, q)], p = cel.p; if (p) { const X = px(q + 0.5), Y = py(r + 0.92); Ar.dibujarPlanta(c, p.id, X, Y, L.u, t, { ataque: p.ataque, hp: p.hp / p.hpMax, fuse: P[p.id].fuse ? p.fuse : null, arma: p.arma, mastica: p.mastica, preso: p.preso, dorm: p.dorm, ph: p.pid * 0.37, edad: p.t }); } if (cel.esc) Ar.dibujarEscudo(c, px(q + 0.5), py(r + 0.92), L.u, t, cel.esc.hp / cel.esc.hpMax); }
       const zs = s.zombis.filter((z) => (z.filas ? r === 2 : z.r === r)).sort((a, b) => b.x - a.x);
       for (const z of zs) { if (!M.visibleEn(s, z.r, z.x) && !z.hip) continue; const pp = posZ(z); z.flash = flash[z.id] || 0; Ar.dibujarZombi(c, z, pp.x, pp.y, L.u, t, {}); if (z.hp < z.hpMax && z.estado !== 'muere' && !Z[z.tipo].jefe && z.hp > 0) { } }
       for (const b of s.bolas) if (b.r === r) Ar.dibujarBola(c, b, px(b.x), py(r + 0.95), L.u, t);
@@ -375,7 +375,7 @@ export function iniciarPartida(canvas, cfg, hooks) {
   const API = {
     s, niv, destruir() { destruida = true; cancelAnimationFrame(raf); canvas.removeEventListener('pointerdown', onDown); canvas.removeEventListener('pointermove', onMove); canvas.removeEventListener('pointerup', onUp); canvas.removeEventListener('pointercancel', onUp); removeEventListener('keydown', onKey); document.removeEventListener('visibilitychange', onVis); if (ro) ro.disconnect(); try { wl && wl.release(); } catch (e) { /* nada */ } },
     pausar(v) { pausa = v; S.pausarAudio && 0; }, get pausada() { return pausa; }, resultado, serializar() { return M.serializar(s); },
-    setVel(v) { vel = v; }, get vel() { return vel; }, aviso, refrescar() { Ar.A.dalt = AJ.accesibilidad.dalt; Ar.A.reducir = AJ.accesibilidad.reducir; Ar.A.sombras = AJ.graficos.sombras && preset().sombras; s.autoSol = AJ.accesibilidad.autoSol ? 3 : 0; ajustarCanvas(); },
+    setVel(v) { vel = v; }, get vel() { return vel; }, aviso, refrescar() { Ar.A.dalt = AJ.accesibilidad.dalt; Ar.A.reducir = AJ.accesibilidad.reducir; Ar.A.sombras = AJ.graficos.sombras && preset().sombras; Ar.A.calidad = AJ.graficos.calidad === 'baja' ? 0 : 2; s.autoSol = AJ.accesibilidad.autoSol ? 3 : 0; ajustarCanvas(); },
     terminarAhora() { if (!s.fin) { s.fin = 'derrota'; acabo = true; hooks.fin && hooks.fin(resultado()); } }, cursor: cur, get sel() { return sel; }, fps: () => fps,
   };
   return API;

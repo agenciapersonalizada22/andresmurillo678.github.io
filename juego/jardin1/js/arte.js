@@ -5,10 +5,24 @@ export const A = { dalt: false, calidad: 2, reducir: false, sombras: true };
 const TAU = Math.PI * 2;
 const sin = Math.sin, cos = Math.cos, PI = Math.PI;
 
-function circ(c, x, y, r, f, s, lw) { c.beginPath(); c.arc(x, y, r, 0, TAU); if (f) { c.fillStyle = f; c.fill(); } if (s) { c.lineWidth = lw || 0.025; c.strokeStyle = s; c.stroke(); } }
-function elip(c, x, y, rx, ry, f, s, rot, lw) { c.beginPath(); c.ellipse(x, y, Math.abs(rx), Math.abs(ry), rot || 0, 0, TAU); if (f) { c.fillStyle = f; c.fill(); } if (s) { c.lineWidth = lw || 0.025; c.strokeStyle = s; c.stroke(); } }
-function rect(c, x, y, w, h, f, s, r) { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r || 0); else c.rect(x, y, w, h); if (f) { c.fillStyle = f; c.fill(); } if (s) { c.lineWidth = 0.025; c.strokeStyle = s; c.stroke(); } }
-function poli(c, pts, f, s, lw) { c.beginPath(); pts.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]))); c.closePath(); if (f) { c.fillStyle = f; c.fill(); } if (s) { c.lineWidth = lw || 0.025; c.strokeStyle = s; c.stroke(); } }
+/* Volumen: mientras VOL.on, los rellenos de color plano se pintan con luz arriba-izquierda y sombra abajo-derecha. */
+const VOL = { on: false }, TONOS = new Map();
+function tono(hex, k) { const key = hex + k; let v = TONOS.get(key); if (v) return v; const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255; if (k > 0) { r += (255 - r) * k; g += (255 - g) * k; b += (255 - b) * k; } else { r *= 1 + k; g *= 1 + k; b *= 1 + k; } v = `rgb(${r | 0},${g | 0},${b | 0})`; TONOS.set(key, v); return v; }
+const esHex = (f) => typeof f === 'string' && f.length === 7 && f[0] === '#';
+// los degradados se guardan por contexto y se reutilizan (posicion redondeada a 1/40 de casilla): crear uno por pieza y cuadro costaba demasiado
+const CACHE_GRAD = new WeakMap();
+function relleno(c, f, x, y, rx, ry) {
+  if (!VOL.on || !esHex(f)) return f;
+  let m = CACHE_GRAD.get(c); if (!m) { m = new Map(); CACHE_GRAD.set(c, m); }
+  const key = f + ((x * 40) | 0) + ',' + ((y * 40) | 0) + ',' + ((rx * 40) | 0) + ',' + ((ry * 40) | 0);
+  let g = m.get(key); if (g) return g;
+  const r = Math.max(rx, ry); g = c.createRadialGradient(x - rx * 0.35, y - ry * 0.45, r * 0.08, x, y, r * 1.15); g.addColorStop(0, tono(f, 0.32)); g.addColorStop(0.5, f); g.addColorStop(1, tono(f, -0.28));
+  if (m.size > 4000) m.clear(); m.set(key, g); return g;
+}
+function circ(c, x, y, r, f, s, lw) { c.beginPath(); c.arc(x, y, r, 0, TAU); if (f) { c.fillStyle = relleno(c, f, x, y, r, r); c.fill(); } if (s) { c.lineWidth = lw || 0.025; c.strokeStyle = s; c.stroke(); } }
+function elip(c, x, y, rx, ry, f, s, rot, lw) { c.beginPath(); c.ellipse(x, y, Math.abs(rx), Math.abs(ry), rot || 0, 0, TAU); if (f) { c.fillStyle = relleno(c, f, x, y, Math.abs(rx), Math.abs(ry)); c.fill(); } if (s) { c.lineWidth = lw || 0.025; c.strokeStyle = s; c.stroke(); } }
+function rect(c, x, y, w, h, f, s, r) { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r || 0); else c.rect(x, y, w, h); if (f) { c.fillStyle = relleno(c, f, x + w / 2, y + h / 2, Math.abs(w) / 2, Math.abs(h) / 2); c.fill(); } if (s) { c.lineWidth = 0.025; c.strokeStyle = s; c.stroke(); } }
+function poli(c, pts, f, s, lw) { c.beginPath(); pts.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]))); c.closePath(); if (f) { if (VOL.on && esHex(f)) { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const q of pts) { if (q[0] < x0) x0 = q[0]; if (q[0] > x1) x1 = q[0]; if (q[1] < y0) y0 = q[1]; if (q[1] > y1) y1 = q[1]; } c.fillStyle = relleno(c, f, (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2); } else c.fillStyle = f; c.fill(); } if (s) { c.lineWidth = lw || 0.025; c.strokeStyle = s; c.stroke(); } }
 function lin(c, x1, y1, x2, y2, col, lw) { c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.lineWidth = lw || 0.03; c.strokeStyle = col; c.lineCap = 'round'; c.stroke(); }
 function curva(c, x1, y1, qx, qy, x2, y2, col, lw) { c.beginPath(); c.moveTo(x1, y1); c.quadraticCurveTo(qx, qy, x2, y2); c.lineWidth = lw || 0.03; c.strokeStyle = col; c.lineCap = 'round'; c.stroke(); }
 function hoja(c, x, y, len, ang, col, anc) { c.save(); c.translate(x, y); c.rotate(ang); c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(len * 0.5, -(anc || 0.12), len, 0); c.quadraticCurveTo(len * 0.5, (anc || 0.12), 0, 0); c.fillStyle = col; c.fill(); c.restore(); }
@@ -67,13 +81,180 @@ export const PL = {
   col(c, t, e) { const sw = tallo(c, t, 0.3); c.save(); c.translate(sw, -0.46); lin(c, 0, 0.1, 0.12, -0.34, '#6d4a1f', 0.05); circ(c, 0.12, e.ataque > 0 ? -0.55 : -0.42, 0.09, '#7fd05a', '#2f7d24', 0.02); circ(c, 0, 0, 0.26, '#86d65e', '#2f7d24', 0.03); curva(c, -0.22, -0.05, 0, -0.2, 0.22, -0.05, '#4aa931', 0.025); curva(c, -0.2, 0.08, 0, -0.06, 0.2, 0.08, '#4aa931', 0.025); ojos(c, 0, 0.0, 0.09, 0.055, 0.4, 0.2, 1); c.restore(); },
 };
 
+/* ---------- diseños originales de las plantas principales (fase 2) ----------
+   Coordenadas en "unidades de casilla": base en y=0, altura ~0.9, ancho ±0.4. Contorno oscuro y volumen automático. */
+const CONT = '#1f3a14';
+function hojaBase(c, t, col) { const w = sin(t * 1.6) * 0.04; hoja(c, -0.02, -0.02, 0.3, PI + 0.35 + w, col || '#3f9a2e', 0.1); hoja(c, 0.02, -0.02, 0.3, -0.35 - w, col || '#3f9a2e', 0.1); }
+function talloC(c, t, alto, col, ph) { const sw = sin(t * 1.8 + (ph || 0)) * 0.035; c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(-0.05, -alto * 0.35, sw * 2 + 0.04, -alto * 0.7, sw, -alto); c.lineWidth = 0.075; c.strokeStyle = col || '#2f7d24'; c.lineCap = 'round'; c.stroke(); c.lineWidth = 0.03; c.strokeStyle = 'rgba(255,255,255,.18)'; c.stroke(); return sw; }
+function ojoV(c, x, y, r, mx, cerrado) { if (cerrado) { c.beginPath(); c.arc(x, y + r * 0.2, r * 0.8, PI * 1.1, PI * 1.9); c.lineWidth = 0.025; c.strokeStyle = '#1b1208'; c.lineCap = 'round'; c.stroke(); return; } elip(c, x, y, r * 0.85, r, '#fff', '#1b1208', 0, 0.016); circ(c, x + (mx || 0) * r * 0.35, y + r * 0.1, r * 0.52, '#1b1208'); circ(c, x + (mx || 0) * r * 0.35 - r * 0.18, y - r * 0.15, r * 0.17, '#fff'); }
+/* Vaina disparadora: vaina alargada tumbada, boca redonda al frente, semillas marcadas en el lomo y penacho de hojas atras. */
+function vaina(c, t, e, col, osc, extra) {
+  const sw = talloC(c, t, 0.36, '#2f7d24'); hojaBase(c, t);
+  const rec = e.ataque > 0 ? Math.min(1, e.ataque / 0.25) : 0;
+  c.save(); c.translate(sw - rec * 0.06, -0.5); c.rotate(-0.06 + sin(t * 1.4) * 0.03);
+  hoja(c, -0.3, -0.06, 0.2, PI + 0.9, '#55b83c', 0.07); hoja(c, -0.3, -0.04, 0.24, PI + 0.5, '#3f9a2e', 0.08);
+  elip(c, 0, 0, 0.34 + rec * 0.03, 0.2 - rec * 0.02, col, CONT, 0, 0.03);
+  for (let i = 0; i < 3; i++) elip(c, -0.18 + i * 0.12, -0.12, 0.05, 0.03, osc, null, 0);
+  const bx = 0.31 + rec * 0.04, br = 0.085 + rec * 0.03;
+  elip(c, bx, 0.02, br * 0.75, br * 1.15, osc, CONT, 0, 0.022); elip(c, bx + 0.01, 0.02, br * 0.42, br * 0.8, '#10200a');
+  ojoV(c, 0.06, -0.06, 0.07, 0.8); ojoV(c, 0.18, -0.07, 0.06, 0.8);
+  if (extra) extra(c, t, e);
+  c.restore();
+}
+const PLN = {
+  dispa(c, t, e) { vaina(c, t, e, '#6fcf47', '#3f9a2e'); },
+  bidispa(c, t, e) { vaina(c, t, e, '#5cc23c', '#2f8424', (c2, t2, e2) => { const rec = e2.ataque > 0 ? 0.03 : 0; elip(c2, 0.3, -0.13, 0.06 + rec, 0.08 + rec, '#2f8424', CONT, 0, 0.02); elip(c2, 0.31, -0.13, 0.035, 0.055, '#10200a'); }); },
+  hielo(c, t, e) {
+    vaina(c, t, e, '#9fe3ff', '#4fb4e0', (c2, t2) => { for (let i = 0; i < 3; i++) poli(c2, [[-0.2 + i * 0.12, -0.17], [-0.17 + i * 0.12, -0.32 - (i === 1 ? 0.06 : 0)], [-0.14 + i * 0.12, -0.17]], '#e8fbff', '#4fb4e0', 0.012); circ(c2, -0.36, -0.05 + sin(t2 * 3) * 0.02, 0.04, 'rgba(230,250,255,.7)'); });
+  },
+  trip(c, t, e) {
+    talloC(c, t, 0.3); hojaBase(c, t);
+    lin(c, 0, -0.3, -0.1, -0.62, '#2f7d24', 0.05); lin(c, 0, -0.3, 0.06, -0.48, '#2f7d24', 0.05); lin(c, 0, -0.3, -0.04, -0.82, '#2f7d24', 0.05);
+    [[-0.1, -0.64], [0.06, -0.46], [-0.04, -0.84]].forEach(([x, y], i) => { const rec = e.ataque > 0 ? 0.03 : 0; c.save(); c.translate(x - rec + sin(t * 2 + i) * 0.015, y); elip(c, 0, 0, 0.17, 0.11, '#6fcf47', CONT, 0, 0.022); elip(c, 0.16, 0.01, 0.05, 0.07, '#3f9a2e', CONT, 0, 0.015); elip(c, 0.165, 0.01, 0.028, 0.045, '#10200a'); ojoV(c, 0.03, -0.03, 0.04, 0.8); c.restore(); });
+  },
+  /* Girasolito: flor de dos coronas de petalos puntiagudos, disco con semillas en espiral y cara dormilona */
+  giras(c, t, e) {
+    const sw = talloC(c, t, 0.42); hojaBase(c, t); hoja(c, 0.01, -0.2, 0.22, -0.6, '#4aa931', 0.08);
+    c.save(); c.translate(sw, 0); PLN.giras.cabeza(c, t, e); c.restore();
+  },
+  _girasCabeza(c, t, e) {
+    const pulso = e.ataque > 0 ? 1.1 : 1 + sin(t * 2.4) * 0.025;
+    c.save(); c.translate(0, -0.62); c.rotate(sin(t * 1.2) * 0.07); c.scale(pulso, pulso);
+    if (e.ataque > 0) brillo(c, 0, 0, 0.5, 'rgba(255,230,90,.6)');
+    for (let k = 0; k < 2; k++) for (let i = 0; i < 13; i++) { c.save(); c.rotate(i / 13 * TAU + k * 0.24 + t * 0.1); poli(c, [[0.13, -0.05], [0.34 - k * 0.06, 0], [0.13, 0.05]], k ? '#ffd23a' : '#ffa81a', CONT, 0.014); c.restore(); }
+    circ(c, 0, 0, 0.17, '#8a5222', CONT, 0.025);
+    for (let i = 0; i < 18; i++) { const a = i * 2.4, rr = 0.03 + (i / 18) * 0.11; circ(c, cos(a) * rr, sin(a) * rr, 0.012, '#5a3212'); }
+    ojoV(c, -0.06, -0.02, 0.04, 0, true); ojoV(c, 0.06, -0.02, 0.04, 0, true);
+    c.beginPath(); c.arc(0, 0.04, 0.05, 0.15 * PI, 0.85 * PI); c.lineWidth = 0.02; c.strokeStyle = '#2a1405'; c.stroke();
+    circ(c, -0.11, 0.04, 0.025, 'rgba(255,120,120,.55)'); circ(c, 0.11, 0.04, 0.025, 'rgba(255,120,120,.55)');
+    c.restore();
+  },
+  /* Nogal: tocon robusto con anillos, musgo arriba y grietas segun la vida */
+  nogal(c, t, e) {
+    const f = e.hp != null ? e.hp : 1; c.save(); c.rotate(sin(t * 1.3) * 0.015);
+    rect(c, -0.3, -0.72, 0.6, 0.74, '#9a6a3a', '#3d2410', 0.12);
+    for (let i = 0; i < 4; i++) curva(c, -0.22 + i * 0.15, -0.66, -0.25 + i * 0.15, -0.35, -0.21 + i * 0.15, -0.04, 'rgba(60,35,15,.45)', 0.02);
+    elip(c, 0, -0.72, 0.3, 0.09, '#c99a62', '#3d2410', 0, 0.025); elip(c, 0, -0.72, 0.18, 0.05, null, 'rgba(90,55,25,.6)', 0, 0.015); elip(c, 0, -0.72, 0.08, 0.025, null, 'rgba(90,55,25,.6)', 0, 0.012);
+    for (let i = 0; i < 5; i++) circ(c, -0.24 + i * 0.12, -0.78 + (i % 2) * 0.02, 0.05, '#5aa84a');
+    const mira = f < 0.35 ? 0.3 : 0.8; ojoV(c, -0.1, -0.4, 0.07, mira); ojoV(c, 0.1, -0.4, 0.07, mira);
+    lin(c, -0.17, -0.52, -0.03, f < 0.6 ? -0.48 : -0.5, '#2a160a', 0.03); lin(c, 0.17, -0.52, 0.03, f < 0.6 ? -0.48 : -0.5, '#2a160a', 0.03);
+    if (f < 0.66) { c.beginPath(); c.moveTo(0.2, -0.7); c.lineTo(0.12, -0.55); c.lineTo(0.18, -0.45); c.lineTo(0.1, -0.3); c.lineWidth = 0.025; c.strokeStyle = '#2a160a'; c.stroke(); }
+    if (f < 0.33) { c.beginPath(); c.moveTo(-0.24, -0.2); c.lineTo(-0.12, -0.25); c.lineTo(-0.16, -0.12); c.lineTo(-0.04, -0.06); c.stroke(); elip(c, 0, -0.24, 0.07, 0.03, '#2a160a'); }
+    c.restore();
+  },
+  nogal2(c, t, e) {
+    const f = e.hp != null ? e.hp : 1;
+    rect(c, -0.36, -0.86, 0.72, 0.88, '#8a5a2c', '#3d2410', 0.14);
+    for (const y of [-0.66, -0.26]) rect(c, -0.38, y, 0.76, 0.08, '#8d97a6', '#3a404a', 0.03);
+    elip(c, 0, -0.86, 0.36, 0.1, '#c99a62', '#3d2410', 0, 0.025);
+    ojoV(c, -0.12, -0.45, 0.08, 0.8); ojoV(c, 0.12, -0.45, 0.08, 0.8);
+    lin(c, -0.2, -0.58, -0.04, -0.54, '#2a160a', 0.035); lin(c, 0.2, -0.58, 0.04, -0.54, '#2a160a', 0.035);
+    if (f < 0.5) { c.beginPath(); c.moveTo(0.22, -0.82); c.lineTo(0.12, -0.6); c.lineTo(0.2, -0.45); c.lineWidth = 0.03; c.strokeStyle = '#2a160a'; c.stroke(); }
+  },
+  /* Bomba-baya: una baya grande con mecha que chisporrotea y cara nerviosa */
+  cereza(c, t, e) {
+    const tic = e.fuse != null && e.fuse < 0.5, k = tic ? 1 + 0.12 * Math.abs(sin(t * 30)) : 1 + sin(t * 3) * 0.02;
+    c.save(); c.scale(k, k);
+    curva(c, 0.02, -0.56, 0.1, -0.78, 0.2, -0.8, '#6b4a22', 0.035); const chx = 0.2, chy = -0.8;
+    for (let i = 0; i < 5; i++) { const a = t * 20 + i * 1.3, rr = 0.04 + 0.03 * Math.abs(sin(t * 15 + i)); lin(c, chx, chy, chx + cos(a) * rr, chy + sin(a) * rr, i % 2 ? '#ffd23a' : '#ff7a1a', 0.015); }
+    hoja(c, 0, -0.56, 0.2, -2.4, '#4aa931', 0.07); hoja(c, 0, -0.56, 0.18, -0.6, '#3f9a2e', 0.06);
+    circ(c, 0, -0.3, 0.29, tic ? '#ff3a3a' : '#d9142f', '#5a0812', 0.03);
+    ojoV(c, -0.1, -0.36, 0.06, 0.2); ojoV(c, 0.1, -0.36, 0.06, -0.2);
+    c.beginPath(); c.moveTo(-0.08, -0.2); for (let i = 0; i <= 4; i++) c.lineTo(-0.08 + i * 0.04, -0.2 + (i % 2 ? 0.03 : 0)); c.lineWidth = 0.022; c.strokeStyle = '#3a0608'; c.stroke();
+    c.restore();
+  },
+  /* Mina-rabano: enterrada asoma solo las hojas; armada, saca la cabeza con una luz roja que parpadea */
+  mina(c, t, e) {
+    elip(c, 0, -0.03, 0.3, 0.08, '#6b4a2a', '#3a2410', 0, 0.02);
+    if (e.arma > 0) { for (let i = -1; i <= 1; i++) hoja(c, i * 0.05, -0.05, 0.14, -PI / 2 + i * 0.5 + sin(t * 2) * 0.05, '#4aa931', 0.05); circ(c, 0.12, -0.06, 0.025, '#8a6a40'); return; }
+    elip(c, 0, -0.18, 0.2, 0.17, '#e0567a', '#5a1028', 0, 0.025);
+    for (let i = -1; i <= 1; i++) hoja(c, i * 0.05, -0.33, 0.18, -PI / 2 + i * 0.45, '#4aa931', 0.06);
+    circ(c, 0, -0.5, 0.035, sin(t * 8) > 0 ? '#ff2a2a' : '#5a0a0a', '#200', 0.01); if (sin(t * 8) > 0) brillo(c, 0, -0.5, 0.12, 'rgba(255,60,60,.6)');
+    ojoV(c, -0.07, -0.2, 0.045, 0.3); ojoV(c, 0.07, -0.2, 0.045, 0.3);
+    elip(c, 0, -0.03, 0.3, 0.05, 'rgba(107,74,42,.9)');
+  },
+  /* Aji volcan: pimiento erguido que tiembla y humea antes de estallar */
+  chile(c, t, e) {
+    const tic = e.fuse != null && e.fuse < 0.6; c.save(); c.rotate(tic ? sin(t * 40) * 0.05 : sin(t * 3) * 0.025);
+    if (tic) brillo(c, 0, -0.45, 0.55, 'rgba(255,120,30,.5)');
+    c.beginPath(); c.moveTo(-0.15, -0.18); c.bezierCurveTo(-0.24, -0.5, -0.1, -0.78, 0.04, -0.8); c.bezierCurveTo(0.2, -0.7, 0.22, -0.4, 0.14, -0.14); c.quadraticCurveTo(0, -0.02, -0.15, -0.18); c.closePath();
+    c.fillStyle = relleno(c, tic ? '#ff3a1a' : '#e02a1a', 0, -0.45, 0.2, 0.35); c.fill(); c.lineWidth = 0.03; c.strokeStyle = '#5a0a05'; c.stroke();
+    rect(c, -0.06, -0.88, 0.12, 0.1, '#3f9a2e', CONT, 0.03); lin(c, 0, -0.88, 0.05, -0.96, '#2f7d24', 0.03);
+    ojoV(c, -0.06, -0.52, 0.05, 0.4); ojoV(c, 0.07, -0.53, 0.05, 0.4); lin(c, -0.12, -0.6, -0.01, -0.57, '#2a0503', 0.025); lin(c, 0.13, -0.61, 0.02, -0.58, '#2a0503', 0.025);
+    elip(c, 0.01, -0.38, 0.05, 0.03, '#2a0503');
+    c.restore();
+  },
+  /* Atrapamoscas: dos lobulos verdes con interior rojo y pestanas; cuando mastica se cierra y se hincha */
+  mordelon(c, t, e) {
+    const m = e.mastica > 0, ab = m ? 0.02 : 0.25 + 0.08 * sin(t * 3);
+    talloC(c, t, 0.34, '#2f7d24'); hojaBase(c, t); hoja(c, 0, -0.18, 0.24, -0.4, '#3f9a2e', 0.08);
+    c.save(); c.translate(0.02, -0.52); if (m) c.scale(1.1 + 0.05 * sin(t * 6), 0.92);
+    const lob = (sgn) => { c.save(); c.rotate(sgn * ab); c.beginPath(); c.ellipse(0.14, 0, 0.26, 0.13, 0, sgn < 0 ? PI : 0, sgn < 0 ? TAU : PI); c.closePath(); c.fillStyle = relleno(c, '#5cc23c', 0.14, 0, 0.26, 0.13); c.fill(); c.lineWidth = 0.025; c.strokeStyle = CONT; c.stroke(); c.beginPath(); c.ellipse(0.15, 0, 0.21, 0.08, 0, sgn < 0 ? PI : 0, sgn < 0 ? TAU : PI); c.fillStyle = '#c8243a'; c.fill(); for (let i = 0; i < 7; i++) { const x = -0.08 + i * 0.07; lin(c, x, sgn * 0.11, x + 0.02, sgn * 0.19, '#d9f0a0', 0.014); } c.restore(); };
+    lob(-1); lob(1);
+    ojoV(c, 0.08, -0.2 - ab * 0.4, 0.045, 0.7);
+    c.restore();
+  },
+
+  /* Dosol: dos flores del Girasolito en un tallo bifurcado */
+  dosol(c, t, e) {
+    talloC(c, t, 0.3); hojaBase(c, t); lin(c, 0, -0.3, -0.14, -0.5, '#2f7d24', 0.05); lin(c, 0, -0.3, 0.14, -0.6, '#2f7d24', 0.05);
+    [[-0.14, -0.52, 0.72], [0.14, -0.64, 0.82]].forEach(([x, y, k], j) => { c.save(); c.translate(x + sin(t * 2 + j) * 0.02, y); c.scale(k, k); c.translate(0, 0.62); PLN.giras.cabeza(c, t + j, e); c.restore(); });
+  },
+  /* Mantequero: pimiento amarillo con un brazo-cuchara que lanza bolitas pegajosas */
+  mante(c, t, e) {
+    const sw = talloC(c, t, 0.3); hojaBase(c, t); const lanza = e.ataque > 0 ? Math.min(1, e.ataque / 0.25) : 0;
+    c.save(); c.translate(sw, -0.48);
+    c.save(); c.rotate(-0.5 - lanza * 1.0); lin(c, 0, 0, 0.3, 0, '#6b4a22', 0.04); elip(c, 0.32, -0.02, 0.07, 0.045, '#d9a441', '#6b4a22', 0, 0.015); circ(c, 0.32, -0.06, 0.045, '#fff3a0', '#c9a400', 0.012); c.restore();
+    c.beginPath(); c.moveTo(-0.18, -0.12); c.bezierCurveTo(-0.24, 0.12, -0.08, 0.2, 0, 0.14); c.bezierCurveTo(0.08, 0.2, 0.24, 0.12, 0.18, -0.12); c.quadraticCurveTo(0, -0.22, -0.18, -0.12); c.closePath();
+    c.fillStyle = relleno(c, '#ffd23a', 0, 0, 0.2, 0.18); c.fill(); c.lineWidth = 0.025; c.strokeStyle = '#7a5a00'; c.stroke();
+    rect(c, -0.04, -0.26, 0.08, 0.08, '#3f9a2e', CONT, 0.02);
+    ojoV(c, -0.06, -0.02, 0.04, 0.5); ojoV(c, 0.06, -0.02, 0.04, 0.5); c.beginPath(); c.arc(0, 0.04, 0.04, 0.15 * PI, 0.85 * PI); c.lineWidth = 0.018; c.strokeStyle = '#3a2a00'; c.stroke();
+    c.restore();
+  },
+  /* Calabazon: calabaza alargada a rayas verdes, sin cara tallada, con una hoja y ojos asomando */
+  calaba(c, t) {
+    elip(c, 0, -0.27, 0.4, 0.29, '#9ccf5a', '#2f5a14', 0, 0.03);
+    for (let i = -2; i <= 2; i++) curva(c, i * 0.15, -0.54, i * 0.21, -0.27, i * 0.15, 0.0, 'rgba(47,90,20,.55)', 0.035);
+    rect(c, -0.04, -0.62, 0.08, 0.1, '#7a5a2a', '#3a2a10', 0.02); hoja(c, 0.02, -0.58, 0.2, -0.4, '#4aa931', 0.07);
+    ojoV(c, -0.1, -0.3, 0.05, 0.6); ojoV(c, 0.1, -0.3, 0.05, 0.6);
+  },
+  /* Pinchos: zarza baja de tallos espinosos */
+  pincho(c, t, e) {
+    const a = e.ataque > 0 ? 0.05 : 0;
+    elip(c, 0, -0.03, 0.4, 0.07, '#4a7a2a', '#203a12', 0, 0.02);
+    for (let i = 0; i < 6; i++) { const x = -0.33 + i * 0.13, h = 0.16 + (i % 2) * 0.06 + a; poli(c, [[x - 0.06, -0.03], [x + 0.01, -0.03 - h], [x + 0.06, -0.03]], '#8ec26a', '#2f5a1a', 0.016); lin(c, x, -0.03 - h * 0.5, x + 0.05, -0.03 - h * 0.55, '#e8f0d0', 0.012); }
+  },
+  pinchorr(c, t, e) {
+    const a = e.ataque > 0 ? 0.06 : 0;
+    elip(c, 0, -0.03, 0.42, 0.08, '#7a5a1a', '#3a2a08', 0, 0.02);
+    for (let i = 0; i < 6; i++) { const x = -0.34 + i * 0.135, h = 0.24 + (i % 2) * 0.08 + a; poli(c, [[x - 0.07, -0.03], [x + 0.01, -0.03 - h], [x + 0.07, -0.03]], '#ffd24a', '#8a6200', 0.018); }
+  },
+  /* Lanzadora en arco: campanilla inclinada hacia arriba con un brazo-hoja que lanza bolas de polen */
+  arco(c, t, e) {
+    const sw = talloC(c, t, 0.38); hojaBase(c, t);
+    const lanza = e.ataque > 0 ? Math.min(1, e.ataque / 0.25) : 0;
+    c.save(); c.translate(sw, -0.52);
+    c.save(); c.rotate(-0.6 - lanza * 0.9); lin(c, 0, 0, 0.26, 0, '#2f7d24', 0.045); hoja(c, 0.2, 0, 0.14, 0.4, '#4aa931', 0.07); circ(c, 0.3, -0.02, 0.06, '#ff8fc7', '#8a2a5a', 0.015); c.restore();
+    c.beginPath(); c.moveTo(-0.2, -0.08); c.quadraticCurveTo(-0.22, 0.12, 0, 0.12); c.quadraticCurveTo(0.22, 0.12, 0.2, -0.08); c.lineTo(0.12, -0.02); c.lineTo(0.06, -0.12); c.lineTo(0, -0.03); c.lineTo(-0.06, -0.12); c.lineTo(-0.12, -0.02); c.closePath();
+    c.fillStyle = relleno(c, '#b87ae0', 0, 0.02, 0.2, 0.12); c.fill(); c.lineWidth = 0.025; c.strokeStyle = '#4a1a6a'; c.stroke();
+    ojoV(c, -0.06, 0.04, 0.035, 0.5); ojoV(c, 0.06, 0.04, 0.035, 0.5);
+    c.restore();
+  },
+};
+PLN.giras.cabeza = PLN._girasCabeza; delete PLN._girasCabeza;
+Object.assign(PL, PLN);
+
 /* --- planta: llamada principal --- */
 const PREV = { sombra: 'rgba(0,0,0,.22)' };
 export function dibujarPlanta(c, id, x, y, u, t, e) {
   e = e || {}; c.save(); c.translate(x, y); c.scale(u, u);
-  if (A.sombras !== false && id !== 'lirio' && id !== 'maceta' && id !== 'pincho' && id !== 'pinchorr') elip(c, 0, 0.02, 0.28, 0.07, PREV.sombra);
+  if (A.sombras !== false && id !== 'lirio' && id !== 'maceta' && id !== 'pincho' && id !== 'pinchorr') elip(c, 0, 0.02, 0.3, 0.075, PREV.sombra);
+  // brota al plantarse (con rebote) y respira despacio
+  const ed = e.edad, br = ed != null && ed < 0.4 && !A.reducir ? (() => { const k = ed / 0.4, s1 = 1.70158 * 1.4; return 1 + (s1 + 1) * Math.pow(k - 1, 3) + s1 * Math.pow(k - 1, 2); })() : 1;
+  const resp = A.reducir ? 0 : sin((t + (e.ph || 0)) * 2.1) * 0.018;
+  c.scale(br * (1 - resp * 0.5), br * (1 + resp));
   if (e.dorm) c.globalAlpha = 0.8;
-  const f = PL[id]; if (f) f(c, t + (e.ph || 0), e);
+  VOL.on = A.calidad !== 0; const f = PL[id]; if (f) f(c, t + (e.ph || 0), e); VOL.on = false;
   if (e.dorm) { c.globalAlpha = 1; c.fillStyle = '#e0e8ff'; c.font = 'bold 0.2px sans-serif'; c.fillText('z', 0.2, -0.7 - (t % 1) * 0.1); }
   if (e.flash) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.25; elip(c, 0, -0.4, 0.4, 0.5, '#fff'); }
   if (A.dalt) insignia(c, id);
@@ -87,9 +268,11 @@ export function insignia(c, id, x, y, r) { // simbolo de rol para daltonismo (fo
   c.fill(); c.stroke(); c.restore();
 }
 export function dibujarEscudo(c, x, y, u, t, hp) {
-  c.save(); c.translate(x, y); c.scale(u, u); elip(c, 0, -0.22, 0.44, 0.3, 'rgba(240,120,30,.22)', '#c55a10', 0, 0.06); elip(c, 0, -0.22, 0.44, 0.3, null, '#ffa23a', 0, 0.02);
-  for (let i = -2; i <= 2; i++) curva(c, i * 0.17, -0.47, i * 0.26, -0.22, i * 0.17, 0.03, 'rgba(160,70,10,.7)', 0.025);
-  if (hp < 0.5) lin(c, 0.1, -0.4, 0.22, -0.2, '#5a2a05', 0.03);
+  c.save(); c.translate(x, y); c.scale(u, u);
+  elip(c, 0, -0.22, 0.45, 0.31, 'rgba(156,207,90,.28)', '#2f5a14', 0, 0.05); elip(c, 0, -0.22, 0.45, 0.31, null, '#b8e07a', 0, 0.018);
+  for (let i = -2; i <= 2; i++) curva(c, i * 0.17, -0.48, i * 0.26, -0.22, i * 0.17, 0.04, 'rgba(47,90,20,.6)', 0.03);
+  if (hp < 0.66) lin(c, 0.12, -0.42, 0.22, -0.24, '#1f3a0a', 0.03);
+  if (hp < 0.33) { lin(c, -0.2, -0.36, -0.1, -0.16, '#1f3a0a', 0.03); lin(c, -0.1, -0.16, -0.16, -0.05, '#1f3a0a', 0.03); }
   c.restore();
 }
 export function dibujarBase(c, id, x, y, u, t) { c.save(); c.translate(x, y); c.scale(u, u); if (id === 'lirio') { PL.lirio(c, t, {}); } else PL.maceta(c); c.restore(); }
@@ -255,7 +438,8 @@ export function dibujarProy(c, q, x, y, u, t) {
   else if (q.nube) { circ(c, 0, 0, 0.13 + 0.03 * sin(t * 12), 'rgba(205,225,240,.7)'); }
   else if (q.fuego) { circ(c, 0, 0, 0.1, '#ff7a1a'); circ(c, -0.06, 0.02, 0.07, '#ffd23a'); circ(c, 0, 0, 0.04, '#fff'); }
   else if (q.ef === 'hielo') { circ(c, 0, 0, 0.1, '#bff0ff', '#3aa8d8', 0.02); poli(c, [[0, -0.14], [0.04, 0], [0, 0.14], [-0.04, 0]], '#fff'); }
-  else circ(c, 0, 0, 0.09, q.alto ? '#f2f2e6' : '#7fe05a', q.alto ? '#999' : '#2a7a1a', 0.02);
+  else { const col = q.alto ? '#f2f2e6' : '#7fe05a'; if (!A.reducir) { c.globalAlpha = 0.35; circ(c, -0.13, 0, 0.065, col); c.globalAlpha = 0.18; circ(c, -0.24, 0, 0.05, col); c.globalAlpha = 1; }
+    VOL.on = true; circ(c, 0, 0, 0.095, col, q.alto ? '#8a8a7a' : '#2a6a14', 0.02); VOL.on = false; circ(c, -0.03, -0.035, 0.028, 'rgba(255,255,255,.8)'); }
   c.restore();
 }
 export function dibujarCortadora(c, x, y, u, t, tipo, activa) {
