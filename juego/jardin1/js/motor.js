@@ -41,7 +41,7 @@ export function crearZombi(s, tipo, r, x, op = {}) {
   const d = Z[tipo], hpm = d.hp * s.dif.hp * (s.niv.hpMult || 1);
   const z = {
     id: s.sig++, tipo, r, x: x == null ? 9.8 : x, hp: hpm, hpMax: hpm, arm: d.arm ? { k: d.arm.k, hp: d.arm.hp * s.dif.hp, hpMax: d.arm.hp * s.dif.hp, metal: !!d.arm.metal, frente: !!d.arm.frente } : null,
-    v: d.v, estado: 'anda', lento: 0, frio: 0, cong: 0, atur: 0, dorm: 0, atrapado: 0, edad: 0, tm: 0, saltos: d.salta || 0, salto: null, dir: -1, hip: false,
+    v: d.v * (op.velFija ? 1 : 0.9 + rnd(s) * 0.2), estado: 'anda', lento: 0, frio: 0, cong: 0, atur: 0, dorm: 0, atrapado: 0, edad: 0, tm: 0, saltos: d.salta || 0, salto: null, dir: -1, hip: false,
     vuelo: !!d.vuelo, bajo: false, sumergido: false, fase: false, rabia: false, tbaila: 5, tira: d.tira || 0, tTira: 3, tAplasta: 0, usoEsc: false, usoPozo: false, come: false,
     cae: d.cae ? 2.2 : 0, tArma: 4 + rnd(s) * 3, lanzo: false, tf: rnd(s) * 3, buff: false, lucha: false, ataque: 0, filas: d.final ? [1, 2, 3] : null, ciclo: 0, tJefe: 6,
   };
@@ -205,7 +205,7 @@ function zonaFilas(z) { return z.filas || [z.r]; }
 const enFila = (z, r) => z.filas ? z.filas.includes(r) : z.r === r;
 function primeroEnFila(s, r, x0, tipo, max) {
   let b = null;
-  for (const z of s.zombis) { if (!enFila(z, r) || z.hip || z.x < x0 || (max != null && z.x > x0 + max)) continue; if (!golpeable(s, z, tipo)) continue; if (!b || z.x < b.x) b = z; }
+  for (const z of s.zombis) { if (!enFila(z, r) || z.hip || z.x < x0 || z.x > 9.05 || (max != null && z.x > x0 + max)) continue; /* solo zombis ya dentro del cesped */ if (!golpeable(s, z, tipo)) continue; if (!b || z.x < b.x) b = z; }
   return b;
 }
 function hayZombiEnFila(s, r, x0, tipo, rango) { return !!primeroEnFila(s, r, x0, tipo, rango); }
@@ -516,7 +516,7 @@ function lanzarOla(s, o) {
   const graves = []; s.celdas.forEach((c, i) => { if (c.tumba) graves.push(i); });
   o.z.forEach((e, i) => {
     if (e.z === 'coro') return;
-    let x = 9.7 + (i % 4) * 0.28 + rnd(s) * 0.2;
+    let x = 9.7 + (i % 5) * 0.34 + rnd(s) * 0.25; /* entran escalonados, no en bloque */
     if (graves.length && (e.t || (s.niv.tipo === 'tumbas' ? true : rnd(s) < 0.35))) { const g = graves[ri(s, graves.length)]; const z = crearZombi(s, e.z, Math.floor(g / COLS), (g % COLS) + 0.5); z.salidaTumba = 0.8; return; }
     crearZombi(s, e.z, e.r, x);
   });

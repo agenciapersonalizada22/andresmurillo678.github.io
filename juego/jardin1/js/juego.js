@@ -41,7 +41,7 @@ export function iniciarPartida(canvas, cfg, hooks) {
   if (cfg.restaurar && cfg.semillas) { /* las cartas ya vienen guardadas */ }
   const ctx = canvas.getContext('2d');
   let L = layout(canvas.clientWidth || 780, canvas.clientHeight || 390, versus), raf = 0, last = 0, pausa = false, vel = AJ.juego.vel || 1, tFPS = 0, fps = 60, frames = 0, tAuto = 0, tGuardar = 0, finT = 0, acabo = false, destruida = false, t = 0;
-  const parts = [], flash = {}, listoFx = {}; let solVis = s.sol, solBump = 0, shake = 0, banner = null, tutorial = cfg.tutorial ? { paso: 0, t: 0 } : null;
+  const parts = [], flash = {}, listoFx = {}; let ultMuerte = null, solVis = s.sol, solBump = 0, shake = 0, banner = null, tutorial = cfg.tutorial ? { paso: 0, t: 0 } : null;
   let sel = -1, palaOn = false, selZ = -1, drag = null, hover = null, cur = { r: 2, c: 2, vis: false }, ptr = { x: 0, y: 0, down: false, mov: 0 };
   const preset = () => PRESETS[AJ.graficos.calidad] || PRESETS.media;
   s.autoSol = AJ.accesibilidad.autoSol ? 3 : 0;
@@ -177,13 +177,13 @@ export function iniciarPartida(canvas, cfg, hooks) {
         case 'golpe': flash[e.z] = 0.1; if (e.arm) sfx('golpeMetal'); break;
         case 'armRota': { const z = s.zombis.find((q) => q.id === e.z); if (z) pad(px(z.x), py(z.r + 0.4), 10, '#aab4bf', 90); sfx('golpeMetal'); break; }
         case 'muerde': sfx('muerde'); break;
-        case 'muere': { pad(px(e.x), py(e.r + 0.6), 14, '#9fc98a', 70); sfx('muere'); break; }
+        case 'muere': { ultMuerte = { x: px(e.x), y: py(e.r + 0.55) }; pad(px(e.x), py(e.r + 0.6), 14, '#9fc98a', 70); sfx('muere'); break; }
         case 'plantaMuere': pad(px(e.c + 0.5), py(e.r + 0.6), 10, '#4cb43a', 70); break;
         case 'explosion': { const X = px(e.c + 0.5), Y = py(e.r + 0.5); pad(X, Y, 40, '#ff9a2a', 200); pad(X, Y, 20, '#ffe24a', 140); pad(X, Y, 14, '#555', 90); parts.push({ x: X, y: Y, r: 10, anillo: e.radio * L.cw, vida: 0.4, v0: 0.4, col: '#ffd23a', vx: 0, vy: 0, g: 0 }); sfx('explosion'); if (!Ar.A.reducir) shake = 10; vib(180); break; }
         case 'cortadora': sfx('cortadora'); vib(120); break;
         case 'sol': sfx('sol'); texto(L.sun.x + 62, L.sun.y + 22, '+' + e.val, '#ffe14a'); break;
         case 'moneda': sfx('moneda'); break;
-        case 'ola': if (e.n > 1 || niv.infinito) sfx('ola'); if (niv.infinito) aviso('Oleada ' + e.n, '#fff', 1.6); break;
+        case 'ola': if (e.n > 1 || niv.infinito) sfx('ola'); if (niv.infinito) aviso('Oleada ' + e.n, '#fff', 1.6); else if (e.n === 1 && !e.grande && niv.tipo !== 'puzzle') { aviso('¡Ya vienen los zombis!', '#ffe14a', 1.8); sfx('ola'); } break;
         case 'avisoOla': aviso(e.final ? '¡OLEADA FINAL!' : '¡Una gran oleada de zombis se acerca!', e.final ? '#ff5a4a' : '#ffd23a', 3); sfx(e.final ? 'final' : 'aviso'); break;
         case 'congela': sfx('congela'); break;
         case 'bolazo': pad(px(e.x), py(e.r + 0.6), 10, '#b97b3d', 90); sfx('impacto'); break;
@@ -217,10 +217,11 @@ export function iniciarPartida(canvas, cfg, hooks) {
     if (!pausa && !s.fin) {
       const antes = s.fin; M.paso(s, dt * vel); procesar();
       tGuardar += dt; if (tGuardar > 4 && hooks.guardar && !versus) { tGuardar = 0; hooks.guardar(M.serializar(s), s); }
+      if (s.fin && !antes && (s.fin === 'victoria' || s.fin === 'plantas') && !Ar.A.reducir) { const o = ultMuerte || { x: L.bx + L.cw * 6, y: L.by + L.ch * 2.5 }; parts.push({ premio: 1, x: o.x, y: o.y, x0: o.x, y0: o.y, k: 0, vida: 9, v0: 9, vx: 0, vy: 0, g: 0 }); }
       if (s.fin && !antes) { finT = 0; sfx(s.fin === 'victoria' || s.fin === 'plantas' ? 'victoria' : 'derrota'); aviso(s.fin === 'victoria' ? '¡Nivel superado!' : s.fin === 'plantas' ? '¡Ganan las plantas!' : s.fin === 'zombis' ? '¡Ganan los zombis!' : '¡Los zombis se comieron tu cerebro!', s.fin === 'derrota' || s.fin === 'zombis' ? '#ff5a4a' : '#7dff7d', 4); vib(s.fin === 'derrota' ? 500 : 200); }
     } else procesar();
-    if (s.fin && !acabo) { finT += dt; if (finT > (s.fin === 'derrota' ? 2.6 : 2.2)) { acabo = true; hooks.fin && hooks.fin(resultado()); } }
-    for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; if (p.vuela) { p.k += dt / 0.5; const e = 1 - Math.pow(1 - Math.min(1, p.k), 3), tx = L.sun.x + 20, ty = L.sun.y + L.sun.h / 2; p.x = p.x0 + (tx - p.x0) * e; p.y = p.y0 + (ty - p.y0) * e - Math.sin(Math.min(1, p.k) * Math.PI) * 40; if (p.k >= 1) { solVis += p.val; solBump = 0.22; parts.splice(i, 1); } continue; } p.vida -= dt; if (p.vida <= 0) { parts.splice(i, 1); continue; } p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.g * dt; if (p.brazo) { p.rot += p.vr * dt; if (p.y > p.suelo) { p.y = p.suelo; p.vy *= -0.35; p.vx *= 0.6; p.vr *= 0.5; } } }
+    if (s.fin && !acabo) { finT += dt; if (finT > (s.fin === 'derrota' ? 2.6 : 2.9)) { acabo = true; hooks.fin && hooks.fin(resultado()); } }
+    for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; if (p.premio) { p.k = Math.min(1, p.k + dt / 1.1); const e = 1 - Math.pow(1 - p.k, 3); p.x = p.x0 + (L.W / 2 - p.x0) * e; p.y = p.y0 + (L.H * 0.36 - p.y0) * e - Math.sin(p.k * Math.PI) * 60; continue; } if (p.vuela) { p.k += dt / 0.5; const e = 1 - Math.pow(1 - Math.min(1, p.k), 3), tx = L.sun.x + 20, ty = L.sun.y + L.sun.h / 2; p.x = p.x0 + (tx - p.x0) * e; p.y = p.y0 + (ty - p.y0) * e - Math.sin(Math.min(1, p.k) * Math.PI) * 40; if (p.k >= 1) { solVis += p.val; solBump = 0.22; parts.splice(i, 1); } continue; } p.vida -= dt; if (p.vida <= 0) { parts.splice(i, 1); continue; } p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.g * dt; if (p.brazo) { p.rot += p.vr * dt; if (p.y > p.suelo) { p.y = p.suelo; p.vy *= -0.35; p.vx *= 0.6; p.vr *= 0.5; } } }
     for (const k in flash) { flash[k] -= dt; if (flash[k] <= 0) delete flash[k]; }
     for (const k in listoFx) { listoFx[k] -= dt; if (listoFx[k] <= 0) delete listoFx[k]; }
     { const vuelan = parts.reduce((a, p) => a + (p.vuela ? p.val : 0), 0), meta = s.sol - vuelan; solVis += (meta - solVis) * Math.min(1, dt * 14); if (Math.abs(meta - solVis) < 0.5) solVis = meta; solBump = Math.max(0, solBump - dt); }
@@ -348,6 +349,9 @@ export function iniciarPartida(canvas, cfg, hooks) {
     // particulas
     for (const p of parts) {
       const a = Math.max(0, Math.min(1, p.vida / p.v0)); c.globalAlpha = a;
+      if (p.premio) { c.globalAlpha = 1; const sc = 0.6 + p.k * 1.0; c.save(); c.translate(p.x, p.y); c.scale(sc, sc); c.rotate(t * 0.8); for (let k = 0; k < 12; k++) { c.rotate(Math.PI / 6); c.fillStyle = 'rgba(255,230,120,.35)'; c.beginPath(); c.moveTo(0, 0); c.lineTo(-7, -70); c.lineTo(7, -70); c.closePath(); c.fill(); } c.restore();
+        c.save(); c.translate(p.x, p.y); c.scale(sc, sc); c.rotate(Math.sin(t * 3) * 0.08); const gg = c.createLinearGradient(0, -34, 0, 34); gg.addColorStop(0, '#fff3b0'); gg.addColorStop(1, '#e0a400'); c.fillStyle = gg; c.strokeStyle = '#7a5200'; c.lineWidth = 3; c.beginPath(); if (c.roundRect) c.roundRect(-24, -32, 48, 64, 8); else c.rect(-24, -32, 48, 64); c.fill(); c.stroke();
+        c.fillStyle = '#4f9a32'; c.beginPath(); c.ellipse(0, -4, 11, 15, 0, 0, 6.3); c.fill(); c.strokeStyle = '#1f3a14'; c.lineWidth = 2; c.stroke(); c.fillStyle = '#7fd05a'; c.beginPath(); c.ellipse(-3, -9, 4, 6, -0.4, 0, 6.3); c.fill(); c.restore(); continue; }
       if (p.vuela) { c.globalAlpha = 1; Ar.dibujarSol(c, p.x, p.y, Math.max(10, L.cw * 0.27) * (1 - Math.min(1, p.k) * 0.5), t, p.val); continue; }
       if (p.brazo) { c.save(); c.translate(p.x, p.y); c.rotate(p.rot); c.lineCap = 'round'; c.strokeStyle = p.col; c.lineWidth = L.u * 0.06; c.beginPath(); c.moveTo(-L.u * 0.1, 0); c.lineTo(L.u * 0.09, 0); c.stroke(); c.fillStyle = p.col; c.beginPath(); c.arc(L.u * 0.11, 0, L.u * 0.04, 0, 6.3); c.fill(); c.restore(); continue; }
       if (p.splat) { const k = 1 - a; c.fillStyle = p.col; c.beginPath(); c.ellipse(p.x, p.y, 6 + k * 12, 9 + k * 6, 0, 0, 6.3); c.fill(); continue; }
