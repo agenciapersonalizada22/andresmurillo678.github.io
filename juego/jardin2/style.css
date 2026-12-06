@@ -118,3 +118,51 @@ body.con-pantalla #avisoGiro,body.jugando #avisoGiro{display:none!important}
 body[data-dalt=prot] .prog-f,body[data-dalt=deut] .prog-f{background:linear-gradient(90deg,#4aa8ff,#ffe040)}
 @media (max-height:420px){.hud-top{min-height:40px}.hb,.hud-ch{height:34px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ================= Tema "jardin de madera" (diseno propio): calido, legible y comodo =================
+   Madera para botones y paneles, verde hoja para la accion principal, dorado para lo destacado. */
+:root{--bg:#1d1409;--bg2:#2a1d0e;--panel:rgba(48,31,16,.94);--tx:#fff6e2;--mut:#e3cfa6;--ac:#9be36a;--ok:#8be05a;--ora:#ffd34a;--r:14px;
+  --madera:linear-gradient(180deg,#c98d4e 0%,#a96c33 52%,#8c5626 100%);--veta:repeating-linear-gradient(90deg,rgba(60,30,8,.07) 0 2px,transparent 2px 11px,rgba(255,220,170,.05) 11px 12px,transparent 12px 19px)}
+body.con-pantalla #pantalla[data-t=otro]{background:radial-gradient(ellipse at 50% 0%,#3d5a22 0%,#22300f 45%,#140d06 100%)}
+body.con-pantalla #pantalla[data-t=menu]{background:linear-gradient(rgba(10,6,2,0),rgba(10,6,2,.25) 70%,rgba(10,6,2,.55))}
+.btn{background:var(--veta),var(--madera);border:3px solid #4a2a10;border-radius:12px;color:#fff8e8;font-weight:800;letter-spacing:.01em;
+  text-shadow:0 2px 0 #4a2a10,0 0 1px #4a2a10;box-shadow:inset 0 2px 0 rgba(255,232,190,.45),inset 0 -3px 0 rgba(0,0,0,.22),0 4px 0 #3a200a,0 7px 12px rgba(0,0,0,.35);
+  transition:transform .08s,box-shadow .08s,filter .15s}
+.btn:hover{filter:brightness(1.08) saturate(1.05)}
+.btn:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,232,190,.35),inset 0 -2px 0 rgba(0,0,0,.2),0 1px 0 #3a200a,0 3px 6px rgba(0,0,0,.3)}
+.btn.verde,.menu .btn.grande{background:radial-gradient(ellipse at 30% 0%,rgba(255,255,255,.28),transparent 55%),linear-gradient(180deg,#86dc58 0%,#4fae32 55%,#3a8a24 100%);border-color:#1e4d10;
+  text-shadow:0 2px 0 #1e4d10;box-shadow:inset 0 2px 0 rgba(230,255,200,.5),inset 0 -3px 0 rgba(0,0,0,.2),0 4px 0 #173d0c,0 7px 14px rgba(0,0,0,.35)}
+.btn.dest{border-color:#7a5200;box-shadow:inset 0 2px 0 rgba(255,232,190,.45),0 4px 0 #3a200a,0 0 0 3px rgba(255,211,74,.75),0 0 18px rgba(255,211,74,.45)}
+.btn.peligro{background:linear-gradient(180deg,#d4513a,#a8321f);border-color:#4a1208}
+.btn.sec,.btn.atras{background:var(--veta),linear-gradient(180deg,#9a6a3c,#7a4f28)}
+.bloque{background:var(--veta),linear-gradient(180deg,rgba(74,48,24,.95),rgba(52,33,16,.95));border:2px solid #8a5a2a;box-shadow:inset 0 1px 0 rgba(255,220,170,.18),0 4px 10px rgba(0,0,0,.3)}
+.tab{background:linear-gradient(180deg,#7a4f28,#5e3b1c);border:2px solid #3a200a;color:#fff6e2}
+.tab.on{background:linear-gradient(180deg,#9be36a,#5fb83a);color:#16300a;border-color:#1e4d10}
+.mundo{border:3px solid #3a200a;background:linear-gradient(110deg,color-mix(in srgb,var(--c) 55%,#3a2410) 0%,#3a2410 75%);box-shadow:inset 0 2px 0 rgba(255,230,190,.25),0 4px 0 #24150a,0 7px 12px rgba(0,0,0,.35)}
+.mundo .sub{color:#f0dcb2}
+.link-portal{background:rgba(40,24,10,.75);border:1px solid #8a5a2a}
+/* menu principal: logo con relieve y tablon de madera con clavos */
+.menu{gap:14px;padding-top:8px}
+.logo{position:relative;padding:4px 18px 2px}
+.logo h1{font-size:calc(2.6rem*var(--ts));font-weight:900;letter-spacing:.01em;line-height:1.02;
+  background:linear-gradient(180deg,#e8ff9a 0%,#9be36a 40%,#3f9a2c 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-stroke:2px #173d0c;filter:drop-shadow(0 4px 0 #0e2606) drop-shadow(0 0 14px rgba(155,227,106,.45));text-shadow:none}
+.logo p{color:#ffe79a;font-weight:800;letter-spacing:.32em;text-shadow:0 2px 0 #4a2a10;margin-top:4px}
+.logo p::before{content:'⚙ ';color:#ffd34a}.logo p::after{content:' ⚙';color:#ffd34a}
+.tablero{position:relative;width:100%;max-width:580px;padding:16px 16px 14px;border-radius:18px;border:4px solid #3a200a;
+  background:var(--veta),linear-gradient(180deg,#8c5a2e,#6e4320 60%,#5a3618);box-shadow:inset 0 2px 0 rgba(255,220,170,.3),inset 0 -4px 0 rgba(0,0,0,.25),0 10px 0 #24150a,0 16px 30px rgba(0,0,0,.45)}
+.tablero::before,.tablero::after{content:'';position:absolute;top:10px;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e8e2d0,#8a8478 60%,#4a463e);box-shadow:0 1px 0 rgba(0,0,0,.5)}
+.tablero::before{left:10px}.tablero::after{right:10px}
+.tablero .monedero{justify-content:center;margin:0 0 12px;padding:6px 14px;border-radius:999px;background:rgba(30,18,6,.55);border:2px solid #4a2a10;display:inline-flex}
+.tablero .botones{max-width:none}
+.menu .nota.pie{background:rgba(40,24,10,.65);border-radius:999px;padding:4px 12px;color:#ffe79a}
+@media (max-width:480px){.logo h1{font-size:calc(2rem*var(--ts))}.tablero{padding:12px 10px}}
+.logo p{white-space:nowrap}
+@media (max-width:480px){.logo p{letter-spacing:.14em;font-size:.95rem}}
+/* mapa: tarjetas de epoca con miniatura ilustrada y barra de estrellas */
+.mundo{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto auto auto;column-gap:14px;align-items:center;padding:10px}
+.mundo .mini{grid-row:1/5;width:120px;height:70px;border-radius:10px;border:3px solid #24150a;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.mundo.cerrado .mini{filter:grayscale(1) brightness(.6)}
+.barra-est{display:block;height:8px;border-radius:999px;background:rgba(0,0,0,.4);overflow:hidden;margin:3px 0}
+.barra-est i{display:block;height:100%;background:linear-gradient(90deg,#ffd34a,#ffb01a)}
+@media (max-width:480px){.mundo .mini{width:88px;height:52px}}

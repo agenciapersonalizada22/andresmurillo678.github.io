@@ -74,13 +74,48 @@ export function fondoMenu(on) {
   if (on && !mraf) { const f = (ts) => { mraf = requestAnimationFrame(f); if (mon) dibujarMenu(ts / 1000); }; mraf = requestAnimationFrame(f); }
   if (!on && mraf) { cancelAnimationFrame(mraf); mraf = 0; }
 }
+/* Escena del menu (diseno propio): jardin al atardecer con un portal del tiempo de piedra.
+   Lo fijo se pinta una vez por tamano; cada cuadro solo se anima el portal, nubes, luciernagas, plantas y zombis. */
+const ESC = { k: '', can: null };
+function escenaFija(w, hh) {
+  const can = ESC.can || document.createElement('canvas'), pr = Math.min(devicePixelRatio || 1, 1.5);
+  can.width = Math.round(w * pr); can.height = Math.round(hh * pr); const g = can.getContext('2d'); g.setTransform(pr, 0, 0, pr, 0, 0);
+  const cielo = g.createLinearGradient(0, 0, 0, hh * 0.75); cielo.addColorStop(0, '#2b2556'); cielo.addColorStop(0.45, '#a8507a'); cielo.addColorStop(0.75, '#f29a5a'); cielo.addColorStop(1, '#ffd28a');
+  g.fillStyle = cielo; g.fillRect(0, 0, w, hh);
+  const sol = g.createRadialGradient(w * 0.5, hh * 0.62, 4, w * 0.5, hh * 0.62, hh * 0.35); sol.addColorStop(0, 'rgba(255,240,180,.95)'); sol.addColorStop(0.25, 'rgba(255,200,120,.55)'); sol.addColorStop(1, 'rgba(255,170,90,0)'); g.fillStyle = sol; g.fillRect(0, 0, w, hh);
+  const colina = (y, amp, col, fase) => { g.beginPath(); g.moveTo(0, hh); for (let x = 0; x <= w + 10; x += 10) g.lineTo(x, y + Math.sin(x / w * 6 + fase) * amp + Math.sin(x / w * 13 + fase * 2) * amp * 0.4); g.lineTo(w, hh); g.closePath(); g.fillStyle = col; g.fill(); };
+  colina(hh * 0.6, hh * 0.03, '#6a4a7a', 1); colina(hh * 0.66, hh * 0.035, '#4a5a4a', 2.4);
+  for (let x = -20; x < w + 40; x += 34 + (x * 7 % 13)) { const r = 18 + (x * 13 % 17); g.fillStyle = '#2f4a2a'; g.beginPath(); g.arc(x, hh * 0.7 - r * 0.4, r, 0, 6.3); g.fill(); }
+  const cesped = g.createLinearGradient(0, hh * 0.7, 0, hh); cesped.addColorStop(0, '#5a9a34'); cesped.addColorStop(1, '#2f5f1c'); g.fillStyle = cesped; g.fillRect(0, hh * 0.72, w, hh * 0.28);
+  for (let k = 0; k < 7; k++) { g.fillStyle = k % 2 ? 'rgba(255,255,255,.04)' : 'rgba(0,0,0,.05)'; g.fillRect(0, hh * 0.72 + k * hh * 0.04, w, hh * 0.04); }
+  const yv = hh * 0.72; g.fillStyle = '#c9a874'; g.fillRect(0, yv - 26, w, 5); g.fillRect(0, yv - 14, w, 5);
+  for (let x = 4; x < w; x += 16) { g.beginPath(); g.moveTo(x, yv); g.lineTo(x, yv - 30); g.lineTo(x + 5, yv - 35); g.lineTo(x + 10, yv - 30); g.lineTo(x + 10, yv); g.closePath(); g.fillStyle = '#e8d3a8'; g.fill(); g.strokeStyle = '#8a6a3a'; g.lineWidth = 1; g.stroke(); }
+  // arco de piedra del portal
+  const horiz = w > hh * 1.2, cx = horiz ? w * 0.86 : w * 0.5, cy = horiz ? hh * 0.5 : hh * 0.6, R = Math.min(w, hh) * (horiz ? 0.17 : 0.2);
+  for (let k = 0; k < 13; k++) { const a = Math.PI + k * Math.PI / 12, x = cx + Math.cos(a) * R * 1.12, y = cy + Math.sin(a) * R * 1.12; g.save(); g.translate(x, y); g.rotate(a + Math.PI / 2); g.fillStyle = k % 2 ? '#8a8a96' : '#9a9aa6'; g.strokeStyle = '#3a3a46'; g.lineWidth = 2; g.beginPath(); if (g.roundRect) g.roundRect(-R * 0.16, -R * 0.12, R * 0.32, R * 0.24, 4); else g.rect(-R * 0.16, -R * 0.12, R * 0.32, R * 0.24); g.fill(); g.stroke(); g.restore(); }
+  for (const sx of [-1, 1]) { g.fillStyle = '#8a8a96'; g.strokeStyle = '#3a3a46'; g.lineWidth = 2; g.fillRect(cx + sx * R * 1.12 - R * 0.16, cy, R * 0.32, yv - cy); g.strokeRect(cx + sx * R * 1.12 - R * 0.16, cy, R * 0.32, yv - cy); for (let y = cy + R * 0.25; y < yv; y += R * 0.25) { g.beginPath(); g.moveTo(cx + sx * R * 1.12 - R * 0.16, y); g.lineTo(cx + sx * R * 1.12 + R * 0.16, y); g.stroke(); } }
+  ESC.can = can; ESC.R = R; ESC.cx = cx; ESC.cy = cy; ESC.yv = yv;
+}
 function dibujarMenu(T) {
   const w = innerWidth, hh = innerHeight, pr = Math.min(devicePixelRatio || 1, 1.5); if (mcv.width !== Math.round(w * pr)) { mcv.width = Math.round(w * pr); mcv.height = Math.round(hh * pr); mcv.style.width = w + 'px'; mcv.style.height = hh + 'px'; }
-  const g = mcv.getContext('2d'); g.setTransform(pr, 0, 0, pr, 0, 0); const m = Math.floor(T / 14) % MUNDOS.length; Ar.fondoMundo(g, m, w, hh, T, AJ.accesibilidad.reducir);
-  const t = Math.min(w / 9, hh / 6), base = hh * 0.86; g.fillStyle = 'rgba(0,0,0,0.12)'; g.fillRect(0, base - t * 0.9, w, t);
+  const g = mcv.getContext('2d'); g.setTransform(pr, 0, 0, pr, 0, 0);
+  const k = w + 'x' + hh; if (ESC.k !== k) { escenaFija(w, hh); ESC.k = k; }
+  g.drawImage(ESC.can, 0, 0, w, hh);
+  const red = AJ.accesibilidad.reducir, tt = red ? 0 : T;
+  for (let i = 0; i < 4; i++) { const x = ((i * 290 + tt * 9) % (w + 260)) - 130, y = hh * (0.12 + (i % 2) * 0.1); g.fillStyle = 'rgba(255,220,230,.5)'; g.beginPath(); g.ellipse(x, y, 60, 14, 0, 0, 6.3); g.ellipse(x + 34, y - 6, 36, 12, 0, 0, 6.3); g.fill(); }
+  // portal: espiral con anillos de reloj que giran en sentidos opuestos
+  const { cx, cy, R } = ESC; g.save(); g.beginPath(); g.ellipse(cx, cy + R * 0.25, R, R * 1.25, 0, 0, 6.3); g.clip();
+  const pg = g.createRadialGradient(cx, cy + R * 0.2, 2, cx, cy + R * 0.2, R * 1.2); pg.addColorStop(0, '#fff7c8'); pg.addColorStop(0.35, '#7de0d0'); pg.addColorStop(0.75, '#3a5ab0'); pg.addColorStop(1, '#1a1a4a'); g.fillStyle = pg; g.fillRect(cx - R * 1.2, cy - R * 1.2, R * 2.4, R * 2.8);
+  for (let a = 0; a < 3; a++) { g.save(); g.translate(cx, cy + R * 0.2); g.rotate((a % 2 ? -1 : 1) * tt * (0.4 + a * 0.25)); g.strokeStyle = `rgba(255,255,255,${0.35 - a * 0.08})`; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, R * (0.35 + a * 0.22), 0, 6.3); g.stroke(); for (let q = 0; q < 12; q++) { g.rotate(Math.PI / 6); g.fillStyle = 'rgba(255,240,200,.7)'; g.fillRect(R * (0.35 + a * 0.22) - 2, -1.5, q % 3 ? 5 : 10, 3); } g.restore(); }
+  g.save(); g.translate(cx, cy + R * 0.2); g.strokeStyle = '#ffe79a'; g.lineWidth = 4; g.lineCap = 'round'; g.rotate(tt * 0.6); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -R * 0.45); g.stroke(); g.rotate(tt * 0.05 - tt * 0.6); g.lineWidth = 5; g.beginPath(); g.moveTo(0, 0); g.lineTo(R * 0.3, 0); g.stroke(); g.restore();
+  g.restore();
+  for (let i = 0; i < 14; i++) { const a = i * 2.4 + tt * 0.3, rr = R * (1.25 + 0.15 * Math.sin(tt + i)), x = cx + Math.cos(a) * rr, y = cy + R * 0.2 + Math.sin(a) * rr * 0.9; g.fillStyle = `rgba(255,240,170,${0.4 + 0.4 * Math.sin(tt * 3 + i)})`; g.beginPath(); g.arc(x, y, 2.2, 0, 6.3); g.fill(); }
+  // plantas a la izquierda y zombis que salen del portal
+  const t = Math.min(w / 9, hh / 6), base = hh * 0.9;
   const pl = ['chispera', 'brote', 'roble', 'cometa', 'faro', 'cepo'];
-  pl.forEach((id, i) => Ar.dibujarPlanta(g, id, (0.08 + i * 0.15) * w, base, t * 1.2, T + i, { hp: 1 }));
-  const zs = MUNDO_ZOMBIS(m); for (let i = 0; i < 3 && zs.length; i++) { const x = (((T * 28 + i * 330) % (w + 300)) - 100); const k = zs[i % zs.length]; Ar.dibujarZombi(g, { tipo: k, id: i + 3, estado: 'anda', x: 5, tm: 0, edad: 0, arm: null }, w - x, base + 4, t * 1.2, T, {}); }
+  pl.forEach((id, i) => { if ((0.06 + i * 0.075) * w < cx - R * 1.3) Ar.dibujarPlanta(g, id, (0.06 + i * 0.075) * w, base - (i % 2) * t * 0.25, t * 1.1, T + i, { hp: 1 }); });
+  const m = Math.floor(T / 14) % MUNDOS.length, zs = MUNDO_ZOMBIS(m);
+  for (let i = 0; i < 2 && zs.length; i++) { const x = cx + ((tt * 22 + i * 260) % (w - cx + 120)); Ar.dibujarZombi(g, { tipo: zs[i % zs.length], id: i + 3, estado: 'anda', x: 5, tm: 0, edad: 0, arm: null }, x, base + 4 - i * t * 0.2, t * 1.1, T, {}); }
 }
 
 /* ---------- menu principal ---------- */
@@ -89,7 +124,7 @@ export function menuPrincipal() {
   const par = leerPartida(); const dia = diaDe(), ev = EVENTOS[dia % EVENTOS.length], hechoHoy = PR.diario.dia === dia && PR.diario.hecho;
   const el = h('div', { cls: 'menu' }, [
     h('div', { cls: 'logo' }, [h('h1', { txt: 'Jardín Zombi 2' }), h('p', { txt: 'Viaje en el Tiempo' })]),
-    h('div', { cls: 'monedero grande' }, [h('span', { txt: '🪙 ' + fmt(PR.monedas) }), h('span', { txt: '💎 ' + fmt(PR.gemas) }), h('span', { txt: '⭐ ' + estrellasTotal() })]),
+    h('div', { cls: 'tablero' }, [h('div', { cls: 'monedero grande' }, [h('span', { txt: '🪙 ' + fmt(PR.monedas) }), h('span', { txt: '💎 ' + fmt(PR.gemas) }), h('span', { txt: '⭐ ' + estrellasTotal() })]),
     h('div', { cls: 'botones' }, [
       ...(par && par.valida ? [btn('▶ Continuar: ' + (par.nombre || 'partida'), () => App.continuar(), 'grande verde')] : []),
       btn('🗺 Aventura en el tiempo', () => mostrar(mapa), 'grande'),
@@ -98,11 +133,19 @@ export function menuPrincipal() {
       btn('🛒 Tienda', () => mostrar(() => App.ui2.tienda())), btn('📖 Almanaque', () => mostrar(() => App.ui2.almanaque())),
       btn('🎯 Misiones', () => mostrar(() => App.ui2.misiones())), btn('🪅 Colecciones y piñatas', () => mostrar(() => App.ui2.colecciones())),
       btn('🏆 Logros y ranking', () => mostrar(() => App.ui2.ranking())), btn('⚙ Ajustes', () => mostrar(() => App.ajustes())), btn('❓ Cómo jugar', () => mostrar(ayuda)),
-    ]),
+    ])]),
     h('p', { cls: 'nota pie', txt: `Evento de hoy: ${ev.n}.` }),
     h('a', { cls: 'link-portal', href: '../', 'data-f': 1, txt: '← Volver al portal' }),
   ]);
   return el;
+}
+
+/* miniatura ilustrada de cada epoca para el mapa (se pinta una vez) */
+const MINIS = {};
+function miniMundo(m) {
+  const c = h('canvas', { cls: 'mini', width: 240, height: 140, 'aria-hidden': 'true' });
+  if (MINIS[m]) c.getContext('2d').drawImage(MINIS[m], 0, 0); else { const g = c.getContext('2d'); try { Ar.fondoMundo(g, m, 240, 140, 0, true); const zs = MUNDO_ZOMBIS(m); g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, 112, 240, 28); Ar.dibujarPlanta(g, ['chispera', 'brote', 'roble'][m % 3], 52, 128, 70, 1, { hp: 1 }); if (zs.length) Ar.dibujarZombi(g, { tipo: zs[0], id: m + 1, estado: 'anda', x: 5, tm: 0, edad: 0, arm: null }, 175, 130, 72, 0.6, {}); } catch (e) { g.fillStyle = MUNDOS[m].col || '#5a8a3a'; g.fillRect(0, 0, 240, 140); } MINIS[m] = c; }
+  return c;
 }
 
 /* ---------- mapa del tiempo ---------- */
@@ -113,7 +156,7 @@ export function mapa() {
     const abierto = mundoAbierto(m), est = estrellasMundo(m), hh = hechosMundo(m), ok = !!PR.llaves[m];
     const falta = []; if (m > 0 && !PR.llaves[m - 1]) falta.push('🔑 llave del mundo anterior'); if (estrellasTotal() < W.estrellas) falta.push(`⭐ ${W.estrellas} estrellas`);
     g.appendChild(h('button', { type: 'button', cls: 'mundo' + (abierto ? '' : ' cerrado') + (ok ? ' hecho' : ''), 'data-f': 1, style: `--c:${W.col}`, 'aria-label': W.n, on: { click: () => { S.sfx('clic'); if (!abierto) { toast('Para entrar: ' + falta.join(' y ')); return; } mostrar(() => niveles(m)); } } }, [
-      h('b', { txt: `${m + 1}. ${W.n}` }), h('span', { cls: 'sub', txt: W.mecN }), h('span', { cls: 'est', txt: abierto ? `${hh}/${NIV_POR_MUNDO} niveles · ⭐ ${est}/${NIV_POR_MUNDO * 3} ${ok ? '🔑' : ''}` : '🔒 ' + falta.join(' · ') }),
+      miniMundo(m), h('b', { txt: `${m + 1}. ${W.n}` }), h('span', { cls: 'sub', txt: W.mecN }), h('span', { cls: 'barra-est' }, [h('i', { style: `width:${Math.round(100 * est / (NIV_POR_MUNDO * 3))}%` })]), h('span', { cls: 'est', txt: abierto ? `${hh}/${NIV_POR_MUNDO} niveles · ⭐ ${est}/${NIV_POR_MUNDO * 3} ${ok ? '🔑' : ''}` : '🔒 ' + falta.join(' · ') }),
     ]));
   });
   el.appendChild(g); return el;
