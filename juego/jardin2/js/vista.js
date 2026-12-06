@@ -101,13 +101,13 @@ export class Vista {
     g.setTransform(this.pr, 0, 0, this.pr, 0, 0);
     let sx = 0, sy = 0; if (this.sacudir > 0 && !aj.accesibilidad.reducir) { sx = (Math.random() - 0.5) * this.sacudir * 14; sy = (Math.random() - 0.5) * this.sacudir * 14; } this.sacudir = Math.max(0, this.sacudir - dt);
     g.save(); g.translate(sx, sy);
-    Ar.fondoMundo(g, s.niv.mundo, this.W, this.H, T, aj.accesibilidad.reducir);
     const m = s.niv.mundo;
-    // casillas
-    for (let r = 0; r < FILAS; r++) for (let c = 0; c < COLS; c++) Ar.dibujarCasilla(g, m, r, c, L.ox + c * t, L.oy + r * t, t, t, s.cel[idx(r, c)], T);
-    g.strokeStyle = 'rgba(0,0,0,0.18)'; g.lineWidth = 2; g.strokeRect(L.ox, L.oy, L.w, L.h);
+    // escena fija (cielo, paisaje, suelo y casillas) en una sola copia; encima, lo animado y los terrenos especiales
+    g.drawImage(Ar.escenaCampo(m, this.W, this.H, L, this.pr, s.cel), 0, 0, this.W, this.H);
+    Ar.animarCampo(g, m, this.W, this.H, L, T, aj.accesibilidad.reducir);
+    for (let r = 0; r < FILAS; r++) for (let c = 0; c < COLS; c++) { const cel = s.cel[idx(r, c)]; if (cel && (cel.ter || cel.osc > 0)) Ar.dibujarCasilla(g, m, r, c, L.ox + c * t, L.oy + r * t, t, t, cel, T, { sinBase: true }); }
     // carriles en peligro
-    for (let r = 0; r < FILAS; r++) { let pel = false; for (const z of s.zombis) if (z.r === r && z.estado !== 'muere' && z.x < 2.4 && z.x > -0.3) { pel = true; break; } if (pel) { g.fillStyle = `rgba(255,40,40,${0.12 + 0.1 * Math.sin(T * 9)})`; g.fillRect(L.ox, L.oy + r * t, t * 1.2, t); } if (s.pulso[r] > 0) { g.save(); g.translate(L.ox - t * 0.1, L.oy + (r + 0.65) * t); g.scale(t * 0.5, t * 0.5); g.fillStyle = '#ffd94a'; g.strokeStyle = '#7a5a00'; g.lineWidth = 0.08; g.beginPath(); g.arc(0, 0, 0.35, 0, TAU); g.fill(); g.stroke(); g.fillStyle = '#7a5a00'; g.fillRect(-0.12, -0.04, 0.24, 0.08); if (s.pulso[r] > 1) { g.fillStyle = '#fff'; g.font = 'bold 0.4px sans-serif'; g.fillText('2', 0.2, -0.3); } g.restore(); } }
+    for (let r = 0; r < FILAS; r++) { let pel = false; for (const z of s.zombis) if (z.r === r && z.estado !== 'muere' && z.x < 2.4 && z.x > -0.3) { pel = true; break; } if (pel) { g.fillStyle = `rgba(255,40,40,${0.12 + 0.1 * Math.sin(T * 9)})`; g.fillRect(L.ox, L.oy + r * t, t * 1.2, t); } if (s.pulso[r] > 0) { Ar.dibujarPulso(g, L.ox - t * 0.08, L.oy + (r + 0.62) * t, t * 0.62, T + r * 0.7, s.pulso[r]); } }
     // sombras de aviso: pistas y vagonetas
     for (const a of s.mec.avisos) { if (a.nave) { const x = L.ox + a.c * t, y = L.oy + a.r * t; g.fillStyle = `rgba(255,80,80,${0.25 + 0.2 * Math.sin(T * 10)})`; g.fillRect(x, y, t, t); g.strokeStyle = '#f66'; g.lineWidth = 2; g.strokeRect(x + 3, y + 3, t - 6, t - 6); } else { g.fillStyle = `rgba(255,180,40,${0.2 + 0.15 * Math.sin(T * 12)})`; g.fillRect(L.ox, L.oy + a.r * t, L.w, t); g.fillStyle = '#fc4'; g.font = `bold ${t * 0.5}px sans-serif`; g.textAlign = 'center'; g.fillText('⚠', L.ox + L.w - t * 0.5, L.oy + (a.r + 0.7) * t); } }
     // seleccion y cursor

@@ -24,7 +24,10 @@ export function iniciarPartida(cfg, op, hooks) {
   const bPausa = h('button', { type: 'button', cls: 'hb', 'data-f': 1, 'aria-label': 'Pausa', txt: '⏸', on: { click: () => hooks.alPausa && hooks.alPausa() } });
   const elCh = h('div', { cls: 'hud-ch', title: 'Chispas', 'aria-label': 'Chispas' }, [h('span', { cls: 'ic', txt: '☀' }), h('b', { id: 'vCh', txt: '0' })]);
   const pips = [0, 1, 2].map(() => h('i', { cls: 'pip' })), bEn = h('button', { type: 'button', cls: 'hb en', 'data-f': 1, 'aria-label': 'Energía Verde: toca y luego elige una planta', title: 'Energía Verde' }, [h('span', { cls: 'ic', txt: '⚡' }), ...pips]);
-  const barra = h('div', { cls: 'prog', 'aria-label': 'Progreso' }, [h('div', { cls: 'prog-f' })]), progF = barra.firstChild;
+  /* barra de progreso con banderas en cada oleada grande y una cabeza de zombi que avanza */
+  const banderas = []; { let n = 0; [...niv.olas].sort((a, b) => a.t - b.t).forEach((o) => { if (o.aviso && n > 0) banderas.push(n); if (o.z) n++; }); }
+  const cabeza = h('i', { cls: 'prog-cab', 'aria-hidden': 'true' });
+  const barra = h('div', { cls: 'prog', role: 'progressbar', 'aria-label': 'Progreso de la oleada', 'aria-valuemin': '0', 'aria-valuemax': '100' }, [h('div', { cls: 'prog-f' }), ...banderas.map((n) => h('i', { cls: 'prog-b', 'aria-hidden': 'true', style: `left:${Math.min(97, n / Math.max(1, niv.olas.filter((o) => o.z).length) * 100)}%` })), cabeza]), progF = barra.firstChild;
   const nombre = h('div', { cls: 'hud-n', txt: niv.nombre });
   const bVel = h('button', { type: 'button', cls: 'hb', 'data-f': 1, 'aria-label': 'Velocidad', txt: '×' + vel, on: { click: () => { vel = VELS[(VELS.indexOf(vel) + 1) % VELS.length]; AJ.juego.vel = vel; bVel.textContent = '×' + vel; } } });
   const bPista = h('button', { type: 'button', cls: 'hb', 'data-f': 1, 'aria-label': 'Pista de estrategia', txt: '💡', on: { click: () => mostrarPista() } });
@@ -187,10 +190,10 @@ export function iniciarPartida(cfg, op, hooks) {
     $('#vCh', raiz).textContent = fmt(s.ch); elCh.classList.toggle('vacio', cinta);
     pips.forEach((p, i) => p.classList.toggle('on', i < s.en)); bEn.classList.toggle('lista', s.en > 0);
     const vivos = s.zombis.filter((z) => z.estado !== 'muere').length, pend = s.olas.filter((o) => o.z).length, hecho = 1 - (pend + vivos) / Math.max(nTotal, pend + vivos);
-    progF.style.width = Math.max(0, Math.min(100, hecho * 100)) + '%'; barra.classList.toggle('jefe', niv.tipo === 'jefe');
+    const pc = Math.max(0, Math.min(100, hecho * 100)); progF.style.width = pc + '%'; cabeza.style.left = pc + '%'; barra.setAttribute('aria-valuenow', String(Math.round(pc))); barra.querySelectorAll('.prog-b').forEach((b) => b.classList.toggle('alc', parseFloat(b.style.left) <= pc + 0.5)); barra.classList.toggle('jefe', niv.tipo === 'jefe');
     s.cartas.forEach((k, i) => { const c = cartas[i]; if (!c) return; const rest = M.cartaLista(s, i), ok = cinta || (s.ch >= k.coste && rest <= 0); c.cd.style.height = cinta ? '0%' : Math.min(100, rest / (P[k.id].rec * s.recM) * 100) + '%'; c.el.classList.toggle('no', !ok); });
     if (poderesOk) pods.forEach((b, i) => { const def = PODERES[i]; b.lastChild.textContent = PR.poderes.libres > 0 ? '×' + PR.poderes.libres : def.coste + '$'; b.classList.toggle('no', PR.poderes.libres <= 0 && PR.monedas < def.coste); });
-    avisoT -= dt; if (avisoT <= 0 && avisoQ.length) { const q = avisoQ.shift(); elBanner.textContent = q.txt; elBanner.style.color = q.col || ''; elBanner.classList.add('on'); avisoT = 2.1; if (!avisoQ.length) setTimeout(() => { if (avisoT <= 0.2) elBanner.classList.remove('on'); }, 2000); }
+    avisoT -= dt; if (avisoT <= 0 && avisoQ.length) { const q = avisoQ.shift(); elBanner.textContent = q.txt; elBanner.style.color = q.col || ''; elBanner.classList.toggle('largo', q.txt.length > 38); elBanner.classList.toggle('quieto', !!AJ.accesibilidad.reducir); elBanner.classList.remove('on'); void elBanner.offsetWidth; elBanner.classList.add('on'); avisoT = 2.1; if (!avisoQ.length) setTimeout(() => { if (avisoT <= 0.2) elBanner.classList.remove('on'); }, 2000); }
     else if (avisoT <= 0 && !avisoQ.length) elBanner.classList.remove('on');
     tutPaso1();
   }
