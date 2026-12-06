@@ -220,7 +220,7 @@ export function iniciarPartida(canvas, cfg, hooks) {
       if (s.fin && !antes) { finT = 0; sfx(s.fin === 'victoria' || s.fin === 'plantas' ? 'victoria' : 'derrota'); aviso(s.fin === 'victoria' ? '¡Nivel superado!' : s.fin === 'plantas' ? '¡Ganan las plantas!' : s.fin === 'zombis' ? '¡Ganan los zombis!' : '¡Los zombis se comieron tu cerebro!', s.fin === 'derrota' || s.fin === 'zombis' ? '#ff5a4a' : '#7dff7d', 4); vib(s.fin === 'derrota' ? 500 : 200); }
     } else procesar();
     if (s.fin && !acabo) { finT += dt; if (finT > (s.fin === 'derrota' ? 2.6 : 2.2)) { acabo = true; hooks.fin && hooks.fin(resultado()); } }
-    for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; if (p.vuela) { p.k += dt / 0.5; const e = 1 - Math.pow(1 - Math.min(1, p.k), 3), tx = L.sun.x + 20, ty = L.sun.y + L.sun.h / 2; p.x = p.x0 + (tx - p.x0) * e; p.y = p.y0 + (ty - p.y0) * e - Math.sin(Math.min(1, p.k) * Math.PI) * 40; if (p.k >= 1) { solVis += p.val; solBump = 0.22; parts.splice(i, 1); } continue; } p.vida -= dt; if (p.vida <= 0) { parts.splice(i, 1); continue; } p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.g * dt; }
+    for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; if (p.vuela) { p.k += dt / 0.5; const e = 1 - Math.pow(1 - Math.min(1, p.k), 3), tx = L.sun.x + 20, ty = L.sun.y + L.sun.h / 2; p.x = p.x0 + (tx - p.x0) * e; p.y = p.y0 + (ty - p.y0) * e - Math.sin(Math.min(1, p.k) * Math.PI) * 40; if (p.k >= 1) { solVis += p.val; solBump = 0.22; parts.splice(i, 1); } continue; } p.vida -= dt; if (p.vida <= 0) { parts.splice(i, 1); continue; } p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.g * dt; if (p.brazo) { p.rot += p.vr * dt; if (p.y > p.suelo) { p.y = p.suelo; p.vy *= -0.35; p.vx *= 0.6; p.vr *= 0.5; } } }
     for (const k in flash) { flash[k] -= dt; if (flash[k] <= 0) delete flash[k]; }
     for (const k in listoFx) { listoFx[k] -= dt; if (listoFx[k] <= 0) delete listoFx[k]; }
     { const vuelan = parts.reduce((a, p) => a + (p.vuela ? p.val : 0), 0), meta = s.sol - vuelan; solVis += (meta - solVis) * Math.min(1, dt * 14); if (Math.abs(meta - solVis) < 0.5) solVis = meta; solBump = Math.max(0, solBump - dt); }
@@ -321,7 +321,8 @@ export function iniciarPartida(canvas, cfg, hooks) {
     for (let r = 0; r < FILAS; r++) {
       for (let q = 0; q < COLS; q++) { const cel = s.celdas[M.idx(r, q)], p = cel.p; if (p) { const X = px(q + 0.5), Y = py(r + 0.92); Ar.dibujarPlanta(c, p.id, X, Y, L.u, t, { ataque: p.ataque, hp: p.hp / p.hpMax, fuse: P[p.id].fuse ? p.fuse : null, arma: p.arma, mastica: p.mastica, preso: p.preso, dorm: p.dorm, ph: p.pid * 0.37, edad: p.t }); } if (cel.esc) Ar.dibujarEscudo(c, px(q + 0.5), py(r + 0.92), L.u, t, cel.esc.hp / cel.esc.hpMax); }
       const zs = s.zombis.filter((z) => (z.filas ? r === 2 : z.r === r)).sort((a, b) => b.x - a.x);
-      for (const z of zs) { if (!M.visibleEn(s, z.r, z.x) && !z.hip) continue; const pp = posZ(z); z.flash = flash[z.id] || 0; Ar.dibujarZombi(c, z, pp.x, pp.y, L.u, t, {}); if (z.hp < z.hpMax && z.estado !== 'muere' && !Z[z.tipo].jefe && z.hp > 0) { } }
+      for (const z of zs) { if (!M.visibleEn(s, z.r, z.x) && !z.hip) continue; const pp = posZ(z);
+        if (!z._sinBrazo && z.hp < z.hpMax * 0.5 && z.estado !== 'muere' && !['perrillo', 'pulidora', 'honda', 'moho'].includes(z.tipo) && !Z[z.tipo].grande) { z._sinBrazo = true; if (!Ar.A.reducir) parts.push({ brazo: 1, x: pp.x - L.u * 0.25 * (z.dir || -1) * -1, y: pp.y - L.u * 0.62, vx: (z.dir === 1 ? -1 : 1) * 40, vy: -120, g: 520, rot: 0, vr: 9, suelo: pp.y - 4, vida: 1.4, v0: 1.4, col: (z.tipo === 'corredor' || z.tipo === 'vallista' || z.tipo === 'pertiguista' || z.tipo === 'enano') ? '#9aae88' : '#93a585' }); } z.flash = flash[z.id] || 0; Ar.dibujarZombi(c, z, pp.x, pp.y, L.u, t, {}); if (z.hp < z.hpMax && z.estado !== 'muere' && !Z[z.tipo].jefe && z.hp > 0) { } }
       for (const b of s.bolas) if (b.r === r) Ar.dibujarBola(c, b, px(b.x), py(r + 0.95), L.u, t);
     }
     // proyectiles
@@ -348,6 +349,7 @@ export function iniciarPartida(canvas, cfg, hooks) {
     for (const p of parts) {
       const a = Math.max(0, Math.min(1, p.vida / p.v0)); c.globalAlpha = a;
       if (p.vuela) { c.globalAlpha = 1; Ar.dibujarSol(c, p.x, p.y, Math.max(10, L.cw * 0.27) * (1 - Math.min(1, p.k) * 0.5), t, p.val); continue; }
+      if (p.brazo) { c.save(); c.translate(p.x, p.y); c.rotate(p.rot); c.lineCap = 'round'; c.strokeStyle = p.col; c.lineWidth = L.u * 0.06; c.beginPath(); c.moveTo(-L.u * 0.1, 0); c.lineTo(L.u * 0.09, 0); c.stroke(); c.fillStyle = p.col; c.beginPath(); c.arc(L.u * 0.11, 0, L.u * 0.04, 0, 6.3); c.fill(); c.restore(); continue; }
       if (p.splat) { const k = 1 - a; c.fillStyle = p.col; c.beginPath(); c.ellipse(p.x, p.y, 6 + k * 12, 9 + k * 6, 0, 0, 6.3); c.fill(); continue; }
       if (p.txt) txt(p.txt, p.x, p.y, 18, p.col, 'center', '#000'); else if (p.anillo) { c.strokeStyle = p.col; c.lineWidth = 5 * a; c.beginPath(); c.arc(p.x, p.y, p.anillo * (1 - a), 0, 6.3); c.stroke(); } else { c.fillStyle = p.col; c.beginPath(); c.arc(p.x, p.y, p.r * (0.5 + a), 0, 6.3); c.fill(); }
     }
