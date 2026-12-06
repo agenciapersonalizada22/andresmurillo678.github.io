@@ -279,70 +279,114 @@ export function dibujarBase(c, id, x, y, u, t) { c.save(); c.translate(x, y); c.
 
 /* ---------- zombis ---------- */
 const V = {
-  paseante: { piel: '#9fc98a', cam: '#6d7fb0', pan: '#575a6e' },
-  baliza: { piel: '#9fc98a', cam: '#7a6fb0', pan: '#575a6e', acc: 'cono' },
-  cubero: { piel: '#a2c78c', cam: '#6d8a6d', pan: '#555', acc: 'cubo' },
-  reja: { piel: '#9fc98a', cam: '#9a7a5a', pan: '#4d4d5e', acc: 'reja' },
-  corredor: { piel: '#a8d08c', cam: '#e8a03a', pan: '#2a3a7a', acc: 'banda', corre: 1 },
-  pertiguista: { piel: '#a8d08c', cam: '#e8e8e8', pan: '#2a6a9a', acc: 'pertiga', corre: 1 },
-  vallista: { piel: '#a0c88a', cam: '#e84a4a', pan: '#2a2a2a', acc: 'banda', corre: 1 },
+  paseante: { piel: '#93a585', cam: '#5d6b7a', pan: '#4a4438', cuello: '#c8c0a8', pelo: '#3a342c' },
+  baliza: { piel: '#94a688', cam: '#c6cf3a', pan: '#3a4250', cuello: '#8a8f2a', acc: 'cono' },
+  cubero: { piel: '#98a78a', cam: '#d6d1c2', pan: '#cfc8b6', cuello: '#b8b09a', acc: 'cubo' },
+  reja: { piel: '#92a484', cam: '#7a4a3a', pan: '#3f3a46', cuello: '#5a3328', acc: 'reja' },
+  corredor: { piel: '#9aae88', cam: '#2f6db0', pan: '#1f2a44', cuello: '#e8e8e8', acc: 'banda', corre: 1 },
+  pertiguista: { piel: '#9aae88', cam: '#e6e2d8', pan: '#2a5a8a', cuello: '#2a5a8a', acc: 'pertiga', corre: 1 },
+  vallista: { piel: '#96a986', cam: '#b8323a', pan: '#26262c', cuello: '#f0f0f0', acc: 'banda', corre: 1 },
   rumbero: { piel: '#a9c99a', cam: '#e8449a', pan: '#4a2a7a', acc: 'afro', esc: 1.05 },
-  coro: { piel: '#a9c99a', cam: '#c8449a', pan: '#4a2a7a', acc: 'afro2' },
+  coro: { piel: '#a0ad92', cam: '#9a3a7a', pan: '#3a2a5a', cuello: '#e8d0e0', acc: 'afro2' },
   topo: { piel: '#b0a07a', cam: '#c9a03a', pan: '#6a5a3a', acc: 'minero' },
-  globero: { piel: '#a2c78c', cam: '#cf4a6a', pan: '#575a6e', acc: 'globo' },
+  globero: { piel: '#96a888', cam: '#cf4a6a', pan: '#575a6e', acc: 'globo' },
   coloso: { piel: '#86b87a', cam: '#5a4a8a', pan: '#3a3a4a', esc: 1.65 },
-  honda: { piel: '#9fc98a', cam: '#8a5a2a', pan: '#444', acc: 'honda' },
+  honda: { piel: '#93a585', cam: '#8a5a2a', pan: '#444', acc: 'honda' },
   nadador: { piel: '#7fc9b0', cam: '#2a8aa8', pan: '#1a5a78', acc: 'gafas' },
-  flotador: { piel: '#9fc98a', cam: '#e8d84a', pan: '#2a7a9a', acc: 'aro' },
-  pulidora: { piel: '#9fc98a', cam: '#aacbe8', pan: '#444', acc: 'pulidora' },
-  lector: { piel: '#a2c78c', cam: '#7a7a8a', pan: '#444', acc: 'diario' },
+  flotador: { piel: '#93a585', cam: '#e8d84a', pan: '#2a7a9a', acc: 'aro' },
+  pulidora: { piel: '#93a585', cam: '#aacbe8', pan: '#444', acc: 'pulidora' },
+  lector: { piel: '#96a888', cam: '#7a7a8a', pan: '#444', acc: 'diario' },
   perrillo: { piel: '#c9a070', cam: '#9a7a4a', pan: '#6a4a2a', acc: 'perro' },
   gargola: { piel: '#9aa0aa', cam: '#808690', pan: '#606670', acc: 'alas' },
-  paracaidas: { piel: '#9fc98a', cam: '#e86a2a', pan: '#444', acc: 'paracaidas' },
-  armadura: { piel: '#9fc98a', cam: '#aab4c0', pan: '#7a8490', acc: 'armadura', esc: 1.15 },
+  paracaidas: { piel: '#93a585', cam: '#e86a2a', pan: '#444', acc: 'paracaidas' },
+  armadura: { piel: '#93a585', cam: '#aab4c0', pan: '#7a8490', acc: 'armadura', esc: 1.15 },
   espectro: { piel: '#cfe6ee', cam: '#b8d4e0', pan: '#9ab8c8', acc: 'espectro' },
   yeti: { piel: '#f2f6fa', cam: '#e0e8f0', pan: '#d0dae6', acc: 'yeti', esc: 1.25 },
-  tambor: { piel: '#a2c78c', cam: '#d9a441', pan: '#444', acc: 'tambor' },
-  pocero: { piel: '#a2c78c', cam: '#6a8a4a', pan: '#444', acc: 'barril' },
-  escalero: { piel: '#a2c78c', cam: '#8a6a3a', pan: '#444', acc: 'escalera' },
-  enano: { piel: '#a8d08c', cam: '#6a8ae8', pan: '#444', esc: 0.62 },
+  tambor: { piel: '#96a888', cam: '#d9a441', pan: '#444', acc: 'tambor' },
+  pocero: { piel: '#96a888', cam: '#6a8a4a', pan: '#444', acc: 'barril' },
+  escalero: { piel: '#96a888', cam: '#8a6a3a', pan: '#444', acc: 'escalera' },
+  enano: { piel: '#9aae88', cam: '#4a6aa8', pan: '#3a3a44', cuello: '#d0d0d0', esc: 0.62 },
   capataz: { piel: '#7fb072', cam: '#d9822a', pan: '#3a3a4a', acc: 'cascoG', esc: 1.8 },
   moho: { piel: '#7fb072', cam: '#8a4a9a', pan: '#444', acc: 'moho', esc: 1 },
 };
 function miembro(c, x1, y1, x2, y2, col, lw) { lin(c, x1, y1, x2, y2, col, lw); }
+/* ---------- cuerpo de zombi (diseno propio, proporciones realistas) ----------
+   Se dibuja mirando a la izquierda (adelante = -x). Suelo y=0, cadera -0.42, hombro -0.76, cabeza centrada en -0.93. */
+function piernaZ(c, hx, hy, ang, rod, col, zap) {
+  const L1 = 0.215, L2 = 0.215, kx = hx - sin(ang) * L1, ky = hy + cos(ang) * L1, a2 = ang - rod, fx = kx - sin(a2) * L2, fy = Math.min(0, ky + cos(a2) * L2);
+  lin(c, hx, hy, kx, ky, col, 0.1); lin(c, kx, ky, fx, fy, tono(col, -0.12), 0.085);
+  elip(c, fx - 0.035, fy - 0.018, 0.075, 0.034, zap, '#0d0d0d', 0, 0.012);
+}
+function brazoZ(c, sx, sy, a1, a2, piel, manga, corto) {
+  const L1 = 0.2, L2 = 0.19, ex = sx + sin(a1) * L1, ey = sy + cos(a1) * L1;
+  lin(c, sx, sy, ex, ey, manga, 0.085);
+  if (corto) { poli(c, [[ex - 0.04, ey - 0.03], [ex + 0.02, ey + 0.04], [ex - 0.02, ey + 0.05], [ex - 0.06, ey + 0.01]], tono(manga, -0.2)); circ(c, ex - 0.02, ey + 0.02, 0.022, '#7a3a3a'); return; }
+  const hx = ex + sin(a1 + a2) * L2, hy = ey + cos(a1 + a2) * L2;
+  lin(c, ex, ey, hx, hy, piel, 0.065);
+  circ(c, hx, hy, 0.042, piel, 'rgba(0,0,0,.35)', 0.01);
+  for (let k = -1; k <= 1; k++) lin(c, hx, hy, hx - 0.05, hy + k * 0.022 + 0.01, piel, 0.018);
+}
+function cabezaZ(c, t, z, v, st) {
+  const p = v.piel;
+  elip(c, 0.01, 0.0, 0.125, 0.15, p, 'rgba(20,30,15,.55)', 0, 0.018);
+  elip(c, 0.05, 0.08, 0.09, 0.06, tono(p, -0.12));
+  for (let k = 0; k < 4; k++) circ(c, -0.06 + ((z.id * 37 + k * 53) % 13) / 100, -0.06 + ((z.id * 17 + k * 29) % 15) / 100, 0.012, tono(p, -0.18));
+  lin(c, -0.11, -0.055, -0.01, -0.045, tono(p, -0.35), 0.02);
+  elip(c, -0.07, -0.02, 0.036, 0.03, 'rgba(25,30,20,.55)'); elip(c, 0.015, -0.025, 0.032, 0.028, 'rgba(25,30,20,.55)');
+  circ(c, -0.072, -0.018, 0.02, '#e8e4c8'); circ(c, -0.078, -0.016, 0.008, '#1a1a12');
+  circ(c, 0.013, -0.022, 0.017, '#cfd6cf'); circ(c, 0.011, -0.02, 0.005, 'rgba(60,70,60,.6)');
+  if (st.rabia) { lin(c, -0.12, -0.08, -0.03, -0.04, '#3a0a0a', 0.022); lin(c, 0.05, -0.07, -0.01, -0.04, '#3a0a0a', 0.022); }
+  lin(c, -0.045, 0.02, -0.06, 0.05, tono(p, -0.3), 0.012);
+  const ab = st.come ? 0.025 + 0.025 * Math.abs(sin(t * 9)) : 0.006;
+  c.beginPath(); c.moveTo(-0.1, 0.075); c.quadraticCurveTo(-0.03, 0.085 + ab, 0.04, 0.07); c.lineTo(0.04, 0.075 + ab); c.quadraticCurveTo(-0.03, 0.1 + ab * 1.6, -0.1, 0.085 + ab); c.closePath(); c.fillStyle = '#2a1414'; c.fill();
+  for (let k = 0; k < 4; k++) rect(c, -0.085 + k * 0.03, 0.075, 0.018, 0.014, '#d9d2b0');
+  lin(c, 0.06, 0.02, 0.1, 0.06, '#3a2a20', 0.01); for (let k = 0; k < 3; k++) lin(c, 0.065 + k * 0.014, 0.035 + k * 0.01, 0.08 + k * 0.014, 0.025 + k * 0.01, '#3a2a20', 0.008);
+  if (!v.acc || v.acc === 'banda' || v.acc === 'pertiga' || v.acc === 'diario' || v.acc === 'aro' || v.acc === 'tambor' || v.acc === 'barril' || v.acc === 'escalera' || v.acc === 'honda') {
+    for (let k = 0; k < 5; k++) curva(c, -0.08 + k * 0.04, -0.13, -0.06 + k * 0.04, -0.2, -0.02 + k * 0.045, -0.16, v.pelo || '#2e2a22', 0.016);
+  }
+}
 function humano(c, t, z, v, st) {
-  const dir = z.dir || -1, caminando = st.anda, ph = t * (v.corre ? 7 : 4.2) + z.id;
-  const b = caminando ? sin(ph) : 0, bob = caminando ? Math.abs(sin(ph)) * 0.025 : sin(t * 2) * 0.01;
-  c.save(); c.scale(-dir, 1); // se dibuja mirando a la izquierda (dir=-1)
-  // piernas
-  miembro(c, -0.05, -0.4, -0.08 + b * 0.18, 0, v.pan, 0.11); miembro(c, 0.06, -0.4, 0.08 - b * 0.18, 0, v.pan, 0.11); elip(c, -0.1 + b * 0.18, 0.0, 0.07, 0.035, '#222'); elip(c, 0.1 - b * 0.18, 0.0, 0.07, 0.035, '#222');
-  c.translate(0, -bob);
-  // brazo trasero
-  const ar = st.come ? sin(t * 9) * 0.1 : 0;
-  miembro(c, 0.04, -0.7, -0.22 + ar, -0.62 + (st.come ? 0 : 0.08), v.piel, 0.07);
-  // torso
-  rect(c, -0.15, -0.78, 0.3, 0.4, v.cam, 'rgba(0,0,0,.35)', 0.07);
-  if (z.hp < z.hpMax * 0.5 && !st.sinDano) { /* sin brazo delantero */ } 
-  // cabeza
-  c.save(); c.translate(-0.02, -0.92); c.rotate(sin(t * 3 + z.id) * 0.04 - (st.come ? 0.1 : 0));
-  circ(c, 0, 0, 0.17, v.piel, 'rgba(0,0,0,.4)', 0.02); circ(c, -0.07, -0.02, 0.045, '#fff', '#222', 0.01); circ(c, 0.05, -0.02, 0.04, '#fff', '#222', 0.01); circ(c, -0.08, -0.02, 0.018, '#111'); circ(c, 0.04, -0.02, 0.016, '#111');
-  if (st.rabia) { lin(c, -0.13, -0.09, -0.02, -0.05, '#400', 0.025); }
-  c.beginPath(); c.moveTo(-0.08, 0.07); c.lineTo(0.06, 0.07 + (st.come ? 0.03 * sin(t * 9) : 0)); c.lineWidth = 0.02; c.strokeStyle = '#3a2418'; c.stroke();
-  if (z.hp > z.hpMax * 0.25) { rect(c, -0.06, 0.06, 0.03, 0.03, '#fff'); }
-  accCabeza(c, t, z, v, st);
+  const dir = z.dir || -1, caminando = st.anda, ph = t * (v.corre ? 7.5 : 3.6) + z.id * 1.7;
+  const muere = z.estado === 'muere', km = muere ? Math.min(1, z.tm / 0.9) : 0;
+  c.save(); c.scale(-dir, 1);
+  const pa = caminando ? sin(ph) * (v.corre ? 0.55 : 0.32) : 0, rod = caminando ? 0.35 * Math.max(0, sin(ph + 1.2)) : 0, rod2 = caminando ? 0.35 * Math.max(0, sin(ph + 1.2 + PI)) : 0;
+  const bob = caminando ? Math.abs(cos(ph)) * 0.022 : sin(t * 1.6 + z.id) * 0.008, incl = (v.corre ? -0.22 : -0.1) + (st.come ? -0.12 : 0) + (caminando ? sin(ph * 2) * 0.02 : 0);
+  if (muere) { c.translate(0.08 * km, 0); c.rotate(km * km * 1.35); }
+  const zap = v.zap || '#1c1a18';
+  piernaZ(c, 0.02, -0.42 - bob, -pa, rod, tono(v.pan, -0.12), zap);
+  c.save(); c.translate(0, -0.42 - bob); c.rotate(incl);
+  const comeA = st.come ? sin(t * 9 + z.id) * 0.25 : 0, sway = sin(t * 2.2 + z.id) * 0.08;
+  brazoZ(c, 0.04, -0.33, -1.25 + sway * 0.6 + comeA * 0.6, -0.25 + comeA * 0.4, tono(v.piel, -0.1), tono(v.cam, -0.18));
   c.restore();
-  // brazo delantero
-  if (z.hp > z.hpMax * 0.5 || st.sinDano) miembro(c, 0.02, -0.72, -0.3 - ar, -0.64 + (st.come ? 0 : 0.1), v.piel, 0.08); else lin(c, 0.02, -0.72, -0.1, -0.55, v.piel, 0.06);
-  accCuerpo(c, t, z, v, st);
+  piernaZ(c, -0.02, -0.42 - bob, pa, rod2, v.pan, zap);
+  c.save(); c.translate(0, -0.42 - bob); c.rotate(incl);
+  // torso con ropa raida: camisa/chaqueta, bajo desgarrado, cinturon
+  poli(c, [[-0.13, -0.36], [0.13, -0.36], [0.12, 0.02], [0.06, 0.05], [0.02, 0.0], [-0.03, 0.05], [-0.08, 0.0], [-0.12, 0.04]], v.cam, 'rgba(15,15,20,.6)', 0.018);
+  rect(c, -0.12, -0.03, 0.24, 0.04, tono(v.pan, -0.3));
+  poli(c, [[-0.06, -0.36], [0.0, -0.28], [0.06, -0.36]], v.cuello || '#d9d2c0', 'rgba(15,15,20,.5)', 0.012);
+  for (let k = 0; k < 3; k++) circ(c, 0, -0.24 + k * 0.08, 0.012, tono(v.cam, -0.35));
+  elip(c, 0.06, -0.12, 0.035, 0.05, tono(v.cam, -0.22));
+  lin(c, -0.1, -0.2, -0.05, -0.14, tono(v.cam, -0.3), 0.012);
+  if (!muere) { c.save(); c.translate(-0.03, -0.51); c.rotate(sin(t * 2.4 + z.id) * 0.05 + (st.come ? 0.18 + sin(t * 9) * 0.06 : 0) - incl * 0.5); cabezaZ(c, t, z, v, st); accCabeza(c, t, z, v, st); c.restore(); }
+  const sinBrazo = z.hp < z.hpMax * 0.5 && !st.sinDano;
+  brazoZ(c, -0.03, -0.32, -1.35 - sway * 0.6 - comeA, -0.2 - comeA * 0.5, v.piel, v.cam, sinBrazo);
   c.restore();
+  if (!muere) accCuerpo(c, t, z, v, st);
+  c.restore();
+  // la cabeza se desprende al morir y rueda por el cesped
+  if (muere) { c.save(); c.scale(-dir, 1); const hx = -0.12 - km * 0.32, hy = -0.93 + Math.min(1, km * 1.6) * 0.86 - sin(Math.min(1, km * 1.6) * PI) * 0.18; c.translate(hx, hy); c.rotate(-km * 4.2); cabezaZ(c, t, z, v, st); c.restore(); }
 }
 function accCabeza(c, t, z, v, st) {
   const a = z.arm; const k = v.acc;
-  if (k === 'cono' && a) poli(c, [[-0.13, -0.1], [0, -0.42], [0.13, -0.1]], '#ff8a1a', '#a04a00', 0.02), rect(c, -0.12, -0.2, 0.24, 0.05, '#fff'), pat(c, -0.12, -0.38, 0.24, 0.3, a);
-  else if (k === 'cubo' && a) { poli(c, [[-0.17, -0.1], [0.17, -0.1], [0.14, -0.38], [-0.14, -0.38]], '#aab4bf', '#5f6873', 0.02); rect(c, -0.19, -0.12, 0.38, 0.05, '#c8d0d9'); pat(c, -0.17, -0.38, 0.34, 0.28, a); }
+  const dano = a && a.hpMax ? 1 - a.hp / a.hpMax : 0;
+  if (k === 'cono' && a) { const tl = dano > 0.66 ? 0.1 : 0; poli(c, [[-0.14, -0.1], [-0.02 - tl, -0.43 + tl], [0.02 - tl, -0.43 + tl * 1.4], [0.14, -0.1]], '#f07a1a', '#8a3a00', 0.02); rect(c, -0.13, -0.2, 0.26, 0.045, '#f2f2ea'); rect(c, -0.09, -0.31, 0.18, 0.035, '#f2f2ea'); rect(c, -0.17, -0.12, 0.34, 0.04, '#d9661a', '#8a3a00', 0.01);
+    if (dano > 0.33) { lin(c, 0.04, -0.34, 0.08, -0.2, 'rgba(70,25,0,.7)', 0.014); } if (dano > 0.66) { elip(c, -0.05, -0.26, 0.04, 0.025, 'rgba(70,25,0,.45)'); lin(c, -0.08, -0.16, -0.02, -0.28, 'rgba(70,25,0,.7)', 0.014); } pat(c, -0.12, -0.38, 0.24, 0.3, a); }
+  else if (k === 'cubo' && a) { const ab = dano > 0.5 ? 0.04 : 0; poli(c, [[-0.17, -0.08], [0.17, -0.08], [0.14 - ab, -0.38], [-0.14, -0.38 + ab]], '#a9b3bd', '#4f5863', 0.02); rect(c, -0.19, -0.11, 0.38, 0.045, '#c8d0d9', '#4f5863', 0.01); curva(c, -0.16, -0.33, 0, -0.5, 0.16, -0.33, '#4f5863', 0.016);
+    poli(c, [[-0.1, -0.38 + ab], [-0.06, -0.3], [-0.02, -0.38]], '#e8e0c8'); poli(c, [[0.03, -0.38], [0.05, -0.27], [0.08, -0.38]], '#e8e0c8');
+    if (dano > 0.33) elip(c, 0.06, -0.22, 0.05, 0.035, 'rgba(40,45,50,.5)'); if (dano > 0.66) { elip(c, -0.07, -0.18, 0.045, 0.03, 'rgba(40,45,50,.55)'); lin(c, -0.12, -0.3, -0.04, -0.14, 'rgba(30,30,35,.8)', 0.012); } pat(c, -0.17, -0.38, 0.34, 0.28, a); }
   else if (k === 'cascoG' && a) { c.beginPath(); c.arc(0, -0.02, 0.2, PI, TAU); c.fillStyle = '#f0b41a'; c.fill(); c.strokeStyle = '#8a6000'; c.lineWidth = 0.03; c.stroke(); rect(c, -0.22, -0.04, 0.44, 0.05, '#d99a00'); pat(c, -0.2, -0.22, 0.4, 0.2, a); }
   else if (k === 'banda') { rect(c, -0.17, -0.11, 0.34, 0.05, '#fff'); }
-  else if (k === 'afro' || k === 'afro2') { circ(c, -0.02, -0.17, k === 'afro' ? 0.22 : 0.17, k === 'afro' ? '#7a2a9a' : '#d94a9a'); circ(c, -0.02, -0.02, 0.17, v.piel, 'rgba(0,0,0,.3)', 0.015); circ(c, -0.07, -0.02, 0.04, '#fff', '#222', 0.01); circ(c, 0.05, -0.02, 0.04, '#fff', '#222', 0.01); }
+  else if (k === 'afro' || k === 'afro2') { const rr = k === 'afro' ? 0.2 : 0.16, col = k === 'afro' ? '#2a1a2e' : '#3a2222'; for (let i = 0; i < 7; i++) circ(c, -0.02 + cos(PI + i * PI / 6) * rr * 0.75, -0.1 + sin(PI + i * PI / 6) * rr * 0.6, rr * 0.45, col); cabezaZ(c, t, z, Object.assign({}, v, { acc: 'x' }), st); }
   else if (k === 'minero') { c.beginPath(); c.arc(0, -0.04, 0.18, PI, TAU); c.fillStyle = '#e8c23a'; c.fill(); brillo(c, -0.15, -0.1, 0.15, 'rgba(255,255,150,.7)'); }
   else if (k === 'gafas') { circ(c, -0.07, -0.02, 0.07, 'rgba(120,220,255,.8)', '#fff', 0.02); circ(c, 0.05, -0.02, 0.07, 'rgba(120,220,255,.8)', '#fff', 0.02); }
   else if (k === 'globo') { lin(c, 0, -0.1, 0.05, -0.5, '#ddd', 0.012); if (z.vuelo) { elip(c, 0.05, -0.78, 0.2, 0.26, '#ff4a6a', '#8a1a30', 0, 0.02); poli(c, [[0.0, -0.52], [0.1, -0.52], [0.05, -0.47]], '#ff4a6a'); circ(c, -0.02, -0.86, 0.05, 'rgba(255,255,255,.5)'); } }
@@ -357,6 +401,8 @@ function accCabeza(c, t, z, v, st) {
 function pat(c, x, y, w, h, a) { if (!A.dalt || !a) return; c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); c.strokeStyle = 'rgba(0,0,0,.6)'; c.lineWidth = 0.02; for (let i = -6; i < 8; i++) { c.beginPath(); c.moveTo(x + i * 0.06, y + h); c.lineTo(x + i * 0.06 + h, y); c.stroke(); } c.restore(); }
 function accCuerpo(c, t, z, v, st) {
   const a = z.arm, k = v.acc;
+  if (k === 'cono') { rect(c, -0.13, -0.66, 0.26, 0.035, '#e8eef0'); rect(c, -0.13, -0.55, 0.26, 0.035, '#e8eef0'); }
+  if (k === 'cubo') { [[-0.06, -0.7], [0.05, -0.62], [-0.02, -0.5], [0.07, -0.25], [-0.08, -0.18]].forEach(([x, y], i) => circ(c, x, y, 0.018 + (i % 2) * 0.01, i % 2 ? '#5aa0d8' : '#e8b02a')); }
   if (k === 'reja' && a) { rect(c, -0.5, -0.9, 0.3, 0.9, 'rgba(180,190,200,.5)', '#6d7782', 0.02); for (let i = 0; i < 6; i++) lin(c, -0.48, -0.86 + i * 0.15, -0.22, -0.86 + i * 0.15, '#6d7782', 0.012); for (let i = 0; i < 3; i++) lin(c, -0.42 + i * 0.09, -0.88, -0.42 + i * 0.09, -0.02, '#6d7782', 0.012); pat(c, -0.5, -0.9, 0.3, 0.9, a); }
   else if (k === 'pertiga') { lin(c, 0.3, 0.0, -0.45, -1.0, '#c9a050', 0.04); }
   else if (k === 'diario') { if (a) { rect(c, -0.5, -0.78, 0.26, 0.3, '#f1ead2', '#7a7360', 0.01); for (let i = 0; i < 4; i++) lin(c, -0.47, -0.72 + i * 0.06, -0.27, -0.72 + i * 0.06, '#999', 0.01); } }
@@ -376,7 +422,10 @@ export function dibujarZombi(c, z, x, y, u, t, st) {
   // sombra
   if (!z.bajo) elip(c, 0, 0.03, 0.3 * esc, 0.07, 'rgba(0,0,0,.25)');
   // muerte
-  if (z.estado === 'muere') { const k = Math.min(1, z.tm / 1.0); c.globalAlpha = 1 - k * k; c.rotate(-0.5 * Math.min(1, k * 3) * (z.dir || -1) * -1); c.translate(0, k * 0.15); }
+  const articulado = !['perrillo', 'pulidora', 'honda', 'moho'].includes(z.tipo);
+  if (z.estado === 'muere') { const k = Math.min(1, z.tm / 1.0); if (articulado) c.globalAlpha = 1 - Math.max(0, (k - 0.7) / 0.3); else { c.globalAlpha = 1 - k * k; c.rotate(-0.5 * Math.min(1, k * 3) * (z.dir || -1) * -1); c.translate(0, k * 0.15); } }
+  if (z.flash > 0 && !A.reducir) c.filter = 'brightness(1.9)';
+  VOL.on = A.calidad !== 0;
   if (z.cayendo) { const k = Math.max(0, z.cae / 2.2); c.translate(0, -k * 3.2); }
   if (z.fase) c.globalAlpha *= 0.4; else if (z.tipo === 'espectro') c.globalAlpha *= 0.75;
   if (z.cong > 0) { c.filter = 'none'; }
@@ -384,9 +433,9 @@ export function dibujarZombi(c, z, x, y, u, t, st) {
   const estado = { anda: z.estado === 'anda' || z.estado === 'salta', come: z.estado === 'come', rabia: z.rabia, sinDano: false };
   if (z.salto) { const k = z.salto.t / z.salto.T; c.translate(0, -sin(k * PI) * 0.55); }
   if (z.bajo) { // montículo
-    elip(c, 0, -0.04, 0.26, 0.1, '#7a5a35', '#4d3a1f'); for (let i = 0; i < 4; i++) circ(c, -0.15 + i * 0.1 + sin(t * 10 + i) * 0.02, -0.12 - Math.abs(sin(t * 8 + i)) * 0.06, 0.03, '#8a6a40'); c.restore(); return;
+    elip(c, 0, -0.04, 0.26, 0.1, '#7a5a35', '#4d3a1f'); for (let i = 0; i < 4; i++) circ(c, -0.15 + i * 0.1 + sin(t * 10 + i) * 0.02, -0.12 - Math.abs(sin(t * 8 + i)) * 0.06, 0.03, '#8a6a40'); VOL.on = false; c.restore(); return;
   }
-  if (z.sumergido) { elip(c, 0, -0.02, 0.3, 0.1, 'rgba(60,170,220,.65)'); circ(c, -0.02, -0.14, 0.12, '#7fc9b0', '#235', 0.02); circ(c, -0.07, -0.16, 0.05, 'rgba(120,220,255,.9)', '#fff', 0.015); circ(c, 0.04, -0.16, 0.05, 'rgba(120,220,255,.9)', '#fff', 0.015); c.restore(); return; }
+  if (z.sumergido) { elip(c, 0, -0.02, 0.3, 0.1, 'rgba(60,170,220,.65)'); circ(c, -0.02, -0.14, 0.12, '#7fc9b0', '#235', 0.02); circ(c, -0.07, -0.16, 0.05, 'rgba(120,220,255,.9)', '#fff', 0.015); circ(c, 0.04, -0.16, 0.05, 'rgba(120,220,255,.9)', '#fff', 0.015); VOL.on = false; c.restore(); return; }
   const k = v.acc;
   if (z.tipo === 'perrillo') perro(c, t, z, v, estado);
   else if (z.tipo === 'pulidora') pulidora(c, t, z, v);
@@ -398,7 +447,7 @@ export function dibujarZombi(c, z, x, y, u, t, st) {
   else if (z.lento > 0) { elip(c, 0, -0.5, 0.3, 0.55, 'rgba(120,190,255,.2)'); }
   if (z.dorm > 0) { c.fillStyle = '#dfe6ff'; c.font = 'bold 0.2px sans-serif'; c.fillText('Z', 0.1, -1.1 - (t % 1) * 0.1); }
   if (z.atur > 0) { elip(c, 0, -0.3, 0.3, 0.2, 'rgba(255,225,90,.5)'); }
-  if (z.flash > 0) { c.globalAlpha = 0.5; c.globalCompositeOperation = 'lighter'; elip(c, 0, -0.5, 0.3, 0.55, '#fff'); }
+  VOL.on = false; c.filter = 'none';
   c.restore();
 }
 function perro(c, t, z, v, st) { const b = sin(t * 12 + z.id) * 0.05; c.scale(-(z.dir || -1), 1); elip(c, 0, -0.22 + b, 0.28, 0.14, v.cam, '#4a3015'); circ(c, -0.28, -0.3 + b, 0.12, v.piel, '#4a3015', 0.02); poli(c, [[-0.34, -0.38 + b], [-0.38, -0.5 + b], [-0.28, -0.4 + b]], '#7a5a2a'); circ(c, -0.31, -0.32 + b, 0.025, '#111'); for (let i = 0; i < 4; i++) lin(c, -0.15 + i * 0.1, -0.12, -0.15 + i * 0.1 + sin(t * 12 + i * 1.6) * 0.1, 0, '#6a4a2a', 0.05); lin(c, 0.26, -0.26 + b, 0.38, -0.36 + sin(t * 10) * 0.05, '#6a4a2a', 0.04); if (z.hp < z.hpMax * 0.5) lin(c, -0.2, -0.3, -0.1, -0.2, '#900', 0.02); }
