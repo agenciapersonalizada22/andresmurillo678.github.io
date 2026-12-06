@@ -4,7 +4,7 @@ const TAU = Math.PI * 2;
 export const DALT = { no: null, prot: { '#ff4a4a': '#e8a000', '#6fdc4a': '#2a8fd8', '#ffd94a': '#fff' }, deut: { '#ff4a4a': '#d89000', '#6fdc4a': '#3a7ad8' }, trit: { '#2a8fd8': '#6a4ad8', '#ffd94a': '#ff7aa0' } };
 
 /* ---------- utilidades ---------- */
-const hex = (c) => { const n = parseInt(c.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+const hex = (c) => { if (c[0] !== '#') { const m = c.match(/[\d.]+/g) || [0, 0, 0]; return [+m[0], +m[1], +m[2]]; } if (c.length === 4) c = '#' + c[1] + c[1] + c[2] + c[2] + c[3] + c[3]; const n = parseInt(c.slice(1, 7), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
 const rgb = (r, g, b) => `rgb(${Math.max(0, Math.min(255, r | 0))},${Math.max(0, Math.min(255, g | 0))},${Math.max(0, Math.min(255, b | 0))})`;
 export const mez = (a, b, t) => { const x = hex(a), y = hex(b); return rgb(x[0] + (y[0] - x[0]) * t, x[1] + (y[1] - x[1]) * t, x[2] + (y[2] - x[2]) * t); };
 const clar = (c, k) => { const x = hex(c); return rgb(x[0] + (255 - x[0]) * k, x[1] + (255 - x[1]) * k, x[2] + (255 - x[2]) * k); };
@@ -17,11 +17,16 @@ function linea(g, x1, y1, x2, y2, s, lw) { g.beginPath(); g.moveTo(x1, y1); g.li
 function esfera(g, x, y, r, c1, c2) { const gr = g.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r); gr.addColorStop(0, clar(c1, 0.35)); gr.addColorStop(0.55, c1); gr.addColorStop(1, c2); return gr; }
 function cara(g, x, y, s, t, mood, ojos) {
   const par = ((t * 0.37) % 1) > 0.94 ? 0.15 : 1, dx = mood === 'mira' ? 0.2 : 0;
-  [-1, 1].forEach((k) => { elip(g, x + k * s * 0.55, y, s * 0.36, s * 0.36 * par, '#fff', '#1a1a1a', s * 0.1); if (par > 0.5) circ(g, x + k * s * 0.55 + s * 0.12 + dx * s * 0.1, y, s * 0.17, ojos || '#1a1a1a'); });
-  if (mood === 'enojo') { linea(g, x - s * 1.0, y - s * 0.5, x - s * 0.2, y - s * 0.2, '#1a1a1a', s * 0.14); linea(g, x + s * 1.0, y - s * 0.5, x + s * 0.2, y - s * 0.2, '#1a1a1a', s * 0.14); }
+  [-1, 1].forEach((k) => {
+    const ex = x + k * s * 0.55; elip(g, ex, y, s * 0.36, s * 0.42 * par, '#fff', '#1a1a1a', s * 0.08);
+    if (par > 0.5) { circ(g, ex + s * 0.1 + dx * s * 0.1, y + s * 0.05, s * 0.21, ojos || '#141414'); circ(g, ex + s * 0.02, y - s * 0.1, s * 0.075, '#fff'); circ(g, ex + s * 0.2, y + s * 0.14, s * 0.035, 'rgba(255,255,255,.8)'); }
+  });
+  if (mood === 'enojo') { linea(g, x - s * 1.0, y - s * 0.55, x - s * 0.22, y - s * 0.28, '#1a1a1a', s * 0.15); linea(g, x + s * 1.0, y - s * 0.55, x + s * 0.22, y - s * 0.28, '#1a1a1a', s * 0.15); }
+  else { linea(g, x - s * 0.85, y - s * 0.62, x - s * 0.3, y - s * 0.66, 'rgba(20,20,20,.55)', s * 0.1); linea(g, x + s * 0.3, y - s * 0.66, x + s * 0.85, y - s * 0.62, 'rgba(20,20,20,.55)', s * 0.1); }
+  if (mood !== 'enojo') { elip(g, x - s * 0.95, y + s * 0.45, s * 0.22, s * 0.12, 'rgba(255,110,130,.35)'); elip(g, x + s * 0.95, y + s * 0.45, s * 0.22, s * 0.12, 'rgba(255,110,130,.35)'); }
   g.beginPath(); if (mood === 'enojo' || mood === 'boca') g.arc(x + s * 0.1, y + s * 1.05, s * 0.4, Math.PI * 1.1, Math.PI * 1.9); else g.arc(x + s * 0.1, y + s * 0.5, s * 0.45, 0.2, Math.PI - 0.2); g.lineWidth = s * 0.12; g.strokeStyle = '#1a1a1a'; g.lineCap = 'round'; g.stroke();
 }
-const hoja = (g, x, y, rot, l, col) => { g.save(); g.translate(x, y); g.rotate(rot); g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(l * 0.5, -l * 0.35, l, 0); g.quadraticCurveTo(l * 0.5, l * 0.35, 0, 0); g.fillStyle = col; g.fill(); g.lineWidth = 0.015; g.strokeStyle = osc(col, 0.35); g.stroke(); g.restore(); };
+const hoja = (g, x, y, rot, l, col) => { g.save(); g.translate(x, y); g.rotate(rot); g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(l * 0.5, -l * 0.38, l, 0); g.quadraticCurveTo(l * 0.5, l * 0.34, 0, 0); const gr = g.createLinearGradient(0, -l * 0.2, 0, l * 0.2); gr.addColorStop(0, clar(col, 0.22)); gr.addColorStop(1, osc(col, 0.18)); g.fillStyle = gr; g.fill(); g.lineWidth = 0.015; g.strokeStyle = osc(col, 0.4); g.stroke(); g.beginPath(); g.moveTo(l * 0.05, 0); g.quadraticCurveTo(l * 0.5, -l * 0.05, l * 0.88, 0); g.lineWidth = 0.01; g.strokeStyle = osc(col, 0.3); g.stroke(); g.restore(); };
 const verde1 = '#4fbf3a', verde2 = '#2f8a2a';
 function tallo(g, h, bal, col) { g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(bal, -h * 0.5, 0, -h); g.lineWidth = 0.09; g.strokeStyle = col || verde2; g.lineCap = 'round'; g.stroke(); }
 
@@ -81,7 +86,7 @@ export function dibujarZombi(g, z, x, y, tam, t, op = {}) {
   const dalt = op.dalt;
   let piel = v.piel || '#9ac09a', ropa = v.ropa || '#6a6a8a'; if (dalt) { piel = dalt[piel] || piel; ropa = dalt[ropa] || ropa; }
   const mu = z.estado === 'muere' ? Math.min(1, (z.tm || 0) / 0.9) : 0;
-  g.save(); g.translate(x, y); g.scale(tam * esc, tam * esc); g.globalAlpha = 1 - mu * 0.9;
+  g.save(); g.translate(x, y); g.scale(-tam * esc, tam * esc); g.globalAlpha = 1 - mu * 0.9; // mira hacia las plantas (izquierda)
   if (mu) { g.rotate(mu * 1.3); g.translate(mu * 0.3, mu * 0.1); }
   const aire = z.aire || (d.h || []).includes('vuelo') && z.x > 2.2; const hov = aire ? -0.28 + Math.sin(t * 5 + z.id) * 0.04 : 0;
   elip(g, 0, 0.02, 0.28 / (aire ? 1.2 : 1), 0.07, `rgba(0,0,0,${aire ? 0.15 : 0.25})`);
@@ -91,28 +96,50 @@ export function dibujarZombi(g, z, x, y, tam, t, op = {}) {
   const cam = z.comiendo ? 0 : 1, ph = t * 4.2 * (z.edad !== undefined ? 1 : 1) + z.id * 1.7, ba = (z.cong > 0 || z.at > 0 || z.dorm > 0) ? 0 : 1;
   const mont = d.arm && d.arm.mont && z.arm && z.arm.hp > 0;
   if (mont) montura(g, t, ph);
-  // piernas
+  // piernas articuladas (muslo, pantorrilla y zapato); la de atras un poco mas oscura
   const lc = ropa === piel ? osc(ropa, 0.3) : osc(ropa, 0.35);
-  if (!mont) [-1, 1].forEach((k) => { const s = Math.sin(ph + k * 1.6) * 0.1 * cam * ba; rect(g, -0.08 + k * 0.06 + s, -0.3, 0.1, 0.3, 0.04, lc, osc(lc, 0.4), 0.015); rect(g, -0.1 + k * 0.06 + s, -0.04, 0.16, 0.06, 0.03, '#3a2a1a'); });
-  const bob = Math.sin(ph * 2) * 0.012 * ba;
-  g.translate(0, bob);
-  // brazos traseros
-  const ar = z.comiendo ? Math.sin(t * 9 + z.id) * 0.25 : Math.sin(ph) * 0.1;
-  g.save(); g.translate(-0.08, -0.56); g.rotate(-1.35 + ar); rect(g, -0.04, 0, 0.08, 0.3, 0.04, piel, osc(piel, 0.4), 0.015); g.restore();
-  // torso
-  poli(g, [[-0.17, -0.3], [0.17, -0.3], [0.15, -0.66], [-0.15, -0.66]], mez(ropa, '#ffffff', 0.04), osc(ropa, 0.45), 0.02);
+  const seg = (L, w, col) => rect(g, -w / 2, -w * 0.15, w, L + w * 0.3, w * 0.48, col, osc(col, 0.45), 0.014);
+  const pierna = (k) => { const fz = ph + (k > 0 ? 0 : Math.PI), a1 = Math.sin(fz) * 0.42 * cam * ba, a2 = Math.max(0, -Math.cos(fz)) * 0.65 * cam * ba, col = k > 0 ? lc : osc(lc, 0.18);
+    g.save(); g.translate(k * 0.045, -0.31); g.rotate(-a1); seg(0.16, 0.095, col); g.translate(0, 0.16); g.rotate(a2); seg(0.145, 0.082, col); g.translate(0, 0.145); g.rotate(a1 - a2); rect(g, -0.055, -0.025, 0.17, 0.055, 0.025, '#3a2a1a', '#1a100a', 0.012); g.restore(); };
+  if (!mont) { pierna(-1); pierna(1); }
+  const bob = Math.abs(Math.cos(ph)) * 0.018 * ba * cam;
+  g.translate(0, -bob);
+  // brazos: estirados hacia delante; al comer se mueven como zarpazos
+  const ar = z.comiendo ? Math.sin(t * 9 + z.id) * 0.28 : Math.sin(ph) * 0.09;
+  const manga = mez(ropa, '#000000', 0.08);
+  const brazo = (sx, k) => { const col = k ? manga : osc(manga, 0.2), pk = k ? piel : osc(piel, 0.15);
+    g.save(); g.translate(sx, -0.6); g.rotate(-1.32 + ar * (k ? -1 : 1)); seg(0.15, 0.085, col); poli(g, [[-0.045, 0.13], [0.045, 0.13], [0.03, 0.17], [0, 0.15], [-0.03, 0.18]], col); g.translate(0, 0.15); g.rotate(0.22 + (z.comiendo ? Math.sin(t * 9 + z.id + k) * 0.25 : 0)); seg(0.14, 0.07, pk); g.translate(0, 0.15);
+    circ(g, 0, 0.01, 0.045, pk, osc(pk, 0.45), 0.012); for (let f = -1; f <= 1; f++) linea(g, f * 0.02, 0.03, f * 0.028, 0.08, osc(pk, 0.1), 0.018); g.restore(); };
+  brazo(-0.08, 0);
+  // torso: camisa con hombros, cuello, dobladillo roto y cinturon
+  const tor = g.createLinearGradient(-0.18, 0, 0.18, 0); tor.addColorStop(0, osc(ropa, 0.2)); tor.addColorStop(0.55, mez(ropa, '#ffffff', 0.06)); tor.addColorStop(1, osc(ropa, 0.12));
+  poli(g, [[-0.15, -0.28], [-0.12, -0.31], [-0.06, -0.27], [0, -0.31], [0.07, -0.27], [0.12, -0.31], [0.16, -0.28], [0.17, -0.6], [0.1, -0.68], [-0.11, -0.68], [-0.18, -0.6]], tor, osc(ropa, 0.5), 0.018);
+  rect(g, -0.16, -0.34, 0.32, 0.045, 0.01, '#3a2a1a'); rect(g, -0.02, -0.345, 0.05, 0.055, 0.01, '#b89a4a');
+  poli(g, [[-0.06, -0.68], [0.02, -0.6], [0.08, -0.68]], mez(ropa, '#ffffff', 0.5), osc(ropa, 0.4), 0.012);
+  linea(g, -0.12, -0.5, -0.04, -0.44, osc(ropa, 0.35), 0.012);
   ex(g, v.ex, t, ropa, piel);
-  // cabeza
-  const hy = -0.8; circ(g, 0.02, hy, 0.17, esfera(g, 0.02, hy, 0.17, piel, osc(piel, 0.3)), osc(piel, 0.55), 0.022);
-  // ojos y boca
-  elip(g, -0.04, hy - 0.02, 0.045, 0.05, '#fff', '#222', 0.01); elip(g, 0.08, hy - 0.02, 0.04, 0.045, '#fff', '#222', 0.01); circ(g, -0.05, hy - 0.015, 0.016, z.br ? '#ff0' : '#c22'); circ(g, 0.07, hy - 0.015, 0.014, z.br ? '#ff0' : '#222');
-  g.beginPath(); g.moveTo(-0.03, hy + 0.08); g.lineTo(0.03, hy + 0.1); g.lineTo(0.09, hy + 0.08); g.lineWidth = 0.014; g.strokeStyle = '#4a1a1a'; g.stroke();
+  // cuello y cabeza: inclinada hacia delante, ojos hundidos, ceja, boca con dientes
+  rect(g, -0.035, -0.74, 0.075, 0.08, 0.02, osc(piel, 0.15));
+  const hy = -0.82, ca = z.comiendo ? Math.sin(t * 9 + z.id) * 0.06 : Math.sin(ph * 2) * 0.03;
+  g.save(); g.translate(0.02, hy); g.rotate(0.12 + ca); g.translate(-0.02, -hy);
+  elip(g, -0.12, hy + 0.01, 0.035, 0.05, osc(piel, 0.1), osc(piel, 0.5), 0.012);
+  g.beginPath(); g.ellipse(0.02, hy, 0.155, 0.17, 0, 0, TAU); g.fillStyle = esfera(g, 0.05, hy - 0.03, 0.18, piel, osc(piel, 0.35)); g.fill(); g.lineWidth = 0.02; g.strokeStyle = osc(piel, 0.55); g.stroke();
+  elip(g, 0.06, hy + 0.11, 0.1, 0.06, osc(piel, 0.08)); // mandibula
+  elip(g, -0.06, hy - 0.06, 0.03, 0.02, 'rgba(60,80,40,.35)'); elip(g, 0.1, hy + 0.04, 0.025, 0.018, 'rgba(60,80,40,.3)');
+  elip(g, -0.005, hy - 0.025, 0.05, 0.055, 'rgba(40,30,40,.45)'); elip(g, 0.1, hy - 0.025, 0.045, 0.05, 'rgba(40,30,40,.45)');
+  elip(g, 0, hy - 0.02, 0.038, 0.042, '#f4f0d8', '#222', 0.008); elip(g, 0.1, hy - 0.02, 0.033, 0.036, '#f4f0d8', '#222', 0.008);
+  circ(g, 0.012, hy - 0.014, 0.014, z.br ? '#ff0' : '#3a1010'); circ(g, 0.108, hy - 0.012, 0.011, z.br ? '#ff0' : '#3a1010');
+  linea(g, -0.04, hy - 0.08, 0.035, hy - 0.065, osc(piel, 0.6), 0.016); linea(g, 0.075, hy - 0.06, 0.135, hy - 0.075, osc(piel, 0.6), 0.014);
+  poli(g, [[0.15, hy - 0.005], [0.18, hy + 0.035], [0.145, hy + 0.04]], osc(piel, 0.12), osc(piel, 0.5), 0.01);
+  const bo = z.comiendo ? 0.035 + Math.abs(Math.sin(t * 9 + z.id)) * 0.03 : 0.022;
+  elip(g, 0.075, hy + 0.1, 0.06, bo, '#3a1414', '#1a0808', 0.01); for (let q = 0; q < 3; q++) rect(g, 0.035 + q * 0.03, hy + 0.1 - bo, 0.018, 0.022, 0.004, '#efe6c4');
+  linea(g, -0.02, hy - 0.16, -0.06, hy - 0.21, osc(piel, 0.6), 0.012); linea(g, 0.03, hy - 0.17, 0.02, hy - 0.22, osc(piel, 0.6), 0.012); linea(g, 0.07, hy - 0.16, 0.1, hy - 0.2, osc(piel, 0.6), 0.012);
   acc(g, v.acc, t, v, hy, piel, ropa, z);
-  // brazo delantero
-  g.save(); g.translate(0.1, -0.56); g.rotate(-1.4 - ar); rect(g, -0.04, 0, 0.08, 0.32, 0.04, piel, osc(piel, 0.4), 0.015); g.restore();
+  g.restore();
+  brazo(0.1, 1);
   armadura(g, z, d, t, hy);
   if (z.fr > 0 || z.cong > 0) { g.globalAlpha = 0.35; rect(g, -0.25, -1.05, 0.5, 1.05, 0.1, '#bfefff'); g.globalAlpha = 1; }
-  if (z.dorm > 0) { g.fillStyle = '#fff'; g.font = 'bold 0.2px sans-serif'; g.fillText('z', 0.1, -1.05 - (t % 1) * 0.1); }
+  if (z.dorm > 0) { g.save(); g.scale(-1, 1); g.fillStyle = '#fff'; g.font = 'bold 0.2px sans-serif'; g.fillText('z', -0.1, -1.05 - (t % 1) * 0.1); g.restore(); }
   if (z.qm > 0) { g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 3; i++) circ(g, Math.sin(t * 9 + i * 2) * 0.12, -0.5 - ((t * 1.5 + i / 3) % 1) * 0.5, 0.06, 'rgba(255,140,30,0.7)'); g.globalCompositeOperation = 'source-over'; }
   if (z.ve > 0) { circ(g, Math.sin(t * 5) * 0.1, -1.05, 0.05, 'rgba(160,230,60,0.8)'); }
   if (z.br) { g.globalCompositeOperation = 'lighter'; const gr = g.createRadialGradient(0, -0.55, 0.05, 0, -0.55, 0.7); gr.addColorStop(0, 'rgba(120,255,120,0.6)'); gr.addColorStop(1, 'rgba(120,255,120,0)'); circ(g, 0, -0.55, 0.7, gr); g.globalCompositeOperation = 'source-over'; }
