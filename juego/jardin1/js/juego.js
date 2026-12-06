@@ -370,7 +370,7 @@ export function iniciarPartida(canvas, cfg, hooks) {
     raf = requestAnimationFrame(bucle); if (destruida) return;
     const lim = AJ.graficos.fps; if (lim && lim < 60 && ts - last < 1000 / lim - 2) return;
     const dt = Math.min(0.1, (ts - last) / 1000 || 0.016); last = ts;
-    frames++; tFPS += dt; if (tFPS >= 1) { fps = frames / tFPS; frames = 0; tFPS = 0; if (AJ.graficos.auto && !pausa) { if (fps < 24) { tAuto++; if (tAuto >= 3 && hooks.bajarCalidad) { tAuto = 0; hooks.bajarCalidad(); } } else tAuto = 0; } }
+    frames++; Ar.A.cuadro++; tFPS += dt; if (tFPS >= 1) { fps = frames / tFPS; frames = 0; tFPS = 0; if (AJ.graficos.auto && !pausa) { if (fps < 24) { tAuto++; if (tAuto >= 3 && hooks.bajarCalidad) { tAuto = 0; hooks.bajarCalidad(); } } else tAuto = 0; } }
     actualizar(pausa ? 0 : dt); dibujar();
   }
   raf = requestAnimationFrame((ts) => { last = ts; bucle(ts); });

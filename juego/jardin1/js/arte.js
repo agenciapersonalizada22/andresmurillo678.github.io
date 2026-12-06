@@ -1,7 +1,7 @@
 // Arte vectorial procedural: plantas, zombis, fondos y objetos dibujados por codigo (Canvas 2D). Todo original.
 import { P, Z, COLS, FILAS } from './datos.js';
 
-export const A = { dalt: false, calidad: 2, reducir: false, sombras: true };
+export const A = { dalt: false, calidad: 2, reducir: false, sombras: true, cuadro: 0 };
 const TAU = Math.PI * 2;
 const sin = Math.sin, cos = Math.cos, PI = Math.PI;
 
@@ -244,6 +244,27 @@ const PLN = {
 PLN.giras.cabeza = PLN._girasCabeza; delete PLN._girasCabeza;
 Object.assign(PL, PLN);
 
+/* ---------- almacen de poses (rendimiento) ----------
+   Dibujar cada planta y zombi trazo a trazo en cada cuadro era lo que trababa la partida en moviles.
+   Cada pose se pinta una vez en una imagen y luego solo se copia. Limite de memoria con descarte de las menos usadas. */
+const POSES = new Map(), MAX_POSES = 240;
+function escalaPose(c) { const m = c.getTransform(); return Math.min(140, Math.max(24, Math.round(Math.hypot(m.a, m.b) / 4) * 4)); }
+let cuadroPose = -1, nuevasPose = 0;
+function pose(c, key, X0, Y0, W, H, esc, pintar) {
+  key += A.calidad; let can = POSES.get(key);
+  if (can) { POSES.delete(key); POSES.set(key, can); }
+  else {
+    /* como mucho unas pocas poses nuevas por cuadro: el resto se dibuja en vivo ese cuadro (sin tirones) */
+    if (cuadroPose !== A.cuadro) { cuadroPose = A.cuadro; nuevasPose = 0; }
+    if (++nuevasPose > 4) return null;
+    can = document.createElement('canvas'); can.width = Math.ceil(W * esc); can.height = Math.ceil(H * esc);
+    const g = can.getContext('2d'); g.scale(esc, esc); g.translate(-X0, -Y0); pintar(g);
+    POSES.set(key, can); if (POSES.size > MAX_POSES) POSES.delete(POSES.keys().next().value);
+  }
+  c.drawImage(can, X0, Y0, W, H); return can;
+}
+function destello(c, can, X0, Y0, W, H) { const op = c.globalCompositeOperation, al = c.globalAlpha; c.globalCompositeOperation = 'lighter'; c.globalAlpha = al * 0.45; c.drawImage(can, X0, Y0, W, H); c.globalCompositeOperation = op; c.globalAlpha = al; }
+const PLANTA_VIVA = new Set(['antorcha', 'soplo', 'alga', 'enred', 'cereza', 'chile', 'coco', 'luci', 'faro', 'estrella', 'mina', 'mordelon', 'ritmo']);
 /* --- planta: llamada principal --- */
 const PREV = { sombra: 'rgba(0,0,0,.22)' };
 export function dibujarPlanta(c, id, x, y, u, t, e) {
@@ -254,7 +275,14 @@ export function dibujarPlanta(c, id, x, y, u, t, e) {
   const resp = A.reducir ? 0 : sin((t + (e.ph || 0)) * 2.1) * 0.018;
   c.scale(br * (1 - resp * 0.5), br * (1 + resp));
   if (e.dorm) c.globalAlpha = 0.8;
-  VOL.on = A.calidad !== 0; const f = PL[id]; if (f) f(c, t + (e.ph || 0), e); VOL.on = false;
+  const rapida = typeof document !== 'undefined' && !A.dalt && !(ed != null && ed < 0.4) && e.fuse == null && !e.dorm && !e.mastica && !e.preso && !PLANTA_VIVA.has(id);
+  if (rapida) {
+    const et = e.hp == null ? 0 : e.hp < 0.35 ? 2 : e.hp < 0.66 ? 1 : 0, aq = e.ataque > 0 ? Math.min(4, Math.ceil(e.ataque / 0.0625)) : 0, esc = escalaPose(c);
+    c.save(); if (!A.reducir) c.rotate(sin((t + (e.ph || 0)) * 1.4) * 0.025);
+    const can = pose(c, 'p' + id + et + aq + (e.arma > 0 ? 'a' : '') + '|' + esc, -0.5, -1.05, 1.0, 1.15, esc, (g) => { VOL.on = A.calidad !== 0; const f = PL[id]; if (f) f(g, 1, Object.assign({}, e, { hp: [0.9, 0.5, 0.2][et], ataque: aq * 0.0625, edad: 5 })); VOL.on = false; });
+    c.restore();
+    if (!can) { VOL.on = A.calidad !== 0; const f = PL[id]; if (f) f(c, t + (e.ph || 0), e); VOL.on = false; }
+  } else { VOL.on = A.calidad !== 0; const f = PL[id]; if (f) f(c, t + (e.ph || 0), e); VOL.on = false; }
   if (e.dorm) { c.globalAlpha = 1; c.fillStyle = '#e0e8ff'; c.font = 'bold 0.2px sans-serif'; c.fillText('z', 0.2, -0.7 - (t % 1) * 0.1); }
   if (e.flash) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.25; elip(c, 0, -0.4, 0.4, 0.5, '#fff'); }
   if (A.dalt) insignia(c, id);
@@ -337,7 +365,7 @@ function cabezaZ(c, t, z, v, st) {
   circ(c, 0.013, -0.022, 0.017, '#cfd6cf'); circ(c, 0.011, -0.02, 0.005, 'rgba(60,70,60,.6)');
   if (st.rabia) { lin(c, -0.12, -0.08, -0.03, -0.04, '#3a0a0a', 0.022); lin(c, 0.05, -0.07, -0.01, -0.04, '#3a0a0a', 0.022); }
   lin(c, -0.045, 0.02, -0.06, 0.05, tono(p, -0.3), 0.012);
-  const ab = st.come ? 0.025 + 0.025 * Math.abs(sin(t * 9)) : 0.006;
+  const ab = st.come ? 0.025 + 0.025 * Math.abs(sin(st.fase != null ? st.fase : t * 9)) : 0.006;
   c.beginPath(); c.moveTo(-0.1, 0.075); c.quadraticCurveTo(-0.03, 0.085 + ab, 0.04, 0.07); c.lineTo(0.04, 0.075 + ab); c.quadraticCurveTo(-0.03, 0.1 + ab * 1.6, -0.1, 0.085 + ab); c.closePath(); c.fillStyle = '#2a1414'; c.fill();
   for (let k = 0; k < 4; k++) rect(c, -0.085 + k * 0.03, 0.075, 0.018, 0.014, '#d9d2b0');
   lin(c, 0.06, 0.02, 0.1, 0.06, '#3a2a20', 0.01); for (let k = 0; k < 3; k++) lin(c, 0.065 + k * 0.014, 0.035 + k * 0.01, 0.08 + k * 0.014, 0.025 + k * 0.01, '#3a2a20', 0.008);
@@ -346,16 +374,18 @@ function cabezaZ(c, t, z, v, st) {
   }
 }
 function humano(c, t, z, v, st) {
-  const dir = z.dir || -1, caminando = st.anda, ph = t * (v.corre ? 7.5 : 3.6) + z.id * 1.7;
+  const dir = z.dir || -1, caminando = st.anda;
+  // una sola fase gobierna todo el movimiento (paso al andar, masticar al comer): los ciclos se repiten exactos y se pueden guardar en poses
+  const f = st.fase != null ? st.fase : caminando ? t * (v.corre ? 7.5 : 3.6) + z.id * 1.7 : st.come ? t * 9 + z.id : t * 2.2 + z.id, ph = f; st.fase = f;
   const muere = z.estado === 'muere', km = muere ? Math.min(1, z.tm / 0.9) : 0;
   c.save(); c.scale(-dir, 1);
   const pa = caminando ? sin(ph) * (v.corre ? 0.55 : 0.32) : 0, rod = caminando ? 0.35 * Math.max(0, sin(ph + 1.2)) : 0, rod2 = caminando ? 0.35 * Math.max(0, sin(ph + 1.2 + PI)) : 0;
-  const bob = caminando ? Math.abs(cos(ph)) * 0.022 : sin(t * 1.6 + z.id) * 0.008, incl = (v.corre ? -0.22 : -0.1) + (st.come ? -0.12 : 0) + (caminando ? sin(ph * 2) * 0.02 : 0);
+  const bob = caminando ? Math.abs(cos(ph)) * 0.022 : sin(f) * 0.008, incl = (v.corre ? -0.22 : -0.1) + (st.come ? -0.12 : 0) + (caminando ? sin(ph * 2) * 0.02 : 0);
   if (muere) { c.translate(0.08 * km, 0); c.rotate(km * km * 1.35); }
   const zap = v.zap || '#1c1a18';
   piernaZ(c, 0.02, -0.42 - bob, -pa, rod, tono(v.pan, -0.12), zap);
   c.save(); c.translate(0, -0.42 - bob); c.rotate(incl);
-  const comeA = st.come ? sin(t * 9 + z.id) * 0.25 : 0, sway = sin(t * 2.2 + z.id) * 0.08;
+  const comeA = st.come ? sin(f) * 0.25 : 0, sway = sin(f) * 0.08;
   brazoZ(c, 0.04, -0.33, -1.25 + sway * 0.6 + comeA * 0.6, -0.25 + comeA * 0.4, tono(v.piel, -0.1), tono(v.cam, -0.18));
   c.restore();
   piernaZ(c, -0.02, -0.42 - bob, pa, rod2, v.pan, zap);
@@ -367,7 +397,7 @@ function humano(c, t, z, v, st) {
   for (let k = 0; k < 3; k++) circ(c, 0, -0.24 + k * 0.08, 0.012, tono(v.cam, -0.35));
   elip(c, 0.06, -0.12, 0.035, 0.05, tono(v.cam, -0.22));
   lin(c, -0.1, -0.2, -0.05, -0.14, tono(v.cam, -0.3), 0.012);
-  if (!muere) { c.save(); c.translate(-0.03, -0.51); c.rotate(sin(t * 2.4 + z.id) * 0.05 + (st.come ? 0.18 + sin(t * 9) * 0.06 : 0) - incl * 0.5); cabezaZ(c, t, z, v, st); accCabeza(c, t, z, v, st); c.restore(); }
+  if (!muere) { c.save(); c.translate(-0.03, -0.51); c.rotate(sin(f * 2) * 0.03 + (st.come ? 0.18 + sin(f) * 0.06 : 0) - incl * 0.5); cabezaZ(c, t, z, v, st); accCabeza(c, t, z, v, st); c.restore(); }
   const sinBrazo = z.hp < z.hpMax * 0.5 && !st.sinDano;
   brazoZ(c, -0.03, -0.32, -1.35 - sway * 0.6 - comeA, -0.2 - comeA * 0.5, v.piel, v.cam, sinBrazo);
   c.restore();
@@ -425,7 +455,7 @@ export function dibujarZombi(c, z, x, y, u, t, st) {
   // muerte
   const articulado = !['perrillo', 'pulidora', 'honda', 'moho'].includes(z.tipo);
   if (z.estado === 'muere') { const k = Math.min(1, z.tm / 1.0); if (articulado) c.globalAlpha = 1 - Math.max(0, (k - 0.7) / 0.3); else { c.globalAlpha = 1 - k * k; c.rotate(-0.5 * Math.min(1, k * 3) * (z.dir || -1) * -1); c.translate(0, k * 0.15); } }
-  if (z.flash > 0 && !A.reducir) c.filter = 'brightness(1.9)';
+  const golpe = z.flash > 0 && !A.reducir;
   VOL.on = A.calidad !== 0;
   if (z.cayendo) { const k = Math.max(0, z.cae / 2.2); c.translate(0, -k * 3.2); }
   if (z.fase) c.globalAlpha *= 0.4; else if (z.tipo === 'espectro') c.globalAlpha *= 0.75;
@@ -438,11 +468,23 @@ export function dibujarZombi(c, z, x, y, u, t, st) {
   }
   if (z.sumergido) { elip(c, 0, -0.02, 0.3, 0.1, 'rgba(60,170,220,.65)'); circ(c, -0.02, -0.14, 0.12, '#7fc9b0', '#235', 0.02); circ(c, -0.07, -0.16, 0.05, 'rgba(120,220,255,.9)', '#fff', 0.015); circ(c, 0.04, -0.16, 0.05, 'rgba(120,220,255,.9)', '#fff', 0.015); VOL.on = false; c.restore(); return; }
   const k = v.acc;
+  if (golpe && (z.tipo === 'perrillo' || z.tipo === 'pulidora' || z.tipo === 'honda' || z.tipo === 'moho')) c.filter = 'brightness(1.9)';
   if (z.tipo === 'perrillo') perro(c, t, z, v, estado);
   else if (z.tipo === 'pulidora') pulidora(c, t, z, v);
   else if (z.tipo === 'honda') honda(c, t, z, v, estado);
   else if (z.tipo === 'moho') moho(c, t, z);
-  else { if (z.tipo === 'gargola') alas(c, t); if (k === 'paracaidas' && z.cayendo) paraca(c); humano(c, t, z, v, estado); if (k === 'globo' && !z.vuelo) { } }
+  else {
+    const rapido = typeof document !== 'undefined' && !A.dalt && z.estado !== 'muere' && (estado.anda || estado.come) && !z.salto && !z.cayendo && z.tipo !== 'gargola' && z.tipo !== 'espectro' && k !== 'globo' && k !== 'paracaidas';
+    if (rapido) {
+      const N = estado.come ? 8 : 12, f0 = estado.come ? t * 9 + z.id : t * (v.corre ? 7.5 : 3.6) + z.id * 1.7, fr = ((Math.floor(f0 / TAU * N) % N) + N) % N;
+      const a = z.arm, et = a && a.hpMax ? Math.min(2, Math.floor((1 - a.hp / a.hpMax) * 3)) : -1, sinB = z.hp < z.hpMax * 0.5 ? 1 : 0, esc = escalaPose(c);
+      const grande = k === 'reja' || k === 'pertiga' || k === 'escalera' || k === 'viga' || k === 'diario', X0 = grande ? -0.95 : -0.78, W = grande ? 1.75 : 1.25, Y0 = -1.7, H = 1.85;
+      const key = 'z' + z.tipo + (estado.come ? 'c' : 'a') + fr + (a ? a.k + et : '') + sinB + (estado.rabia ? 'r' : '') + (z.dir === 1 ? 'd' : '') + (z.ataque > 0 && k === 'viga' ? 'g' : '') + '|' + esc;
+      const can = pose(c, key, X0, Y0, W, H, esc, (g) => { VOL.on = A.calidad !== 0; const zz = Object.assign({}, z, { id: 0, hp: sinB ? z.hpMax * 0.4 : z.hpMax, arm: a ? { k: a.k, hp: a.hpMax * (1 - (et + 0.5) / 3), hpMax: a.hpMax } : null }); humano(g, 0, zz, v, { anda: estado.anda, come: estado.come, rabia: estado.rabia, sinDano: false, fase: (fr + 0.5) / N * TAU }); VOL.on = false; });
+      if (can && golpe) destello(c, can, X0, Y0, W, H);
+      if (!can) { if (golpe) c.filter = 'brightness(1.9)'; humano(c, t, z, v, estado); }
+    } else { if (golpe) c.filter = 'brightness(1.9)'; if (z.tipo === 'gargola') alas(c, t); if (k === 'paracaidas' && z.cayendo) paraca(c); humano(c, t, z, v, estado); }
+  }
   if (z.hip) { circ(c, 0, -0.5, 0.45, 'rgba(255,90,220,.15)', '#ff5adc', 0.03); }
   if (z.cong > 0) { c.globalCompositeOperation = 'source-over'; rect(c, -0.3, -1.05, 0.6, 1.08, 'rgba(160,225,255,.45)', '#d9f5ff', 0.1); }
   else if (z.lento > 0) { elip(c, 0, -0.5, 0.3, 0.55, 'rgba(120,190,255,.2)'); }
