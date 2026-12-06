@@ -125,7 +125,7 @@ export class Vista {
         const hp = p.hp / p.hpMax; if (p.verde > 0) p.verde -= dt;
         if (p.verde > 0 || (p.fx && p.fx.t > 0) || p.esp || p.gigante > 0 || p.inv > 0) { g.globalCompositeOperation = 'lighter'; const gr = g.createRadialGradient(x, y - t * 0.45, t * 0.1, x, y - t * 0.45, t * 0.8); gr.addColorStop(0, p.inv > 0 ? 'rgba(160,220,255,0.55)' : 'rgba(100,255,120,0.5)'); gr.addColorStop(1, 'rgba(100,255,120,0)'); g.fillStyle = gr; g.fillRect(x - t, y - t * 1.4, t * 2, t * 1.6); g.globalCompositeOperation = 'source-over'; }
         if (cl.ter === 'agua' && !esBase) { }
-        Ar.dibujarPlanta(g, p.id, x, esBase ? y + t * 0.02 : y - (cl.base ? t * 0.12 : 0), t, T + p.c * 0.7 + p.r, { hp, hit: p.hit, nv: p.nv, gigante: p.gigante > 0, verde: p.verde });
+        Ar.dibujarPlanta(g, p.id, x, esBase ? y + t * 0.02 : y - (cl.base ? t * 0.12 : 0), t, T + p.c * 0.7 + p.r, { hp, hit: p.hit, nv: p.nv, gigante: p.gigante > 0, verde: p.verde, dis: P[p.id].int ? p.t : null });
         g.globalAlpha = 1;
         if (hp < 0.999 && !esBase) { const bw = t * 0.5; g.fillStyle = 'rgba(0,0,0,0.5)'; g.fillRect(x - bw / 2, y + 2, bw, 4); g.fillStyle = hp > 0.5 ? '#6f6' : hp > 0.25 ? '#fc4' : '#f55'; g.fillRect(x - bw / 2, y + 2, bw * Math.max(0, hp), 4); }
         if (p.atur > 0) { g.fillStyle = '#fff'; g.font = `${t * 0.4}px sans-serif`; g.textAlign = 'center'; g.fillText('💤', x, y - t * 0.9); }
