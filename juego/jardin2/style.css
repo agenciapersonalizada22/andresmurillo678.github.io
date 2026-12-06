@@ -166,3 +166,37 @@ body.con-pantalla #pantalla[data-t=menu]{background:linear-gradient(rgba(10,6,2,
 .barra-est{display:block;height:8px;border-radius:999px;background:rgba(0,0,0,.4);overflow:hidden;margin:3px 0}
 .barra-est i{display:block;height:100%;background:linear-gradient(90deg,#ffd34a,#ffb01a)}
 @media (max-width:480px){.mundo .mini{width:88px;height:52px}}
+/* ===== campo de juego: panel de madera, sobres de semillas, barra con banderas y avisos ===== */
+.juego .hud-top{background:linear-gradient(rgba(30,16,4,.55),rgba(30,16,4,0))}
+.juego .hb{background:linear-gradient(#8f5f31,#5c3816);border:2px solid #2b1806;box-shadow:inset 0 2px 0 rgba(255,235,190,.3),0 2px 0 rgba(0,0,0,.45);border-radius:12px;text-shadow:0 1px 1px #000}
+.juego .hb:hover{filter:brightness(1.1)}
+.juego .hud-ch{background:linear-gradient(#6e4521,#46290f);border:2px solid #2b1806;box-shadow:inset 0 2px 0 rgba(255,235,190,.25),0 2px 0 rgba(0,0,0,.45);color:#fff2a8;text-shadow:0 1px 2px #000;min-width:86px}
+.juego .hud-ch .ic{color:#ffd23a;filter:drop-shadow(0 0 4px rgba(255,210,60,.8));font-size:1.2rem}
+.juego .hud-n{font-weight:800;opacity:1;color:#fff4d6}
+.juego .hud-mid .prog{position:relative;height:12px;overflow:visible;background:linear-gradient(#3a2410,#5a3a1a);border:2px solid #2b1806;border-radius:8px;box-shadow:inset 0 2px 3px rgba(0,0,0,.5);margin:0 8px 0 4px}
+.juego .hud-mid .prog-f{border-radius:6px;background:linear-gradient(#9cf06a,#4aa82a);box-shadow:inset 0 2px 0 rgba(255,255,255,.35)}
+.juego .prog-b{position:absolute;top:-9px;width:3px;height:16px;background:#5a3a1a;transform:translateX(-50%);pointer-events:none}
+.juego .prog-b::after{content:"";position:absolute;left:3px;top:0;width:11px;height:8px;background:#d83a2a;clip-path:polygon(0 0,100% 30%,0 100%);transition:transform .3s}
+.juego .prog-b.alc::after{background:#ffd23a;transform:scale(1.2)}
+.juego .prog-cab{position:absolute;top:50%;width:18px;height:18px;transform:translate(-50%,-50%);border-radius:50% 50% 45% 45%;background:radial-gradient(circle at 35% 40%,#1a1a12 0 2px,transparent 2.5px),radial-gradient(circle at 65% 40%,#1a1a12 0 2px,transparent 2.5px),linear-gradient(#a8b87e,#6f8452);border:2px solid #2b3418;box-shadow:0 1px 2px rgba(0,0,0,.6);transition:left .3s;pointer-events:none}
+.juego .prog.jefe .prog-f{background:linear-gradient(#ff8ae0,#c83aa8)}
+.juego .semillas{background:linear-gradient(90deg,#7c5028,#5e3a18);border:3px solid #2b1806;border-radius:14px;padding:5px;box-shadow:inset 0 2px 0 rgba(255,235,190,.2),0 4px 10px rgba(0,0,0,.45)}
+.juego:not(.vert) .semillas{width:calc(70px*var(--tam) + 16px);top:54px;bottom:auto;max-height:calc(100% - 62px)}
+.juego.vert .semillas{background:linear-gradient(#7c5028,#5e3a18)}
+.juego .carta{border:2px solid #4a3112;border-radius:8px;background:linear-gradient(#fbf3d8,#e6d3a0);color:#3a2408;box-shadow:0 2px 0 #3a2408,0 3px 6px rgba(0,0,0,.35);padding:3px 3px 0;transition:transform .12s,box-shadow .12s}
+.juego .carta canvas{border-radius:6px;background:radial-gradient(circle at 50% 35%,#c9f0a0,#6cb84a);box-shadow:inset 0 0 0 1px rgba(40,80,20,.5);height:calc(100% - 19px)}
+.juego .carta .coste{background:none;color:#3a2408;font-size:.85rem;bottom:1px;text-shadow:none;display:flex;align-items:center;justify-content:center;gap:2px}
+.juego .carta .coste:not(:empty)::before{content:"";width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6c0,#ffb21e);box-shadow:0 0 3px #ffb21e}
+.juego .carta .tecla{color:#5a3a12;opacity:.75;font-weight:800;text-shadow:0 1px 0 rgba(255,255,255,.6);z-index:1}
+.juego .carta .cd{background:rgba(30,18,6,.55)}
+.juego .carta.no{filter:grayscale(.55) brightness(.78)}
+.juego .carta.sel{border-color:#ffd23a;transform:translateY(-3px) scale(1.05);box-shadow:0 0 0 2px #ffd23a,0 0 14px rgba(255,210,60,.8)}
+.juego.vert .carta.sel{transform:translateY(-4px) scale(1.04)}
+.juego .pod{background:linear-gradient(#8f5f31,#5c3816);border:2px solid #2b1806;box-shadow:inset 0 2px 0 rgba(255,235,190,.3),0 2px 0 rgba(0,0,0,.45);text-shadow:0 1px 1px #000}
+.juego .pod.on{background:linear-gradient(#c8862e,#8a5214);border-color:#ffd23a;box-shadow:0 0 0 2px #ffd23a,0 0 12px rgba(255,210,60,.7)}
+.juego .banner{font-size:calc(clamp(1.25rem,5.4vw,2.2rem)*var(--ts));color:#fff4b8;-webkit-text-stroke:2px #6a1a08;paint-order:stroke fill;text-shadow:0 4px 0 #6a1a08,0 6px 14px rgba(0,0,0,.6);letter-spacing:.02em;top:24%}
+.juego .banner.on{animation:bannerPop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes bannerPop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.juego .banner.on{animation:none}}
+.juego .banner.quieto.on{animation:none}
+.juego .banner.largo{font-size:calc(clamp(.95rem,3.6vw,1.35rem)*var(--ts));-webkit-text-stroke:1px #4a1206;text-shadow:0 2px 0 #4a1206,0 4px 10px rgba(0,0,0,.6);max-width:760px;margin:0 auto}
