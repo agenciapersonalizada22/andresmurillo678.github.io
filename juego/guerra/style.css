@@ -53,7 +53,7 @@ button { font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: tra
   letter-spacing: 1px;
   box-shadow: 0 0 12px rgba(61, 245, 255, 0.35);
 }
-body:not(.enTitulo) .volver { display: none; }
+body:not(.enTitulo) .volver { display: none !important; } /* gana a comun/accesibilidad.css: en partida taparia el panel de datos */
 
 /* ---------------------------------------------------------- HUD */
 #hud { position: fixed; inset: 0; z-index: 30; pointer-events: none; text-shadow: 0 1px 3px #000; }
@@ -76,7 +76,7 @@ body:not(.enTitulo) .volver { display: none; }
 .barra { height: 9px; margin-top: 6px; border-radius: 5px; background: rgba(255, 255, 255, 0.15); overflow: hidden; }
 #hVida { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #3df58a, #3df5ff); transition: width 0.15s; }
 #hVida.bajo { background: linear-gradient(90deg, #ff4d6d, #ff9d3d); }
-#modulos { display: flex; gap: 4px; margin-top: 6px; font-size: 9px; }
+#modulos { display: flex; gap: 4px; margin-top: 6px; font-size: 9px; letter-spacing: 0; }
 #modulos span { flex: 1; text-align: center; padding: 2px 0; border-radius: 4px; background: rgba(61, 245, 138, 0.3); }
 #modulos span.mal { background: rgba(255, 157, 61, 0.55); }
 #modulos span.roto { background: rgba(255, 77, 109, 0.65); }
@@ -609,3 +609,12 @@ body.zurdo #btnChat { right: auto !important; left: calc(322px + var(--seguro-iz
 .rankPie { text-align: center; font-size: 11px; }
 .cuentaFila { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
 .cuentaFila small { display: block; color: #c9c2f0; font-size: 11px; margin-top: 3px; }
+
+/* Telefono en horizontal: cada panel en su sitio, sin pisar botones ni joystick */
+@media (max-height: 520px) and (min-width: 521px) {
+  body.tactil #tickets { top: calc(60px + var(--seguro-arriba)); font-size: 11px; }
+  body.tactil #misionTxt { top: calc(92px + var(--seguro-arriba)); }
+  body.tactil #estado { top: calc(132px + var(--seguro-arriba)); bottom: auto; left: calc(10px + var(--seguro-izq)); transform: none; max-width: 200px; white-space: normal; text-align: left; font-size: 10px; }
+  body.tactil #pistaTut { max-width: 34vw; bottom: calc(24px + var(--seguro-abajo)); }
+  body.tactil #btnFreno, body.tactil #btnAcel { font-size: 9px; }
+}

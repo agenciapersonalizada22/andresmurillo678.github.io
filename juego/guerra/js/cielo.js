@@ -7,6 +7,7 @@ varying vec3 vDir;
 void main() {
   vDir = normalize(position);
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  gl_Position.z = gl_Position.w * 0.99999; // siempre al fondo: con distancia baja o media el plano lejano recortaba la cupula
 }`;
 const FRAG = `
 varying vec3 vDir;
@@ -83,7 +84,7 @@ export class Cielo {
       const pos = new Float32Array(d.estrellas * 3);
       for (let i = 0; i < d.estrellas; i++) {
         const a = Math.random() * Math.PI * 2, y = 0.18 + Math.random() * 0.82, r = Math.sqrt(1 - y * y);
-        pos[i * 3] = Math.cos(a) * r * 3300; pos[i * 3 + 1] = y * 3300; pos[i * 3 + 2] = Math.sin(a) * r * 3300;
+        pos[i * 3] = Math.cos(a) * r * 2300; pos[i * 3 + 1] = y * 2300; pos[i * 3 + 2] = Math.sin(a) * r * 2300;
       }
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.BufferAttribute(pos, 3));

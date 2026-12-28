@@ -58,7 +58,7 @@ export const reducirMov = () => A.acc.reducirMov;
 
 /* ---------- panel ---------- */
 const PESTANAS = [['graficos', 'Gráficos'], ['audio', 'Audio'], ['controles', 'Controles'], ['acc', 'Accesibilidad'], ['datos', 'Datos']];
-const NOMBRES_TECLAS = { uno: 'Gritar UNO / cazar', robar: 'Robar', pasar: 'Pasar', desafiar: 'Desafiar +4', jugar: 'Jugar carta', menu: 'Menú / pausa', chat: 'Chat', izq: 'Mano a la izquierda', der: 'Mano a la derecha' };
+const NOMBRES_TECLAS = { uno: 'Gritar CHISPA / cazar', robar: 'Robar', pasar: 'Pasar', desafiar: 'Desafiar +4', jugar: 'Jugar carta', menu: 'Menú / pausa', chat: 'Chat', izq: 'Mano a la izquierda', der: 'Mano a la derecha' };
 
 export function panelAjustes(cont, opts = {}) {
   let pest = opts.pest || 'graficos';
@@ -136,7 +136,7 @@ const CONSTRUCTORES = {
       c.appendChild(fila(NOMBRES_TECLAS[k], b));
     }
     c.appendChild(h('button', { type: 'button', cls: 'btn sec', 'data-f': 1, txt: 'Restablecer teclas', on: { click: () => { D.teclas = { ...TECLAS_BASE }; guardar(); c.textContent = ''; CONSTRUCTORES.controles(c); } } }));
-    c.appendChild(h('p', { cls: 'aj-nota', txt: 'Mando Xbox: cruceta o stick recorren la mano · A jugar · X robar · Y UNO / cazar · B pasar · LB/RB chat rápido · MENÚ pausa.' }));
+    c.appendChild(h('p', { cls: 'aj-nota', txt: 'Mando Xbox: cruceta o stick recorren la mano · A jugar · X robar · Y CHISPA / cazar · B pasar · LB/RB chat rápido · MENÚ pausa.' }));
   },
   acc(c) {
     c.appendChild(fila('Texto grande', interruptor(A.acc, 'textoGrande')));

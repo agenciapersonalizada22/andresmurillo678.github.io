@@ -22,10 +22,22 @@ const FORMA = [
   (x, y, s, f) => `<rect x="${x - s * 0.8}" y="${y - s * 0.8}" width="${s * 1.6}" height="${s * 1.6}" fill="${f}"/>`,
   (x, y, s, f) => `<polygon points="${x},${y - s * 1.05} ${x + s * 0.85},${y} ${x},${y + s * 1.05} ${x - s * 0.85},${y}" fill="${f}"/>`
 ];
+// elementos propios de CHISPA: fuego, rayo, hoja y agua (uno por color, para no depender solo del color)
+export const ELEMENTOS = ['Fuego', 'Rayo', 'Hoja', 'Agua'];
+const TRAZO_EL = [
+  'M0 -14C6 -7 12 -2 9 7C7 14 -7 14 -9 7C-11 1 -5 0 -5 -6C-2 -4 0 -8 0 -14Z',
+  'M4 -15L-9 2H-1L-4 15L10 -3H1Z',
+  'M-11 12C-14 -6 0 -14 12 -12C13 3 5 12 -6 9L-9 13Z',
+  'M0 -14C7 -4 10 1 10 5A10 10 0 0 1 -10 5C-10 1 -7 -4 0 -14Z'
+];
+const elemento = (c, x, y, k, f) => `<path d="${TRAZO_EL[c]}" transform="translate(${x} ${y}) scale(${k})" fill="${f}"/>`;
+const claro = (h, k) => '#' + [1, 3, 5].map((i) => { const n = parseInt(h.slice(i, i + 2), 16); return Math.round(n + (255 - n) * k).toString(16).padStart(2, '0'); }).join('');
+const oscuro = (h, k) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(h.slice(i, i + 2), 16) * (1 - k)).toString(16).padStart(2, '0')).join('');
+const PLACA = 'M50 17L87 39V111L50 133L13 111V39Z';
 export function iconoColor(c, tema = 'clasico', tam = 28) {
   const T = TEMAS[tema] || TEMAS.clasico;
   const f = T.col[c];
-  const cuerpo = T.formas ? FORMA[c](16, 16, 11, f) : `<circle cx="16" cy="16" r="12" fill="${f}" stroke="#fff" stroke-width="2"/>`;
+  const cuerpo = T.formas ? FORMA[c](16, 16, 11, f) : `<circle cx="16" cy="16" r="13" fill="${f}" stroke="#fff" stroke-width="2"/>${elemento(c, 16, 16, 0.55, c === 1 || T.neon ? '#16102a' : '#fff')}`;
   return `<svg viewBox="0 0 32 32" width="${tam}" height="${tam}" aria-hidden="true">${cuerpo}</svg>`;
 }
 
@@ -33,7 +45,7 @@ function simbolo(v, col, T, esc) {
   const k = esc || 1, s = (body) => `<g transform="scale(${k})">${body}</g>`;
   const trazo = T.neon ? col : col;
   switch (v) {
-    case SALTO: return s(`<circle r="19" fill="none" stroke="${trazo}" stroke-width="8"/><line x1="-13.4" y1="-13.4" x2="13.4" y2="13.4" stroke="${trazo}" stroke-width="8" stroke-linecap="round"/>`);
+    case SALTO: return s(`<g fill="none" stroke="${trazo}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M-20 -17L-3 0L-20 17"/><path d="M3 -17L20 0L3 17"/></g>`);
     case REVERSA: return s(`<g fill="${trazo}" stroke="${trazo}" stroke-linejoin="round"><path d="M-22 -9 H8" stroke-width="9" fill="none" stroke-linecap="butt"/><polygon points="4,-24 26,-9 4,6"/><path d="M22 11 H-8" stroke-width="9" fill="none"/><polygon points="-4,-4 -26,11 -4,26"/></g>`);
     case MAS2: return s(`<g fill="${trazo}"><rect x="-17" y="-26" width="18" height="26" rx="3" transform="rotate(-12)"/><rect x="-1" y="-24" width="18" height="26" rx="3" transform="rotate(10)" opacity=".85"/></g><text y="26" text-anchor="middle" font-size="26" font-weight="900" fill="${trazo}">+2</text>`);
     case COMODIN: return s(`<g transform="rotate(-25)"><path d="M0 0 L0 -24 A24 24 0 0 1 24 0Z" fill="${T.col[1]}"/><path d="M0 0 L24 0 A24 24 0 0 1 0 24Z" fill="${T.col[2]}"/><path d="M0 0 L0 24 A24 24 0 0 1 -24 0Z" fill="${T.col[3]}"/><path d="M0 0 L-24 0 A24 24 0 0 1 0 -24Z" fill="${T.col[0]}"/></g>`);
@@ -48,7 +60,7 @@ function esquina(v, c, col, T) {
   const peq = v <= 9 || v === MAS2 || v === MAS4
     ? `<text text-anchor="middle" font-size="${v === MAS2 || v === MAS4 ? 14 : 19}" font-weight="900" fill="${tinta}" font-family="Arial Black,Arial,sans-serif">${etiqueta(v)}</text>`
     : v === COMODIN ? simbolo(v, col, T, 0.3) : simbolo(v, tinta, T, 0.3);
-  const forma = T.formas && c < 4 ? FORMA[c](0, 14, 5, tinta) : '';
+  const forma = c < 4 ? (T.formas ? FORMA[c](-5, 12, 4, tinta) : elemento(c, -5, 12, 0.36, tinta)) : '';
   return `<g transform="translate(15 22)">${peq}${forma}</g>`;
 }
 
@@ -61,23 +73,16 @@ export function svgCarta(id, tema = 'clasico') {
   const T = TEMAS[tema] || TEMAS.clasico;
   const comodin = c === 4;
   const col = comodin ? '#ffffff' : T.col[c];
-  let cuerpo;
-  if (T.neon) {
-    const borde = comodin ? 'url(#arco)' : col;
-    cuerpo = `<defs><linearGradient id="arco"><stop offset="0" stop-color="${T.col[0]}"/><stop offset=".33" stop-color="${T.col[1]}"/><stop offset=".66" stop-color="${T.col[2]}"/><stop offset="1" stop-color="${T.col[3]}"/></linearGradient></defs>
-      <rect x="1.5" y="1.5" width="97" height="147" rx="11" fill="#0a0a1c" stroke="${borde}" stroke-width="3.2"/>
-      <rect x="6" y="6" width="88" height="138" rx="8" fill="none" stroke="${borde}" stroke-opacity=".35" stroke-width="1.5"/>
-      <ellipse cx="50" cy="75" rx="31" ry="46" transform="rotate(25 50 75)" fill="${comodin ? '#14142c' : col}" fill-opacity="${comodin ? 1 : 0.14}" stroke="${borde}" stroke-width="2.2"/>`;
-  } else {
-    const fondo = comodin ? '#17171f' : col;
-    cuerpo = `<rect x="0" y="0" width="100" height="150" rx="12" fill="#fff"/><rect x="5" y="5" width="90" height="140" rx="8" fill="${fondo}"/>
-      <ellipse cx="50" cy="75" rx="32" ry="48" transform="rotate(25 50 75)" fill="${comodin ? '#f6f6fa' : '#fff'}"/>`;
-  }
-  const marca = T.formas && !comodin ? `<g opacity=".18">${FORMA[c](50, 75, 30, col)}</g>` : '';
-  const centro = simbolo(v, col, T);
-  const formaCentro = T.formas && !comodin && v <= 9 ? FORMA[c](50, 108, 7.5, col) : '';
-  const formasComodin = T.formas && comodin ? [0, 1, 2, 3].map((i) => FORMA[i](50 + (i % 2 ? 9 : -9) * 1.2, 75 + (i < 2 ? -9 : 9) * 1.2, 4.6, '#fff')).join('') : '';
-  r = `<svg class="svgc" viewBox="0 0 100 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">${cuerpo}${marca}<g transform="translate(50 75)">${centro}</g>${formaCentro}${formasComodin}
+  const uid = tema + id, vivo = comodin ? '#ffffff' : T.neon ? col : claro(col, c === 1 ? 0.05 : 0.18);
+  const arco = `<linearGradient id="a${uid}" x2="1" y2="1">${[0, 1, 2, 3].map((q) => `<stop offset="${q / 3}" stop-color="${T.col[q]}"/>`).join('')}</linearGradient>`;
+  const grad = comodin ? arco : `<linearGradient id="a${uid}" x2="1" y2="1"><stop offset="0" stop-color="${claro(col, 0.08)}"/><stop offset="1" stop-color="${oscuro(col, 0.28)}"/></linearGradient>`;
+  const lado = T.neon ? '#0a0a1c' : `url(#a${uid})`;
+  const cuerpo = `<defs>${grad}</defs><rect x="1.5" y="1.5" width="97" height="147" rx="12" fill="${lado}" stroke="${T.neon ? `url(#a${uid})` : '#fff6e0'}" stroke-width="3"/>
+    <path d="M1 62L30 2M99 88L70 148" stroke="#fff" stroke-opacity=".16" stroke-width="9"/>
+    <path d="${PLACA}" fill="#17122c" stroke="${comodin ? `url(#a${uid})` : vivo}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M50 24L81 42.500V107.500L50 126L19 107.500V42.500Z" fill="none" stroke="${vivo}" stroke-opacity=".28" stroke-width="1.4"/>`;
+  const pie = comodin ? [0, 1, 2, 3].map((q) => (T.formas ? FORMA[q](35 + q * 10, 110, 4, T.col[q]) : elemento(q, 35 + q * 10, 110, 0.3, T.col[q]))).join('') : T.formas ? FORMA[c](50, 110, 8, vivo) : elemento(c, 50, 110, 0.72, vivo);
+  r = `<svg class="svgc" viewBox="0 0 100 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">${cuerpo}<g transform="translate(50 68) scale(.88)">${simbolo(v, vivo, T)}</g>${pie}
     ${esquina(v, c, col, T)}<g transform="rotate(180 50 75)">${esquina(v, c, col, T)}</g></svg>`;
   cache.set(k, r);
   return r;
@@ -88,13 +93,13 @@ export function svgDorso(tema = 'clasico') {
   const k = 'dorso:' + tema;
   let r = cache.get(k);
   if (r) return r;
-  const neon = T.neon;
+  const cuarto = [[27, 50], [73, 50], [27, 100], [73, 100]];
   r = `<svg class="svgc" viewBox="0 0 100 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-    <rect width="100" height="150" rx="12" fill="${neon ? '#0a0a1c' : '#fff'}" ${neon ? `stroke="${T.col[3]}" stroke-width="3"` : ''}/>
-    <rect x="5" y="5" width="90" height="140" rx="8" fill="${neon ? '#10102a' : '#16161d'}" ${neon ? `stroke="${T.col[0]}" stroke-width="1.5"` : ''}/>
-    <ellipse cx="50" cy="75" rx="32" ry="48" transform="rotate(25 50 75)" fill="${neon ? 'none' : T.col[0]}" ${neon ? `stroke="${T.col[0]}" stroke-width="3"` : ''}/>
-    <text x="50" y="86" text-anchor="middle" font-size="34" font-weight="900" font-style="italic" font-family="Arial Black,Arial,sans-serif" fill="${neon ? T.col[1] : T.col[1]}" stroke="#16161d" stroke-width="${neon ? 0 : 2.4}" paint-order="stroke">UNO</text>
-    <g fill="${T.col[2]}" opacity=".9"><circle cx="15" cy="18" r="4"/><circle cx="85" cy="132" r="4"/></g><g fill="${T.col[3]}" opacity=".9"><circle cx="85" cy="18" r="4"/><circle cx="15" cy="132" r="4"/></g></svg>`;
+    <rect x="1.5" y="1.5" width="97" height="147" rx="12" fill="#17122c" stroke="${T.neon ? T.col[3] : '#fff6e0'}" stroke-width="3"/>
+    <path d="M50 8V142M8 75H92" stroke="#fff" stroke-opacity=".12" stroke-width="1.500"/>
+    ${cuarto.map(([x, y], q) => (T.formas ? FORMA[q](x, y > 75 ? 118 : 32, 9, T.col[q]) : elemento(q, x, y > 75 ? 118 : 32, 0.8, T.col[q]))).join('')}
+    <circle cx="50" cy="75" r="25" fill="#241b44" stroke="#ffd23d" stroke-width="2.500"/>
+    <path d="M50 53L55.500 69.500L72 75L55.500 80.500L50 97L44.500 80.500L28 75L44.500 69.500Z" fill="#ffd23d"/><circle cx="50" cy="75" r="4.500" fill="#fffbe6"/></svg>`;
   cache.set(k, r);
   return r;
 }

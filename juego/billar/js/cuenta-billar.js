@@ -1,4 +1,4 @@
-// Integracion de UNO con la plataforma de cuentas (window.Cuenta): perfil, nube, puntajes, logros/XP y rankings.
+// Integracion del juego con la plataforma de cuentas (window.Cuenta): perfil, nube, puntajes, logros/XP y rankings.
 // Todo es tolerante: sin Cuenta, sin sesion o sin red el juego sigue funcionando igual.
 import { h } from './dom.js';
 import { PUNTAJES } from './progreso.js';

@@ -62,7 +62,7 @@ export function ficha(c, o) {
   c.restore();
 }
 function mitad(c, v, cx, w, T, o) {
-  const s = w * 0.42;
+  const s = w * 0.28; // separacion de puntos: dejan margen con el borde y la raya
   const col = o.pips === 'color' ? PIP_COLOR[v] : o.pips === 'dalto' ? PIP_DALTO[v] : T.pip;
   c.fillStyle = col;
   if (o.numeros) {
@@ -70,8 +70,8 @@ function mitad(c, v, cx, w, T, o) {
     c.save(); c.translate(cx, 0); c.rotate(-(o.ang || 0)); c.fillText(String(v), 0, 0); c.restore();
     return;
   }
-  const p = puntos(v), r = v > 9 ? s * 0.13 : v > 6 ? s * 0.17 : s * 0.2;
-  const sx = v > 9 ? s * 0.85 : s, sy = v > 9 ? s * 0.95 : s;
+  const p = puntos(v), r = w * (v > 9 ? 0.066 : v > 6 ? 0.08 : 0.092);
+  const sx = s, sy = v > 9 ? s * 1.2 : s;
   for (const q of p) { c.beginPath(); c.arc(cx + q[0] * sx, q[1] * sy, r, 0, 6.283); c.fill(); }
   if (o.detalle && p.length) { c.fillStyle = 'rgba(255,255,255,.28)'; for (const q of p) { c.beginPath(); c.arc(cx + q[0] * sx - r * 0.3, q[1] * sy - r * 0.3, r * 0.3, 0, 6.283); c.fill(); } }
 }

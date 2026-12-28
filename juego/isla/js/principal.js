@@ -52,7 +52,7 @@ function pintarMenu() {
   const p = G.prog, g = hayPartidaGuardada(), btn = (txt, fn, cls) => h('button', { type: 'button', cls: 'btn ' + (cls || ''), 'data-f': 1, txt, on: { click: () => { Son.iniciar(); Son.sfx('ui', 0.5); fn(); } } });
   const chip = h('div', { cls: 'cuenta-linea' }); CI.pintarChip(chip, abrirCuenta);
   menu.append(h('div', { cls: 'logo', 'aria-hidden': 'true' }, [figura(SKINS.find((s) => s.id === p.skin) || SKINS[0], perfil().color)]),
-    h('h1', { cls: 'gran', txt: 'ISLA FINAL' }), h('p', { cls: 'lema', txt: 'Salta del bus, construye y sé el último en pie.' }), chip,
+    h('h1', { cls: 'gran', txt: 'ISLA FINAL' }), h('p', { cls: 'lema', txt: 'Salta de la Manta, construye y sé el último en pie.' }), chip,
     h('p', { cls: 'monedas', txt: nombreMostrar() + ' · ' + p.monedas + ' monedas · ' + p.stats.victorias + ' victorias' }),
     h('div', { cls: 'lista-menu' }, [
       g ? btn('Continuar partida (' + { solitario: 'solitario', duos: 'dúos', creativo: 'creativo' }[g.modo] + ')', continuar, 'grande inicial') : null,
@@ -90,8 +90,8 @@ async function empezar(o) {
 }
 function mostrarTutorial(o) {
   if (G.prog.tutorial || o.restaurar) return; G.prog.tutorial = 1; PR_guardar();
-  const L = esMovil() ? ['Usa el joystick izquierdo para moverte y arrastra a la derecha para mirar', 'Toca Salto para lanzarte del bus y otra vez para abrir el planeador', 'Toca el loot y pulsa Usar para recogerlo', 'Con el pico golpea árboles y rocas para obtener materiales', 'Construye con Construir y usa Editar para hacer puertas', 'Mantente dentro del círculo blanco del mapa']
-    : ['WASD y ratón para moverte y mirar; Espacio para lanzarte del bus', 'Abre el planeador con Espacio; aterriza cerca de un edificio', 'E recoge armas y abre cofres; el pico (tecla 1) rompe árboles y rocas', 'Q F C V: pared, piso, rampa y techo; G edita (puertas y ventanas)', 'Mantente dentro del círculo blanco: la tormenta hace daño'];
+  const L = esMovil() ? ['Usa el joystick izquierdo para moverte y arrastra a la derecha para mirar', 'Toca Salto para lanzarte de la Manta y otra vez para abrir el planeador', 'Toca el loot y pulsa Usar para recogerlo', 'Con el pico golpea árboles y rocas para obtener materiales', 'Construye con Construir y usa Editar para hacer puertas', 'Mantente dentro del círculo blanco del mapa']
+    : ['WASD y ratón para moverte y mirar; Espacio para lanzarte de la Manta', 'Abre el planeador con Espacio; aterriza cerca de un edificio', 'E recoge armas y abre cofres; el pico (tecla 1) rompe árboles y rocas', 'Q F C V: pared, piso, rampa y techo; G edita (puertas y ventanas)', 'Mantente dentro del círculo blanco: la tormenta hace daño'];
   L.forEach((t, i) => setTimeout(() => { if (G.P && enPartida) G.hud.mensaje(t, 4200); }, 5000 + i * 9000));
 }
 async function pedirWake() { try { if (navigator.wakeLock && esMovil()) wake = await navigator.wakeLock.request('screen'); } catch (e) { wake = null; } }

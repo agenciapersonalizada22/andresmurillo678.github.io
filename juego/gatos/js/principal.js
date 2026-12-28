@@ -16,7 +16,7 @@ const Red = window.Red, Lobby = window.Lobby, Mando = window.Mando;
 let pantalla = 'menu', capaPausa = null, capasAbiertas = [], wake = null;
 
 const OPTS = {
-  juego: 'Gatos Explosivos', juegoId: 'gatos', maxJugadores: 4, minJugadores: 1,
+  juego: 'Michis al Límite', juegoId: 'gatos', maxJugadores: 4, minJugadores: 1,
   alIniciar: (config, jugadores) => Sesion.alIniciar(config, jugadores),
   alCerrar: () => {}
 };

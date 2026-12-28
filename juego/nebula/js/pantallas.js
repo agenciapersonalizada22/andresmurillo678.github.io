@@ -71,7 +71,7 @@ const Pantallas = (() => {
     return (g, x, y, w, h) => {
       const sp = Dibujo.sprNave(def().id); if (sp) g.drawImage(sp, x + w - 96, y + h / 2 - 40, 80, 80);
       const n = def(); UI.txt(g, n.desc, x + 16, y + 44, 11, '#9a8cff', 'left', 500);
-      const barra = (k, v, c, yy) => { UI.txt(g, k, x + 16, yy, 10, '#c9c2ff', 'left', 500); g.fillStyle = '#2a2250'; g.fillRect(x + 90, yy - 4, 110, 8); g.fillStyle = c; g.fillRect(x + 90, yy - 4, 110 * Math.min(1, v), 8); };
+      const barra = (k, v, c, yy) => { UI.txt(g, k, x + 16, yy, 10, '#c9c2ff', 'left', 500); g.fillStyle = '#2a2250'; g.fillRect(x + 108, yy - 4, 100, 8); g.fillStyle = c; g.fillRect(x + 108, yy - 4, 100 * Math.min(1, v), 8); };
       barra('VELOCIDAD', n.vel / 460, '#3df5ff', y + 64); barra('RESISTENCIA', n.vida / 5, '#ff5c8a', y + 80); barra('POTENCIA', n.dmg / 1.4 * (0.15 / n.cad) * 0.8, '#ffd23d', y + 96);
       UI.txt(g, n.habNombre + ': ' + n.habDesc, x + 16, y + 114, 10, '#7dffb3', 'left', 500);
     };

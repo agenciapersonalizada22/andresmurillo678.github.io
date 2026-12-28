@@ -1,4 +1,4 @@
-// Integracion de UNO con la plataforma de cuentas (window.Cuenta): perfil, nube, puntajes, logros/XP y rankings.
+// Integracion del juego con la plataforma de cuentas (window.Cuenta): perfil, nube, puntajes, logros/XP y rankings.
 // Todo es tolerante: sin Cuenta, sin sesion o sin red el juego sigue funcionando igual.
 import { h } from './dom.js';
 export const PUNTAJES = [{ id: 'victorias', nombre: 'Victorias', unidad: 'victorias' }, { id: 'eliminaciones', nombre: 'Eliminaciones', unidad: 'bajas' }, { id: 'mejor_partida', nombre: 'Mejor partida', unidad: 'bajas' }];

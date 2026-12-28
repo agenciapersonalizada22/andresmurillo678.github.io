@@ -2,12 +2,29 @@
 import * as THREE from '../lib/three.module.min.js';
 import { ARMAS, RAREZAS } from './armas.js';
 import { SKINS } from './almacen.js';
+import { fusion, T as Tm, caja } from './geom.js';
+/* Piezas en espacio unitario (-0.5..0.5). El tono por vertice multiplica el color de la instancia: blanco = color de la skin, gris = sombra o prenda oscura. */
+const B = (c, x, y, z, w, h, d) => ({ g: caja(w, h, d), c, m: Tm(x, y, z) });
+const GEO = {
+  cabeza: () => fusion([B(0xffffff, 0, -0.04, 0, 0.92, 0.92, 0.92), B(0x4a372c, 0, 0.42, -0.04, 1.04, 0.26, 1.06), B(0x4a372c, 0, 0.1, -0.42, 1.02, 0.6, 0.24), B(0x4a372c, -0.49, 0.16, -0.12, 0.09, 0.4, 0.6), B(0x4a372c, 0.49, 0.16, -0.12, 0.09, 0.4, 0.6), B(0x1b1b22, -0.2, 0.02, 0.46, 0.13, 0.16, 0.05), B(0x1b1b22, 0.2, 0.02, 0.46, 0.13, 0.16, 0.05), B(0xc99a86, 0, -0.28, 0.46, 0.3, 0.06, 0.04), B(0xd9b3a0, 0, -0.52, 0, 0.5, 0.16, 0.5)]),
+  torso: () => fusion([B(0xffffff, 0, 0.06, 0, 0.94, 0.86, 0.9), B(0xffffff, 0, 0.36, 0, 1.12, 0.2, 0.96), B(0x8d8d96, -0.27, 0.1, 0.03, 0.2, 0.78, 1.02), B(0x8d8d96, 0.27, 0.1, 0.03, 0.2, 0.78, 1.02), B(0x6f6f78, 0, -0.06, 0.48, 0.42, 0.16, 0.12), B(0x35353c, 0, -0.42, 0, 0.98, 0.13, 1), B(0xd8c27a, 0, -0.42, 0.5, 0.16, 0.12, 0.06)]),
+  brazo: () => fusion([B(0xffffff, 0, 0.2, 0, 1.06, 0.6, 1.06), B(0xb9b9c0, 0, -0.18, 0, 0.88, 0.26, 0.88), B(0x43434b, 0, -0.41, 0, 1, 0.2, 1)]),
+  pierna: () => fusion([B(0xffffff, 0, 0.14, 0, 0.96, 0.74, 0.96), B(0xa8a8b0, 0, -0.02, 0.44, 0.7, 0.16, 0.16), B(0x3a332f, 0, -0.38, 0.06, 1.08, 0.24, 1.2)])
+};
+/* Planeador: vela curva a franjas con tirantes. */
+function geoVela() {
+  const p = [], n = 9;
+  for (let i = 0; i < n; i++) { const u = (i / (n - 1)) * 2 - 1, a = -u * 0.75, m = new THREE.Matrix4().makeRotationZ(a); m.setPosition(u * 1.75, 0.55 * (1 - u * u), 0); p.push({ g: caja(0.5, 0.07, 1.5 - u * u * 0.55), c: i % 2 ? 0xffffff : 0xb4b8c4, m }); }
+  for (const s of [-1, 1]) for (const z of [-0.4, 0.4]) { const m = new THREE.Matrix4().makeRotationZ(s * -0.72); m.setPosition(s * 0.85, -0.42, z * 0.6); p.push({ g: caja(0.025, 1.75, 0.025), c: 0x33363f, m }); }
+  return fusion(p);
+}
 export const EMOTES = ['Baile', 'Saludo', 'Giro', 'Salto', 'Aplauso', 'Robot'];
 export const DUR_EMOTE = 2.8;
 export function crearPersonajes(escena, max = 64) {
   const box = new THREE.BoxGeometry(1, 1, 1), mat = new THREE.MeshLambertMaterial({ color: 0xffffff }), mats = [];
-  const mk = (geo) => { const m = new THREE.InstancedMesh(geo || box, mat, max); m.frustumCulled = false; m.count = 0; m.castShadow = true; escena.add(m); mats.push(m); return m; };
-  const cabeza = mk(), torso = mk(), brI = mk(), brD = mk(), pI = mk(), pD = mk(), arma = mk(), plan = mk(new THREE.CylinderGeometry(1.5, 1.5, 0.08, 12));
+  const matV = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const mk = (geo) => { const m = new THREE.InstancedMesh(geo || box, geo && geo.attributes.color ? matV : mat, max); m.frustumCulled = false; m.count = 0; m.castShadow = true; escena.add(m); mats.push(m); return m; };
+  const cabeza = mk(GEO.cabeza()), torso = mk(GEO.torso()), brazo = GEO.brazo(), pierna = GEO.pierna(), brI = mk(brazo), brD = mk(brazo), pI = mk(pierna), pD = mk(pierna), arma = mk(), plan = mk(geoVela());
   const gorro = mk(new THREE.ConeGeometry(0.22, 0.4, 6)), cuernos = mk(new THREE.ConeGeometry(0.06, 0.25, 5)), mochila = mk(), antena = mk(new THREE.CylinderGeometry(0.02, 0.02, 0.35, 5)), corona = mk(new THREE.CylinderGeometry(0.2, 0.17, 0.14, 6));
   const base = new THREE.Matrix4(), m1 = new THREE.Matrix4(), m2 = new THREE.Matrix4(), q = new THREE.Quaternion(), eu = new THREE.Euler(), v1 = new THREE.Vector3(), v3 = new THREE.Vector3(), un = new THREE.Vector3(1, 1, 1), col = new THREE.Color(), qb = new THREE.Quaternion();
   const sk = {}; SKINS.forEach((s) => { sk[s.id] = s; });
@@ -62,7 +79,7 @@ export function crearPersonajes(escena, max = 64) {
       [cabeza, torso, brI, brD, pI, pD].forEach((m) => set(m, n.c)); set(arma, n.a); set(plan, n.p); set(gorro, n.g); set(cuernos, n.cu); set(mochila, n.m); set(antena, n.an); set(corona, n.co);
       return i;
     },
-    dispose() { mats.forEach((m) => { escena.remove(m); m.dispose(); }); box.dispose(); mat.dispose(); }
+    dispose() { mats.forEach((m) => { escena.remove(m); m.geometry.dispose(); m.dispose(); }); mat.dispose(); matV.dispose(); }
   };
   return C;
 }

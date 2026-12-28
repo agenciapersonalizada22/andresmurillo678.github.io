@@ -129,9 +129,9 @@ function evento(e, antes) {
     case 'pasar': anunciar(nombre(e.j) + ' pasa'); break;
     case 'salto': if (e.victima != null) { mostrarBurbuja(e.victima, 'pierde turno', true); } else { Sonido.fx('salto'); } break;
     case 'reversa': aviso('¡Cambio de sentido!', '#3df5ff'); anunciar('Cambia el sentido'); break;
-    case 'uno': Sonido.fx('uno'); mostrarBurbuja(e.j, '¡UNO!', true); anunciar(nombre(e.j) + ' grita UNO'); break;
-    case 'ventanaUno': if (e.j !== yo() || true) anunciar('¡' + nombre(e.j) + ' tiene una carta! Puedes cazarlo si no dice UNO'); break;
-    case 'cazado': Sonido.fx('cazado'); aviso(`${nombre(e.por)} atrapó a ${nombre(e.j)} sin decir UNO: +2`, '#ff6b4a'); anunciar(nombre(e.j) + ' fue cazado y roba 2 cartas'); break;
+    case 'uno': Sonido.fx('uno'); mostrarBurbuja(e.j, '¡CHISPA!', true); anunciar(nombre(e.j) + ' grita CHISPA'); break;
+    case 'ventanaUno': if (e.j !== yo() || true) anunciar('¡' + nombre(e.j) + ' tiene una carta! Puedes cazarlo si no dice CHISPA'); break;
+    case 'cazado': Sonido.fx('cazado'); aviso(`${nombre(e.por)} atrapó a ${nombre(e.j)} sin decir CHISPA: +2`, '#ff6b4a'); anunciar(nombre(e.j) + ' fue cazado y roba 2 cartas'); break;
     case 'desafio':
       Sonido.fx('desafio');
       aviso(e.ok ? `${nombre(e.j)} desafía: ¡${nombre(e.a)} hizo trampa! Roba el castigo` : `${nombre(e.j)} desafía y falla: roba 2 más`, e.ok ? '#6dff6d' : '#ff6b4a');
@@ -222,7 +222,7 @@ function actualizarChip(ch, j) {
   const w = v.unoVent && v.unoVent.j === j;
   const b = ch.querySelector('.bandera');
   const dijo = v.uno[j] && v.conteos[j] >= 1 && v.conteos[j] <= 2;
-  b.textContent = dijo ? 'UNO' : w ? '¡1!' : '';
+  b.textContent = dijo ? '⚡' : w ? '¡1!' : '';
   b.className = 'bandera' + (dijo ? ' uno' : w ? ' alerta' : '');
   ch.setAttribute('aria-label', `${nombre(j)}, ${v.conteos[j]} cartas${turno ? ', su turno' : ''}`);
 }
@@ -333,9 +333,9 @@ function renderAcciones() {
   const cazar = !!w && w.j !== yo();
   const puedeUno = v.conteos[yo()] <= 2 && !v.uno[yo()] && !v.fin;
   el.bUno.dataset.modo = cazar ? 'cazar' : puedeUno ? 'uno' : 'reposo';
-  el.bUno.firstElementChild.textContent = cazar ? '¡CAZAR!' : 'UNO';
+  el.bUno.firstElementChild.textContent = cazar ? '¡CAZAR!' : 'CHISPA';
   el.bUno.disabled = v.fin || !(cazar || puedeUno || v.conteos[yo()] <= 3);
-  el.bUno.setAttribute('aria-label', cazar ? `Cazar a ${nombre(w.j)}` : 'Gritar UNO');
+  el.bUno.setAttribute('aria-label', cazar ? `Cazar a ${nombre(w.j)}` : 'Gritar CHISPA');
 }
 function renderEstado() {
   const v = T.v;
@@ -362,7 +362,7 @@ export function accion(n) {
     const w = v.unoVent;
     if (w && w.j !== yo()) return enviar({ t: 'cazar' });
     if (v.conteos[yo()] <= 2 && !v.uno[yo()]) return enviar({ t: 'uno' });
-    return error('Aún no tienes que gritar UNO');
+    return error('Aún no tienes que gritar CHISPA');
   }
   return false;
 }

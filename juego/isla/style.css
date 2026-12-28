@@ -87,3 +87,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .feed { top: calc(200px + env(safe-area-inset-top)); left: 8px; width: 55vw; } .torm { top: calc(54px + env(safe-area-inset-top)); left: 8px; transform: none; font-size: .75em; } .fps { bottom: 8px; left: 8px; }
   .prompt { bottom: 40%; }
 }
+/* Telefono: los avisos no pisan los recursos y los rotulos caben en su boton */
+@media (pointer: coarse), (max-width: 700px) {
+  .msg { top: max(23%, calc(190px + env(safe-area-inset-top))); }
+  .busmsg { top: 40%; } .slot.sel, .slot.on { background: rgba(20,24,40,.85); }
+  .tb-constr { font-size: calc(.6em * var(--tk)); } .tb-recarga { font-size: calc(.62em * var(--tk)); }
+}

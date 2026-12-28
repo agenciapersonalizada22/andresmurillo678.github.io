@@ -1,4 +1,4 @@
-// Jugador local: bus, caida, planeo, movimiento, combate, recoger, curarse, construir, editar, emotes y camara de tercera persona.
+// Jugador local: nave de salto, caida, planeo, movimiento, combate, recoger, curarse, construir, editar, emotes y camara de tercera persona.
 import { G, esAnfitrion, difundir, enRed } from './estado.js';
 import { ARMAS, ARMAS_ID, RAREZAS, MUN, CONS, MATERIALES, descItem } from './armas.js';
 import { pasoFisico, altSuelo } from './fisica.js';

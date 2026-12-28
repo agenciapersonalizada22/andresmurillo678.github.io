@@ -181,7 +181,7 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; colo
 .rk-tabla tr.rk-yo td { color: var(--aviso); font-weight: 800; } .rk-tabla tr.rk-yo td:nth-child(2) { border-left: 4px solid var(--c); }
 .cuenta-linea[hidden] { display: none; }
 
-/* =====================  GATOS EXPLOSIVOS  ===================== */
+/* =====================  MICHIS AL LÍMITE  ===================== */
 #app::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .5; background:
   radial-gradient(circle at 20% 30%, rgba(255, 157, 61, .09), transparent 40%), radial-gradient(circle at 80% 70%, rgba(154, 108, 255, .12), transparent 45%);
   mask-image: none; }

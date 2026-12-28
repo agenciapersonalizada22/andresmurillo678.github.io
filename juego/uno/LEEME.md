@@ -1,9 +1,9 @@
-# UNO (juego/uno)
+# CHISPA (juego/uno)
 
-Cartas tipo UNO con arte SVG propio, 2-6 asientos (hasta 4 personas por Red/Lobby + bots Novato/Medio/Estratega), reglas de la casa y sin dependencias externas.
+Juego de descarte por colores con identidad y arte SVG propios (elementos Fuego, Rayo, Hoja y Agua), 2-6 asientos (hasta 4 personas por Red/Lobby + bots Novato/Medio/Estratega), reglas de la casa y sin dependencias externas.
 
 ## Modulos (`js/`)
-- `reglas.js` motor puro (sin DOM): mazo de 108, jugadas, +4 con desafio, UNO/caza, puntuacion, `vista()` filtrada.
+- `reglas.js` motor puro (sin DOM): mazo de 108, jugadas, +4 con desafio, CHISPA/caza, puntuacion, `vista()` filtrada.
 - `bots.js` IA por vista publica (el Estratega deduce colores que faltan a cada rival con los eventos publicos).
 - `mesa.js` arbitro del anfitrion: temporizadores, bots, ausentes, guardado; reloj inyectable (`relojVirtual` para simular).
 - `sesion.js` une Mesa con `Red`/`Lobby` (mensajes `uno_ini`, `uno_p`, `uno_cmd`, `uno_hola`, `uno_no`) y guarda/restaura la mesa.

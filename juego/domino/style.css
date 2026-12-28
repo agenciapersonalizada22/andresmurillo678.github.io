@@ -160,3 +160,4 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; colo
 /* telefonos estrechos (360 px): que los botones de la barra no se salgan de la pantalla */
 #barra .titulo { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #barra .acciones { flex: none; }
 @media (max-width: 400px) { #barra { gap: 6px; padding-left: 8px; padding-right: 8px; } #barra .titulo { font-size: 1rem; letter-spacing: .06em; } #barra .icono { width: 36px; height: 36px; } }
+@media (max-width: 400px) { #barra .titulo { font-size: .74rem; letter-spacing: -.01em; } }

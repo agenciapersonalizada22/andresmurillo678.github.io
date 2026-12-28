@@ -62,7 +62,7 @@ export class Hud {
     $('btnMisil').classList.toggle('oculto', m === 'avion' && !sec);
     $('btnBomba').classList.toggle('oculto', m === 'avion' && avion.bombas === 0);
     $('btnBengala').classList.toggle('oculto', m !== 'avion');
-    if (sec) $('btnMisil').textContent = avion.sec.nombre.slice(0, -1);
+    if (sec) $('btnMisil').textContent = ({ misil: 'MISIL', cohete: 'COHETE' })[avion.sec.tipo] || avion.sec.nombre;
     const et = ETIQ[m] || ETIQ.avion;
     this.el.mOrugas.textContent = et[0];
     this.el.mTorreta.textContent = et[1];
