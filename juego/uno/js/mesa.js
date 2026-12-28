@@ -3,7 +3,7 @@
 import * as R from './reglas.js';
 import { decidir, observar, nuevaMemoria, NIVELES, olvidaUno } from './bots.js';
 
-export const FRASES = ['¡Buena jugada!', '¡Qué mala suerte!', 'Date prisa…', '¡UNO!', 'Gracias', 'Revancha', '¡Ojo con el +4!', 'Jaja'];
+export const FRASES = ['¡Buena jugada!', '¡Qué mala suerte!', 'Date prisa…', '¡CHISPA!', 'Gracias', 'Revancha', '¡Ojo con el +4!', 'Jaja'];
 export const EMOJIS = ['😀', '😂', '😎', '😱', '😡', '👏', '🔥', '🤔'];
 export const N_CHAT = FRASES.length + EMOJIS.length;
 

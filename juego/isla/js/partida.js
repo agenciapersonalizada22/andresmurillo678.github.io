@@ -1,4 +1,4 @@
-// Logica de partida: entidades, bus, tormenta, balas, danos, botin, red, guardado y repeticion.
+// Logica de partida: entidades, nave de salto, tormenta, balas, danos, botin, red, guardado y repeticion.
 import * as THREE from '../lib/three.module.min.js';
 import { G, enRed, esAnfitrion, difundir, miIdRed } from './estado.js';
 import { crearMundo } from './mundo.js';
@@ -7,6 +7,7 @@ import { crearBotin } from './botin.js';
 import { crearBalas } from './balas.js';
 import { crearEfectos } from './efectos.js';
 import { crearPersonajes } from './personajes.js';
+import { crearManta } from './nave.js';
 import { crearTormenta } from './tormenta.js';
 import { iniciarIA, actualizarBot, armaAleatoria } from './bots.js';
 import { pasoFisico } from './fisica.js';
@@ -70,8 +71,7 @@ export function iniciarPartida(o) {
   const P = G.P = { modo: o.modo, dif: o.dif, semilla: sem, total: G.ents.length, mp, t0: o.t0 || 0, t: o.modo === 'creativo' ? 1 : -3.5, fase: o.modo === 'creativo' ? 'juego' : 'cuenta', bus, torm: crearTormenta(sem), tormEst: null, est: { elims: 0, dano: 0, mats: 0, piezas: 0 }, contab: false, camYaw: 0, rep: null, buf: [], objsDestruidos: [], lootTomado: [], cofresAbiertos: [], drops: [], fin: null, miMuerte: null, espectando: null, tormMesh: null, feedMuertes: 0, ultimoSnap: 0 };
   P.tormMesh = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 500, 48, 1, true), new THREE.MeshBasicMaterial({ color: 0x8a3dff, transparent: true, opacity: 0.2, side: THREE.DoubleSide, depthWrite: false, fog: false }));
   P.tormMesh.position.y = 120; G.escena.add(P.tormMesh);
-  const bm = new THREE.Group(), mb = (g, c, x, y, z) => { const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: c })); m.position.set(x, y, z); bm.add(m); return m; };
-  mb(new THREE.BoxGeometry(6, 4, 20), 0x2a76d2, 0, 0, 0); mb(new THREE.BoxGeometry(18, 0.5, 5), 0xf2f2f2, 0, 0.5, -2); mb(new THREE.SphereGeometry(8, 12, 8), 0xff4a6a, 0, 14, 0); mb(new THREE.BoxGeometry(0.3, 10, 0.3), 0x333333, 0, 6, 0);
+  const bm = crearManta();
   G.escena.add(bm); P.busMesh = bm;
   const host = esAnfitrion();
   G.ents.forEach((e) => {
@@ -89,7 +89,7 @@ export function iniciarPartida(o) {
   return P;
 }
 
-/* ---------------- tiempo y bus ---------------- */
+/* ---------------- tiempo y nave de salto ---------------- */
 export const tiempoPartida = () => { const P = G.P; return P.mp ? (window.Red.reloj() - P.t0) / 1000 : P.t; };
 export function busEn(t) { const b = G.P.bus, s = clamp(t, 0, b.dur) * b.vel; b.x = b.x0 + b.dx * s; b.z = b.z0 + b.dz * s; b.y = b.alt; return b; }
 export const lineaVista = (ax, ay, az, bx, by, bz) => {

@@ -570,7 +570,7 @@ function herirJugador(n, dx, dz, causa, opc, tgt) {
   if (causa === 'creeper') logros.sumar('explosiones');
 }
 
-const CAUSAS = { calor: 'Te abrasó el calor extremo', frio: 'Te congelaste', radiacion: 'La radiación te mató', acido: 'El ácido de Venus te disolvió', presion: 'La presión te aplastó', rayo: 'Te alcanzó un rayo', lava: 'Te quemaste en la lava', asfixia: 'Te quedaste sin oxígeno', diablillo: 'Te mató un diablillo del Abismo', caida: 'Te caíste desde muy alto', ahogado: 'Te ahogaste', hambre: 'Te moriste de hambre', zombi: 'Te mató un zombi', arana: 'Te mató una araña', flecha: 'Te mató un esqueleto', creeper: 'Un creeper explotó cerca de ti', pvp: 'Te derrotó otro jugador' };
+const CAUSAS = { calor: 'Te abrasó el calor extremo', frio: 'Te congelaste', radiacion: 'La radiación te mató', acido: 'El ácido de Venus te disolvió', presion: 'La presión te aplastó', rayo: 'Te alcanzó un rayo', lava: 'Te quemaste en la lava', asfixia: 'Te quedaste sin oxígeno', diablillo: 'Te mató un diablillo del Abismo', caida: 'Te caíste desde muy alto', ahogado: 'Te ahogaste', hambre: 'Te moriste de hambre', zombi: 'Te mató un zombi', arana: 'Te mató una araña', flecha: 'Te mató un esqueleto', creeper: 'Un esporón estalló cerca de ti', pvp: 'Te derrotó otro jugador' };
 function morir(causa) {
   if (estado === 'muerte') return;
   logros.sumar('muertes');

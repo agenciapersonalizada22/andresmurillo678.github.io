@@ -21,6 +21,13 @@ function geos() {
 const TINTES = { caja: [0xc0392b, 0x2e6fb5, 0xd98a1f, 0x3d8f5a], auto: [0xb0b8c0, 0xc0392b, 0x2e6fb5, 0xe8c12e] };
 const ARBOLES = new Set(['pino', 'roble', 'cactus']);
 
+/* Oleaje: textura repetida que se desplaza despacio. */
+function texturaAgua() {
+  const S = 256, cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d'); g.fillStyle = '#d3e6ee'; g.fillRect(0, 0, S, S); g.lineCap = 'round';
+  for (let i = 0; i < 70; i++) { const x = hash2(i, 1, 3) * S, y = hash2(i, 2, 3) * S, l = 14 + hash2(i, 3, 3) * 34, cl = i % 3; g.strokeStyle = cl ? 'rgba(255,255,255,.55)' : 'rgba(120,165,190,.5)'; g.lineWidth = cl ? 1.6 : 3; for (const dx of [-S, 0, S]) for (const dy of [-S, 0, S]) { g.beginPath(); g.moveTo(x + dx, y + dy); g.quadraticCurveTo(x + dx + l / 2, y + dy - 5, x + dx + l, y + dy); g.stroke(); } }
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(170, 170); t.anisotropy = 4; return t;
+}
+
 export function crearMundo(sem, aj) {
   const T = crearTerreno(sem), grupo = new THREE.Group(), tmp = new THREE.Object3D(), c = new THREE.Color();
   /* terreno */
@@ -36,7 +43,8 @@ export function crearMundo(sem, aj) {
   for (let j = 0; j < M - 1; j++) for (let i = 0; i < M - 1; i++) { const a = j * M + i, b = a + 1, d = a + M, e = d + 1; idx[q++] = a; idx[q++] = d; idx[q++] = b; idx[q++] = b; idx[q++] = d; idx[q++] = e; }
   const gt = new THREE.BufferGeometry(); gt.setAttribute('position', new THREE.BufferAttribute(pos, 3)); gt.setAttribute('color', new THREE.BufferAttribute(col, 3)); gt.setIndex(new THREE.BufferAttribute(idx, 1)); gt.computeVertexNormals();
   const terreno = new THREE.Mesh(gt, new THREE.MeshLambertMaterial({ vertexColors: true })); terreno.receiveShadow = true; grupo.add(terreno);
-  const agua = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), new THREE.MeshLambertMaterial({ color: 0x2a8ec0, transparent: true, opacity: 0.82 }));
+  const agua = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), new THREE.MeshLambertMaterial({ color: 0x2f9fd0, map: texturaAgua(), transparent: true, opacity: 0.84 }));
+  agua.onBeforeRender = () => { const t = performance.now() / 1000, m = agua.material.map; m.offset.set((t * 0.018) % 1, (t * 0.011) % 1); };
   agua.rotation.x = -Math.PI / 2; agua.position.y = -0.1; grupo.add(agua);
   /* edificios: una sola malla instanciada */
   const cb = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: 0xffffff }), Math.max(1, T.cajas.length));
@@ -92,7 +100,7 @@ export function crearMundo(sem, aj) {
       }
       g.putImageData(im, 0, 0); return cv;
     },
-    dispose() { grupo.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.dispose && o.material !== MAT) o.material.dispose(); }); }
+    dispose() { grupo.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.map) o.material.map.dispose(); if (o.material && o.material.dispose && o.material !== MAT) o.material.dispose(); }); }
   };
   return API;
 }

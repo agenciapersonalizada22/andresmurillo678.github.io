@@ -1,4 +1,4 @@
-// Motor puro de Gatos Explosivos (sin DOM). El anfitrion es el unico que lo ejecuta; el resto recibe vistas filtradas.
+// Motor puro de Michis al Límite (sin DOM). El anfitrion es el unico que lo ejecuta; el resto recibe vistas filtradas.
 // Mazo: la cima es el ULTIMO elemento de est.mazo. Posicion de reinsercion 0 = cima (la proxima carta a robar).
 export const T = { BOMBA: 0, DESACTIVAR: 1, ATAQUE: 2, SALTAR: 3, FAVOR: 4, BARAJAR: 5, FUTURO: 6, NOPE: 7, GATO: 8 }; // gatos 8..12
 export const N_TIPOS = 13;

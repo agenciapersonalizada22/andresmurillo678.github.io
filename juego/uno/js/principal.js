@@ -5,9 +5,10 @@ import { Sonido } from './sonido.js';
 import { Progreso, LOGROS, retoDiario, fechaHoy, diaNum, NOMBRE_NIVEL } from './progreso.js';
 import { Sesion, guardarYa as guardarMesa } from './sesion.js';
 import * as UI from './ui.js';
+import { svgCarta } from './cartas.js';
 import { E as EntradaE, iniciarTeclado, cuadroMando, capaActiva } from './entrada.js';
 import { NIVELES } from './bots.js';
-import { REGLAS_BASE, limpiarReglas } from './reglas.js';
+import { MAZO, REGLAS_BASE, limpiarReglas } from './reglas.js';
 import { CLAVES, leer, escribir } from './almacen.js';
 import * as Cu from './cuenta-uno.js';
 
@@ -15,7 +16,7 @@ const Red = window.Red, Lobby = window.Lobby, Mando = window.Mando;
 let pantalla = 'menu', capaPausa = null, capasAbiertas = [], wake = null, sinConexion = false;
 
 const OPTS = {
-  juego: 'UNO', juegoId: 'uno', maxJugadores: 4, minJugadores: 1,
+  juego: 'CHISPA', juegoId: 'uno', maxJugadores: 4, minJugadores: 1,
   alIniciar: (config, jugadores) => Sesion.alIniciar(config, jugadores),
   alCerrar: () => {}
 };
@@ -48,6 +49,7 @@ const btn = (txt, fn, cls = '') => h('button', { type: 'button', cls: 'btn ' + c
 /* ---------- menu principal ---------- */
 function pintarMenu() {
   const m = $('#listaMenu'); m.textContent = '';
+  const lg = $('#logo'); if (lg && !lg.firstChild) lg.innerHTML = [[0, 7], [1, 3], [2, 5], [3, 9]].map(([c, n]) => `<span>${svgCarta(MAZO.findIndex((k) => k.c === c && k.v === n))}</span>`).join('');
   const g = Sesion.hayGuardada();
   if (g) m.appendChild(btn(`Continuar partida${g.multi ? ' multijugador' : ''} · ronda ${g.ronda}`, continuar, 'grande'));
   m.appendChild(btn('Jugar contra bots', () => preparar(false), g ? '' : 'grande'));
@@ -78,7 +80,7 @@ const REGLAS_DESC = [
   ['multiples', 'Varias cartas iguales a la vez', 'Mismo número o símbolo en una sola jugada.'],
   ['cero7', '0 rota las manos · 7 intercambia', 'El 7 te deja elegir con quién cambiar tu mano.'],
   ['atrapado', 'Saltar turno si estás atrapado', 'Sin jugada y sin cartas que robar, se salta tu turno solo.'],
-  ['penaUno', 'Penalización por no gritar UNO', 'Te cazan y robas 2 si no gritas a tiempo.'],
+  ['penaUno', 'Penalización por no gritar CHISPA', 'Te cazan y robas 2 si no gritas a tiempo.'],
   ['robarHasta', 'Robar hasta jugar', 'Robas cartas hasta que salga una jugable.'],
   ['comodinFinal', 'Comodín como última carta', 'Si se desactiva, no puedes ganar con un comodín.']
 ];
@@ -107,7 +109,7 @@ function preparar(multi) {
       const b = h('button', { type: 'button', cls: 'aj-sw', role: 'switch', 'data-f': 1, 'aria-checked': String(!!s.reglas[k]), on: { click: () => { s.reglas[k] = !s.reglas[k]; b.setAttribute('aria-checked', String(s.reglas[k])); } } }, [h('i')]);
       cont.appendChild(fila(t, b, ay));
     });
-    cont.appendChild(fila('Ventana para cazar un UNO olvidado', sel(s.reglas, 'ventanaUno', [[2000, '2 s'], [3000, '3 s'], [5000, '5 s']])));
+    cont.appendChild(fila('Ventana para cazar un CHISPA olvidado', sel(s.reglas, 'ventanaUno', [[2000, '2 s'], [3000, '3 s'], [5000, '5 s']])));
     cont.appendChild(fila('Puntuación', sel(s.reglas, 'puntuacion', [['ronda', 'Por rondas'], ['unica', 'Partida única']])));
     cont.appendChild(fila('Meta de puntos', sel(s.reglas, 'meta', [[200, '200'], [300, '300'], [500, '500'], [1000, '1000']]), 'Solo con puntuación por rondas.'));
     cont.appendChild(fila('Tiempo por turno', sel(s.reglas, 'tiempo', [[0, 'Sin límite'], [30000, '30 s'], [10000, 'Rápido (10 s)']])));
@@ -205,9 +207,9 @@ function verAyuda() {
     const sec = (t, txt) => { c.appendChild(h('h3', { txt: t })); c.appendChild(h('p', { html: txt })); };
     sec('Objetivo', 'Quédate sin cartas. Juega una carta que coincida en <b>color</b>, <b>número</b> o <b>símbolo</b> con la de arriba del descarte. Si no puedes, roba.');
     sec('Cartas especiales', '<b>Salto</b>: el siguiente pierde el turno. <b>Reversa</b>: cambia el sentido. <b>+2</b>: el siguiente roba 2. <b>Comodín</b>: eliges color. <b>Comodín +4</b>: eliges color y el siguiente roba 4; solo debería jugarse sin cartas del color actual: el afectado puede <b>desafiar</b> (si hubo trampa roba el infractor 4; si no, robas 6).');
-    sec('UNO', 'Al quedarte con una carta pulsa <b>UNO</b> (puedes hacerlo con 2 cartas, antes de jugar). Si no lo dices, cualquiera puede <b>cazarte</b> en unos segundos y robas 2.');
-    sec('Controles', tactil ? 'Toca una carta para elegirla y tócala otra vez para jugarla, o arrástrala hasta el descarte. Botones grandes: Robar, UNO, Pasar y Desafiar.' : '<b>Ratón</b>: clic para elegir y de nuevo para jugar, o arrastra al descarte. <b>Teclado</b>: ← → recorren la mano, Enter juega, U = UNO / cazar, D = robar, P = pasar, C = desafiar, T = chat, Esc = menú. <b>Mando Xbox</b>: cruceta o stick recorren la mano, A juega, X roba, Y UNO / cazar, B pasa, LT/RT desafía, LB/RB chat, MENÚ pausa.');
-    sec('Reglas de la casa', 'Antes de crear la mesa puedes activar: acumular +2/+4, jugar varias cartas iguales, 0 rota / 7 intercambia, robar hasta jugar, comodín final, penalización de UNO, puntuación por rondas o partida única y turnos de 10 s.');
+    sec('CHISPA', 'Al quedarte con una carta pulsa <b>CHISPA</b> (puedes hacerlo con 2 cartas, antes de jugar). Si no lo dices, cualquiera puede <b>cazarte</b> en unos segundos y robas 2.');
+    sec('Controles', tactil ? 'Toca una carta para elegirla y tócala otra vez para jugarla, o arrástrala hasta el descarte. Botones grandes: Robar, CHISPA, Pasar y Desafiar.' : '<b>Ratón</b>: clic para elegir y de nuevo para jugar, o arrastra al descarte. <b>Teclado</b>: ← → recorren la mano, Enter juega, U = CHISPA / cazar, D = robar, P = pasar, C = desafiar, T = chat, Esc = menú. <b>Mando Xbox</b>: cruceta o stick recorren la mano, A juega, X roba, Y CHISPA / cazar, B pasa, LT/RT desafía, LB/RB chat, MENÚ pausa.');
+    sec('Reglas de la casa', 'Antes de crear la mesa puedes activar: acumular +2/+4, jugar varias cartas iguales, 0 rota / 7 intercambia, robar hasta jugar, comodín final, penalización de CHISPA, puntuación por rondas o partida única y turnos de 10 s.');
     sec('Multijugador', 'El anfitrión reparte y arbitra: nadie recibe las cartas de otros, solo cuántas tienen. Si te desconectas, un bot juega por ti y recuperas tu asiento al volver con el enlace nuevo del anfitrión.');
   });
 }
@@ -236,7 +238,7 @@ function verCuenta() {
 function verStats() {
   const d = Progreso.datos;
   abrirCapa('Estadísticas', (c) => {
-    const f = [['Partidas jugadas', d.partidas], ['Partidas ganadas', d.victorias], ['Victorias multijugador', d.mpVictorias], ['Rondas jugadas', d.rondas], ['Rondas ganadas', d.rondasGanadas], ['Racha actual', d.racha], ['Mejor racha', d.mejorRacha], ['Puntos acumulados', d.puntos], ['Mejor partida (pts)', d.mejorPartida], ['UNO gritados', d.uno], ['Rivales cazados', d.cazados], ['Desafíos ganados / perdidos', d.desafiosOk + ' / ' + d.desafiosMal], ['Cartas jugadas', d.jugadas], ['Cartas robadas', d.robos]];
+    const f = [['Partidas jugadas', d.partidas], ['Partidas ganadas', d.victorias], ['Victorias multijugador', d.mpVictorias], ['Rondas jugadas', d.rondas], ['Rondas ganadas', d.rondasGanadas], ['Racha actual', d.racha], ['Mejor racha', d.mejorRacha], ['Puntos acumulados', d.puntos], ['Mejor partida (pts)', d.mejorPartida], ['CHISPA gritados', d.uno], ['Rivales cazados', d.cazados], ['Desafíos ganados / perdidos', d.desafiosOk + ' / ' + d.desafiosMal], ['Cartas jugadas', d.jugadas], ['Cartas robadas', d.robos]];
     const t = h('table', { cls: 'tabla' });
     f.forEach(([a, b]) => t.appendChild(h('tr', {}, [h('td', { txt: a }), h('td', { txt: String(b) })])));
     c.appendChild(t); c.appendChild(btn('Cerrar', () => c.parentNode.querySelector('[data-cerrar]').click(), 'sec'));

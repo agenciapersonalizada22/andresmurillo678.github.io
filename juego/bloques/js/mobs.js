@@ -1,10 +1,10 @@
 // =============================================================
-//  🧟  BICHOS: zombis, esqueletos, arañas, creepers y aldeanos
+//  🧟  BICHOS: zombis, esqueletos, arañas, esporones y vecinos
 //  Están hechos de cajitas, como los animales. De noche (y en las
 //  cuevas) salen los malos; de día los zombis y esqueletos se
 //  queman con el sol. Los aldeanos viven en las aldeas y te
 //  cambian cosas por esmeraldas. También están las flechas y las
-//  explosiones del creeper.
+//  explosiones del esporón.
 // =============================================================
 import * as THREE from '../lib/three.module.min.js';
 import { B, SOLIDO, DIBUJO, DIBUJO_AGUA, esIrrompible } from './bloques.js';
@@ -20,8 +20,8 @@ export const TIPOS = {
   zombi: { nombre: 'Zombi', vida: 20, rad: 0.3, alto: 1.9, vel: 2.4, dano: 3, hostil: true, voz: 'zombi', botin: [['carne_podrida', 0, 2], ['hierro', 0.03, 1]] },
   esqueleto: { nombre: 'Esqueleto', vida: 20, rad: 0.3, alto: 1.9, vel: 2.1, dano: 3, hostil: true, voz: 'esqueleto', botin: [['hueso', 0, 2], ['flecha', 0, 2]] },
   arana: { nombre: 'Araña', vida: 16, rad: 0.5, alto: 0.9, vel: 3.3, dano: 2, hostil: true, voz: 'arana', botin: [['hilo', 0, 2]] },
-  creeper: { nombre: 'Creeper', vida: 20, rad: 0.3, alto: 1.7, vel: 2.3, dano: 0, hostil: true, voz: null, botin: [['polvora', 0, 2]] },
-  aldeano: { nombre: 'Aldeano', vida: 20, rad: 0.3, alto: 1.9, vel: 1.0, dano: 0, hostil: false, voz: 'aldeano', botin: [] },
+  creeper: { nombre: 'Esporón', vida: 20, rad: 0.3, alto: 1.7, vel: 2.3, dano: 0, hostil: true, voz: null, botin: [['polvora', 0, 2]] },
+  aldeano: { nombre: 'Vecino', vida: 20, rad: 0.3, alto: 1.9, vel: 1.0, dano: 0, hostil: false, voz: 'aldeano', botin: [] },
   // del Abismo (al final: los números de tipo viajan en el multijugador)
   diablillo: { nombre: 'Diablillo', vida: 16, rad: 0.3, alto: 1.7, vel: 3.5, dano: 3, hostil: true, voz: 'zombi', botin: [['carbon', 0, 2], ['oro_crudo', 0.12, 1]] },
   ascua: { nombre: 'Ascua', vida: 14, rad: 0.3, alto: 1.9, vel: 2.1, dano: 3, hostil: true, voz: 'esqueleto', botin: [['carbon', 0, 2], ['hierro_crudo', 0.15, 1]] },
@@ -116,7 +116,9 @@ export function crearHumanoide(P) {
 
 const CONSTRUCTORES = {
   zombi() {
-    const g = crearHumanoide({ piel: '#5a9a4e', camisa: '#2a6a9a', pantalon: '#3a3a8a', manga: '#5a9a4e', ojos: '#101810' });
+    const g = crearHumanoide({ piel: '#8a9a78', camisa: '#7a4a34', pantalon: '#4a4438', manga: '#8a9a78', ojos: '#f0d060', pelo: '#3a3028' });
+    caja(g, 0.52, 0.12, 0.27, 0, 0.86, 0, '#c9a24a'); caja(g, 0.16, 0.3, 0.27, 0.17, 1.28, 0, '#5e3626'); // cinturon y remiendo
+    caja(g.userData.cabeza, 0.24, 0.07, 0.03, 0, 0.12, 0.255, '#3a1a1a'); caja(g.userData.cabeza, 0.05, 0.05, 0.03, 0.05, 0.13, 0.265, '#e8e0c0');
     g.userData.brazoI.rotation.x = g.userData.brazoD.rotation.x = -1.45;
     return g;
   },
@@ -148,24 +150,30 @@ const CONSTRUCTORES = {
   },
   aldeano(oficio) {
     const O = OFICIOS[oficio] || OFICIOS.granjero;
-    const g = crearHumanoide({ piel: '#c9a07a', camisa: O.color, pantalon: O.color, manga: O.color, tunica: true, nariz: '#b88a62', ojos: '#2a2a2a', pelo: oficio === 'herrero' ? '#2a2a2a' : '#6a4a2a' });
+    const g = crearHumanoide({ piel: '#c9a07a', camisa: O.color, pantalon: O.color, manga: O.color, ojos: '#2a2a2a', pelo: oficio === 'herrero' ? '#2a2a2a' : '#6a4a2a' });
+    // vecino: sombrero de ala, panuelo y delantal claro
+    caja(g.userData.cabeza, 0.78, 0.05, 0.78, 0, 0.5, 0, '#d9b45a'); caja(g.userData.cabeza, 0.46, 0.18, 0.46, 0, 0.61, 0, '#e8c878'); caja(g.userData.cabeza, 0.48, 0.05, 0.48, 0, 0.55, 0, O.color);
+    caja(g, 0.4, 0.62, 0.04, 0, 0.98, 0.14, '#f2e8d0'); caja(g, 0.36, 0.1, 0.3, 0, 1.47, 0, '#c8503a'); caja(g.userData.cabeza, 0.2, 0.04, 0.03, 0, 0.14, 0.255, '#8a4a3a');
     g.userData.brazoI.rotation.x = g.userData.brazoD.rotation.x = -0.9;
     return g;
   },
   creeper() {
     const g = new THREE.Group();
     const u = g.userData;
-    const verde = '#4caa3a', oscuro = '#2f7a28';
+    // esporon: hongo andante de tres patas, un solo ojo y un sombrero lleno de esporas que se hincha antes de estallar
+    const tallo = '#e6d3b0', raiz = '#8a6a4a', gorro = '#7a3fb0', gorro2 = '#9a5cd0', espora = '#ffb43a';
     u.patas = [];
-    for (const [x, z] of [[-0.13, 0.18], [0.13, 0.18], [-0.13, -0.18], [0.13, -0.18]]) {
-      const p = pivote(g, x, 0.4, z);
-      caja(p, 0.25, 0.4, 0.25, 0, -0.2, 0, oscuro);
+    for (const [x, z] of [[-0.2, 0.12], [0.2, 0.12], [0, -0.2]]) {
+      const p = pivote(g, x, 0.36, z);
+      caja(p, 0.14, 0.32, 0.14, 0, -0.14, 0, raiz); caja(p, 0.2, 0.08, 0.24, 0, -0.32, 0.03, raiz);
       u.patas.push(p);
     }
-    caja(g, 0.5, 0.8, 0.3, 0, 0.8, 0, verde);
-    u.cabeza = pivote(g, 0, 1.2, 0);
-    caja(u.cabeza, 0.5, 0.5, 0.5, 0, 0.25, 0, verde);
-    for (const [w, h, x, y] of [[0.1, 0.1, -0.12, 0.33], [0.1, 0.1, 0.12, 0.33], [0.1, 0.12, 0, 0.18], [0.18, 0.08, 0, 0.09]]) caja(u.cabeza, w, h, 0.03, x, y, 0.255, '#101810');
+    caja(g, 0.46, 0.3, 0.42, 0, 0.48, 0, '#cdb88f'); caja(g, 0.38, 0.5, 0.34, 0, 0.82, 0, tallo);
+    caja(g, 0.52, 0.06, 0.48, 0, 1.02, 0, '#f6ead0');
+    caja(g, 0.2, 0.2, 0.03, 0, 0.84, 0.175, '#ffe27a'); caja(g, 0.08, 0.14, 0.03, 0, 0.84, 0.195, '#2a1038'); caja(g, 0.2, 0.04, 0.03, 0, 0.66, 0.175, '#5a3a2a');
+    u.cabeza = pivote(g, 0, 1.08, 0);
+    caja(u.cabeza, 0.86, 0.14, 0.86, 0, 0.07, 0, gorro); caja(u.cabeza, 0.72, 0.18, 0.72, 0, 0.22, 0, gorro2); caja(u.cabeza, 0.44, 0.14, 0.44, 0, 0.38, 0, gorro);
+    for (const [x, y, z] of [[-0.24, 0.32, 0.2], [0.22, 0.32, 0.26], [0.26, 0.32, -0.2], [-0.2, 0.32, -0.26], [0, 0.47, 0.02]]) caja(u.cabeza, 0.14, 0.08, 0.14, x, y, z, espora);
     return g;
   },
   arana() {

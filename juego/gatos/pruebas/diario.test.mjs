@@ -1,4 +1,4 @@
-// Reto del dia de Gatos Explosivos. node juego/gatos/pruebas/diario.test.mjs
+// Reto del dia de Michis al Límite. node juego/gatos/pruebas/diario.test.mjs
 globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
 const { retoDiario, fechaHoy, diaNum, Progreso } = await import('../js/progreso.js');
 const { MODOS } = await import('../js/reglas.js');

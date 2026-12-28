@@ -4,6 +4,8 @@
 .volver, .volver-menu, .chipCuenta, #aMenu, #volverMenu, .link-portal, .chip-cuenta, .cuenta-chip, #chipCuenta, #btnCuenta, #btnCuentaTitulo, #cuentaLinea a, .enlace {
   min-height: 40px; min-width: 40px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; text-decoration: none;
 }
+/* Lo que un juego oculta con el atributo hidden sigue oculto. */
+:is(.volver, .volver-menu, .chipCuenta, #aMenu, #volverMenu, .link-portal, .chip-cuenta, .cuenta-chip, #chipCuenta, #btnCuenta, #btnCuentaTitulo, .enlace)[hidden] { display: none !important; }
 /* Si el usuario pide menos movimiento, quita transiciones y animaciones decorativas de los controles. */
 @media (prefers-reduced-motion: reduce) {
   .volver, .btn, button { transition: none !important; }

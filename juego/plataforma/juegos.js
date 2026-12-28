@@ -323,7 +323,7 @@
         { id: 'diario_racha_7', nombre: 'Semana perfecta', desc: 'Supera el reto del día 7 días seguidos.' },
         { id: 'diario_20', nombre: 'Constante', desc: 'Supera 20 retos del día.' }
       ] },
-    { id: 'uno', nombre: 'UNO', ruta: 'uno/', color: '#ff5a5a', categoria: 'Mesa y cartas', descripcion: 'El clásico de cartas de colores con bots y amigos',
+    { id: 'uno', nombre: 'Chispa', ruta: 'uno/', color: '#ff5a5a', categoria: 'Mesa y cartas', descripcion: 'Cartas de fuego, rayo, hoja y agua con bots y amigos',
       modos: [
         { id: 'puntos', nombre: 'Puntos acumulados', mayorEsMejor: true, tope: 1000000, unidad: 'pts' },
         { id: 'racha', nombre: 'Mejor racha de rondas ganadas', mayorEsMejor: true, tope: 500, unidad: 'rondas' },
@@ -334,9 +334,9 @@
         { id: 'primera_partida', nombre: 'Campeón', desc: 'Gana una partida completa.' },
         { id: 'racha_3', nombre: 'En racha', desc: 'Gana 3 rondas seguidas.' },
         { id: 'racha_5', nombre: 'Imparable', desc: 'Gana 5 rondas seguidas.' },
-        { id: 'uno_10', nombre: '¡UNO!', desc: 'Grita UNO 10 veces.' },
-        { id: 'cazador', nombre: 'Cazador', desc: 'Atrapa a un rival que olvidó gritar UNO.' },
-        { id: 'cazador_5', nombre: 'Ojo de halcón', desc: 'Atrapa 5 UNO olvidados.' },
+        { id: 'uno_10', nombre: '¡CHISPA!', desc: 'Grita CHISPA 10 veces.' },
+        { id: 'cazador', nombre: 'Cazador', desc: 'Atrapa a un rival que olvidó gritar CHISPA.' },
+        { id: 'cazador_5', nombre: 'Ojo de halcón', desc: 'Atrapa 5 CHISPA olvidados.' },
         { id: 'desafio_ok', nombre: 'Farol descubierto', desc: 'Gana un desafío del comodín +4.' },
         { id: 'desafio_mal', nombre: 'Fe ciega', desc: 'Pierde un desafío del comodín +4.' },
         { id: 'vs_estratega', nombre: 'Domador de estrategas', desc: 'Gana una partida con un bot Estratega en la mesa.' },
@@ -440,7 +440,7 @@
         { id: 'pesc_seis', nombre: 'Seis a la mesa', desc: 'Gana una partida con 6 jugadores.' },
         { id: 'pesc_racha_3', nombre: 'Tres pescas seguidas', desc: 'Gana 3 partidas de Ve a pescar seguidas.' }
       ] },
-    { id: 'gatos', nombre: 'Gatos Explosivos', ruta: 'gatos/', color: '#ff8a2a', categoria: 'Mesa y cartas', descripcion: 'Cartas de gatos y bombas para 2-5 jugadores, con bots y online.',
+    { id: 'gatos', nombre: 'Michis al Límite', ruta: 'gatos/', color: '#ff8a2a', categoria: 'Mesa y cartas', descripcion: 'Michis, ovillos y mechas: aguanta sin que te toque la bomba. 2-5 jugadores.',
       modos: [{ id: 'puntos', nombre: 'Puntos', mayorEsMejor: true, tope: 50000, unidad: 'pts' }, { id: 'racha', nombre: 'Mejor racha de victorias', mayorEsMejor: true, tope: 200, unidad: 'victorias' }, { id: 'victorias', nombre: 'Victorias', mayorEsMejor: true, tope: 5000, unidad: 'victorias' }],
       logros: [
         { id: 'primera_victoria', nombre: 'Último gato en pie', desc: 'Gana una partida.' },

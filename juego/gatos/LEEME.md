@@ -1,6 +1,6 @@
-# Gatos Explosivos
+# Michis al Límite
 
-Juego de cartas original estilo «explosivos» (arte, nombres y textos propios, todo SVG/CSS en línea). 2-5 asientos: hasta 4 personas online (WebRTC, `Red`/`Lobby`) + bots. Sin dinero ni apuestas.
+Juego de cartas original de tensión y suerte (arte, nombres y textos propios, todo SVG/CSS en línea). 2-5 asientos: hasta 4 personas online (WebRTC, `Red`/`Lobby`) + bots. Sin dinero ni apuestas.
 
 ## Reglas implementadas
 - Mazo de 57 cartas (para n jugadores: n-1 **Gatos Bomba**, un **Ovillo** (desactivar) por mano y 1-2 de reserva). Tipos: bomba, ovillo, **Zarpazo** (ataque: el siguiente suma un turno), **Siesta** (saltar), **Súplica** (favor: el rival elige qué dar), **Torbellino** (barajar), **Vidente** (ver 3 cartas), **¡Miau No!** (nope, encadenable: impar = anulada) y 5 gatos de combo.

@@ -222,3 +222,13 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; colo
 .rk-tabla td:nth-child(2), .rk-tabla th:nth-child(2) { text-align: left; } .rk-tabla td:first-child { width: 2.4em; color: var(--suave); }
 .rk-tabla tr.rk-yo td { color: var(--aviso); font-weight: 800; } .rk-tabla tr.rk-yo td:nth-child(2) { border-left: 4px solid var(--c); }
 .cuenta-linea[hidden] { display: none; }
+
+/* identidad CHISPA */
+.logo { height: 104px; justify-content: center; gap: 0; } .logo span { width: 62px; margin: 0 -7px; transform: rotate(var(--r)) translateY(var(--y)); filter: drop-shadow(0 6px 10px rgba(0,0,0,.5)); }
+.logo span:nth-child(1) { --r: -15deg; --y: 6px; } .logo span:nth-child(2) { --r: -5deg; --y: 0; } .logo span:nth-child(3) { --r: 5deg; --y: 0; } .logo span:nth-child(4) { --r: 15deg; --y: 6px; }
+.logo svg { width: 100%; display: block; }
+.gran { letter-spacing: .1em; margin-left: .1em; font-size: clamp(2.2rem, 12vw, 3.2rem); }
+.uno-btn { font-size: .95rem; letter-spacing: 0; background: radial-gradient(circle at 35% 30%, #ffb34a, #e0431e 60%, #8a1c3a); }
+.uno-btn[data-modo="cazar"] { font-size: .85rem; }
+@media (min-width: 900px) { .uno-btn { font-size: 1.1rem; } }
+@media (max-height: 500px) { .uno-btn { font-size: .7rem; } .logo { display: none; } }
